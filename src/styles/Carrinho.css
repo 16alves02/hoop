@@ -66,6 +66,12 @@
   justify-content: space-between;
 }
 
+.carrinho-item-nome {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
 .carrinho-item-nome h2 {
   font-size: 1.6rem;
   font-weight: 900;
@@ -176,7 +182,11 @@
 }
 
 .carrinho-continuar {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 0.75rem;
   text-align: center;
   margin-top: 1.5rem;
   color: var(--text-3);
