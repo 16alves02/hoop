@@ -113,12 +113,12 @@
 .filtro-tamanhos {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .filtro-tamanho-btn {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 48px;
+  min-height: 48px;
   padding: 6px 12px;
   border: 2px solid var(--bg-3);
   border-radius: var(--radius-sm);
@@ -153,8 +153,8 @@
 }
 
 .filtro-cor-btn {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: 3px solid transparent;
   cursor: pointer;
@@ -320,8 +320,8 @@
   background: rgba(0,0,0,0.5);
   border: none;
   color: var(--text-1);
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   font-size: 1.4rem;
   cursor: pointer;
@@ -346,10 +346,12 @@
   justify-content: center;
   align-items: center;
   margin: 2rem 0;
-  gap: 6px;
+  gap: 8px;
 }
 
 .paginacao-btn {
+  min-width: 48px;
+  min-height: 48px;
   padding: 6px 12px;
   border: 2px solid var(--bg-3);
   background: var(--bg-3);
@@ -439,7 +441,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0.25rem 0;
   border: 0;
   background: transparent;
