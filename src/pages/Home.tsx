@@ -124,7 +124,7 @@ function Home() {
                   loading="lazy"
                   decoding="async"
                   className="destaque-img"
-                  sizes="(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 30vw"
+                  sizes="(max-width: 768px) 76vw, (max-width: 1200px) 45vw, 30vw"
                 />
 
                 <div className="destaque-info">
