@@ -26,6 +26,10 @@
   opacity: 1;
 }
 
+.home-hero-slide.initial {
+  transition: none;
+}
+
 .home-hero-picture,
 .home-hero-image {
   position: absolute;
