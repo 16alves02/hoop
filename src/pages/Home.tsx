@@ -67,6 +67,7 @@ function Home() {
           <div
             key={index}
             className={`home-hero-slide ${index === heroIndex ? "active" : ""}`}
+            aria-hidden={index !== heroIndex}
             style={{ backgroundImage: `url(${loadedImages[index] ?? slide.imagem})` }}
           >
             <div className="home-hero-overlay">
