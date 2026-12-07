@@ -207,7 +207,7 @@
 .home-promo {
   padding: 6rem 2rem;
   background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),
-              url('/img/Logo-HOOP.png');
+              url('/.netlify/images?url=%2Fimg%2FLogo-HOOP.png&w=960&q=68&fm=webp');
   background-size: cover;
   background-position: center;
   text-align: center;
