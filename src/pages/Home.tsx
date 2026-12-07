@@ -50,7 +50,8 @@ function Home() {
     const fallback = "/img/Logo-HOOP.png"
     const img = new Image()
     const activeSlide = heroSlides[heroIndex]
-    const optimizedSrc = optimizeNetlifyImage(activeSlide.imagem, 1600, 75)
+    const heroWidth = window.matchMedia("(max-width: 768px)").matches ? 1080 : 1600
+    const optimizedSrc = optimizeNetlifyImage(activeSlide.imagem, heroWidth, 72)
     img.onload = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: optimizedSrc }))
     img.onerror = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: activeSlide.imagem || fallback }))
     img.src = optimizedSrc
