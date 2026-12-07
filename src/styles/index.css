@@ -7,3 +7,19 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* Global accessibility defaults */
+html { scroll-padding-top: 9rem; }
+body { margin: 0; }
+img { max-width: 100%; }
+button, a { -webkit-tap-highlight-color: transparent; }
+.route-loading {
+  min-height: 45vh;
+  display: grid;
+  place-items: center;
+  color: #dcdcdc;
+  font: 600 1rem/1.5 system-ui, sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
