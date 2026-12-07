@@ -43,30 +43,15 @@ function Home() {
     return () => clearInterval(interval)
   }, [])
 
-  // Pré-carrega imagens e aplica fallback se falharem
+  // Carrega apenas o primeiro slide no arranque; os restantes são pedidos quando selecionados.
+  // Pré-carrega a imagem principal e aplica fallback se falhar
   useEffect(() => {
     const fallback = "/img/Logo-HOOP.png"
-
-    const loaders = heroSlides.map((slide, idx) => {
-      return new Promise<void>(resolve => {
-        const img = new Image()
-        img.src = slide.imagem
-
-        img.onload = () => {
-          setLoadedImages(prev => ({ ...prev, [idx]: slide.imagem }))
-          resolve()
-        }
-
-        img.onerror = () => {
-          // Se falhar, usa o logo como fundo
-          setLoadedImages(prev => ({ ...prev, [idx]: fallback }))
-          resolve()
-        }
-      })
-    })
-
-    void Promise.all(loaders)
-  }, [])
+    const img = new Image()
+    img.onload = () => setLoadedImages({ 0: heroSlides[0].imagem })
+    img.onerror = () => setLoadedImages({ 0: fallback })
+    img.src = heroSlides[0].imagem
+  }, []))
 
   // Produtos em destaque - escolho os mais caros para dar um ar premium
   const destaqueProdutos = [...produtos]
@@ -101,9 +86,11 @@ function Home() {
           {heroSlides.map((_, index) => (
             <button
               key={index}
+              type="button"
               className={`hero-dot ${index === heroIndex ? "active" : ""}`}
               onClick={() => setHeroIndex(index)}
               aria-label={`Ir para slide ${index + 1}`}
+              aria-current={index === heroIndex ? "true" : undefined}
             />
           ))}
         </div>
