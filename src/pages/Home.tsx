@@ -4,7 +4,7 @@ import "../styles/Home.css"
 import { produtos } from "../data/produtos"
 
 // Slides principais do hero; mantidos fora do componente para estabilidade.
-const optimizeHeroImage = (src: string) => `/.netlify/images?url=${encodeURIComponent(src)}&w=1600&q=75`
+const optimizeHeroImage = (src: string) => `/.netlify/images?url=${encodeURIComponent(src)}&w=1600&q=75&fm=webp`
 
 const heroSlides = [
     {
