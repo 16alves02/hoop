@@ -291,3 +291,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-slide,
+  .home-btn,
+  .hero-dot,
+  .destaque-card,
+  .destaque-img {
+    transition: none;
+  }
+}
