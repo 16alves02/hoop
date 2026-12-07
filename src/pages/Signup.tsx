@@ -45,6 +45,8 @@ function Signup() {
 
         <input
           name="nome"
+          aria-label="Nome"
+          autoComplete="name"
           placeholder="Nome"
           value={form.nome}
           onChange={handleChange}
@@ -54,6 +56,8 @@ function Signup() {
         <input
           name="email"
           type="email"
+          aria-label="Email"
+          autoComplete="email"
           placeholder="Email"
           value={form.email}
           onChange={handleChange}
@@ -63,6 +67,8 @@ function Signup() {
         <input
           name="password"
           type="password"
+          aria-label="Password"
+          autoComplete="new-password"
           placeholder="Password"
           value={form.password}
           onChange={handleChange}
