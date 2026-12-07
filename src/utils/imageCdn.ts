@@ -1,4 +1,4 @@
-const DEFAULT_RESPONSIVE_WIDTHS = [240, 360, 480, 640, 960]
+const DEFAULT_RESPONSIVE_WIDTHS = [240, 360, 480, 640]
 
 export function optimizedImageUrl(src: string, width: number, quality = 72): string {
   if (!src.startsWith("/") || src.startsWith("//")) return src
