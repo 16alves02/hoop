@@ -7,6 +7,7 @@ import { FavoritosContext } from "../context/FavoritosContext"
 import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
 import "../styles/ProdutoDetalhes.css"
+import { optimizeNetlifyImage } from "../utils/optimizeNetlifyImage"
 
 interface Review {
   nome: string
@@ -127,7 +128,7 @@ function ProdutoDetalhes() {
         {/* Galeria de imagens */}
         <div className="produto-detalhes-galeria">
           <img
-            src={produto.imagens[imagemAtiva]}
+            src={optimizeNetlifyImage(produto.imagens[imagemAtiva], 1000, 78)}
             alt={produto.nome}
             width={900}
             height={900}
@@ -147,7 +148,7 @@ function ProdutoDetalhes() {
                 onClick={() => setImagemAtiva(i)}
               >
               <img
-                src={img}
+                src={optimizeNetlifyImage(img, 240, 68)}
                 alt=""
                 width={120}
                 height={120}
