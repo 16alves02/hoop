@@ -2,9 +2,10 @@ import { Link } from "react-router-dom"
 import { useState, useEffect } from "react"
 import "../styles/Home.css"
 import { produtos } from "../data/produtos"
+import OptimizedImage from "../components/OptimizedImage"
 
 // Slides principais do hero; mantidos fora do componente para estabilidade.
-const optimizeHeroImage = (src: string) => `/.netlify/images?url=${encodeURIComponent(src)}&w=1600&q=75&fm=webp`
+const optimizeHeroImage = (src: string, width: number, quality: number) => `/.netlify/images?url=${encodeURIComponent(src)}&w=${width}&q=${quality}&fm=webp`
 
 const heroSlides = [
     {
@@ -51,7 +52,8 @@ function Home() {
     const fallback = "/img/Logo-HOOP.png"
     const img = new Image()
     const activeSlide = heroSlides[heroIndex]
-    const optimizedSrc = optimizeHeroImage(activeSlide.imagem)
+    const isMobile = window.matchMedia("(max-width: 768px)").matches
+    const optimizedSrc = optimizeHeroImage(activeSlide.imagem, isMobile ? 900 : 1600, isMobile ? 68 : 72)
     img.onload = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: optimizedSrc }))
     img.onerror = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: activeSlide.imagem || fallback }))
     img.src = optimizedSrc
@@ -114,7 +116,7 @@ function Home() {
                 key={produto.id}
                 className="destaque-card"
               >
-                <img
+                <OptimizedImage
                   src={produto.imagens[0]}
                   alt={produto.nome}
                   width={600}
@@ -122,6 +124,7 @@ function Home() {
                   loading="lazy"
                   decoding="async"
                   className="destaque-img"
+                  sizes="(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 30vw"
                 />
 
                 <div className="destaque-info">
