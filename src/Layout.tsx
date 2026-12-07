@@ -68,7 +68,7 @@ function Layout() {
 
             {/* Logo principal */}
             <Link to="/" className="header-logo" aria-label="HOOP Store — página inicial">
-              <OptimizedImage src="/img/Logo-HOOP2.png" alt="HOOP Store" width={180} height={52} widths={[96, 160, 240]} quality={68} sizes="180px" loading="eager" />
+              <OptimizedImage src="/img/Logo-HOOP2.png" alt="HOOP Store" width={180} height={52} widths={[96, 160, 240]} quality={68} sizes="(max-width: 768px) 52px, 180px" loading="eager" />
             </Link>
 
             {/* Barra de pesquisa (versão desktop) */}
