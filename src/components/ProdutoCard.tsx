@@ -5,6 +5,7 @@ import { CarrinhoContext } from "../context/CarrinhoContext"
 import { FavoritosContext } from "../context/FavoritosContext"
 import { ToastContext } from "../context/ToastContext"
 import ImageLoader from "./ImageLoader"
+import { FaHeart, FaRegHeart } from "react-icons/fa6"
 
 type ProdutoCardProps = {
   produto: Produto
@@ -60,7 +61,7 @@ function ProdutoCard({ produto }: ProdutoCardProps) {
 
       {/* Botão do favorito, fica por cima da imagem */}
       <button onClick={toggleFavorito} className="produto-card-favorito" aria-label={isFavorito ? `Remover ${produto.nome} dos favoritos` : `Adicionar ${produto.nome} aos favoritos`} aria-pressed={isFavorito}>
-        <i aria-hidden="true" className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
+        {isFavorito ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
       </button>
 
       <div className="produto-card-info">

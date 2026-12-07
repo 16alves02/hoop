@@ -1,5 +1,7 @@
 import { Link, Outlet, useNavigate } from "react-router-dom"
 import { useContext, useState } from "react"
+import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping, FaInstagram, FaFacebookF, FaXTwitter } from "react-icons/fa6"
+import OptimizedImage from "./components/OptimizedImage"
 import { AuthContext } from "./context/AuthContextValue"
 import { ToastContext } from "./context/ToastContext"
 import { CarrinhoContext } from "./context/CarrinhoContext"
@@ -66,7 +68,7 @@ function Layout() {
 
             {/* Logo principal */}
             <Link to="/" className="header-logo" aria-label="HOOP Store — página inicial">
-              <img src="/img/Logo-HOOP2.png" alt="HOOP Store" width="180" height="52" fetchPriority="high" />
+              <OptimizedImage src="/img/Logo-HOOP2.png" alt="HOOP Store" width={180} height={52} widths={[96, 160, 240]} quality={68} sizes="(max-width: 768px) 52px, 180px" loading="eager" />
             </Link>
 
             {/* Barra de pesquisa (versão desktop) */}
@@ -78,7 +80,7 @@ function Layout() {
                 aria-label="Pesquisar produtos"
               />
               <button type="submit" aria-label="Pesquisar">
-                <i className="fas fa-search" aria-hidden="true"></i>
+                <FaMagnifyingGlass aria-hidden="true" />
               </button>
             </form>
 
@@ -94,13 +96,13 @@ function Layout() {
                   aria-label="Pesquisar produtos"
                 />
                 <button type="submit" aria-label="Pesquisar">
-                  <i className="fas fa-search" aria-hidden="true"></i>
+                  <FaMagnifyingGlass aria-hidden="true" />
                 </button>
               </form>
 
               {/* Favoritos */}
               <Link to="/favoritos" className="header-icon" aria-label={`Favoritos${quantidadeFavoritos > 0 ? `, ${quantidadeFavoritos} produtos` : ""}`}>
-                <i className="far fa-heart" aria-hidden="true"></i>
+                <FaRegHeart aria-hidden="true" />
                 {quantidadeFavoritos > 0 && (
                   <span className="header-badge">{quantidadeFavoritos}</span>
                 )}
@@ -110,7 +112,7 @@ function Layout() {
               {auth?.isAuthenticated && auth.user ? (
                 <div className="header-user">
                   <Link to="/perfil" className="header-icon" aria-label="O meu perfil">
-                    <i className="far fa-user" aria-hidden="true"></i>
+                    <FaRegUser aria-hidden="true" />
                   </Link>
                   <span className="header-user-name">
                     Olá, {auth.user.nome.split(" ")[0]}
@@ -122,13 +124,13 @@ function Layout() {
                   className="header-icon"
                   aria-label="Iniciar sessão"
                 >
-                  <i className="far fa-user" aria-hidden="true"></i>
+                  <FaRegUser aria-hidden="true" />
                 </button>
               )}
 
               {/* Carrinho */}
               <Link to="/carrinho" className="header-icon" aria-label={`Carrinho${carrinhoQtd > 0 ? `, ${carrinhoQtd} artigos` : ""}`}>
-                <i className="fas fa-shopping-bag" aria-hidden="true"></i>
+                <FaBagShopping aria-hidden="true" />
                 {carrinhoQtd > 0 && (
                   <span className="header-badge">{carrinhoQtd}</span>
                 )}
@@ -142,7 +144,7 @@ function Layout() {
                 aria-expanded={mobileMenuOpen}
                 aria-controls="primary-navigation"
               >
-                <i aria-hidden="true" className={mobileMenuOpen ? "fas fa-times" : "fas fa-bars"}></i>
+                <span aria-hidden="true">{mobileMenuOpen ? "×" : "☰"}</span>
               </button>
             </div>
           </div>
@@ -221,13 +223,13 @@ function Layout() {
               <h2 id="footer-social-title">Siga-nos</h2>
               <div className="footer-socials">
                 <a href="https://instagram.com" aria-label="Instagram da HOOP" target="_blank" rel="noopener noreferrer">
-                  <i className="fab fa-instagram" aria-hidden="true"></i>
+                  <FaInstagram aria-hidden="true" />
                 </a>
                 <a href="https://facebook.com" aria-label="Facebook da HOOP" target="_blank" rel="noopener noreferrer">
-                  <i className="fab fa-facebook-f" aria-hidden="true"></i>
+                  <FaFacebookF aria-hidden="true" />
                 </a>
                 <a href="https://x.com" aria-label="X da HOOP" target="_blank" rel="noopener noreferrer">
-                  <i className="fab fa-x-twitter" aria-hidden="true"></i>
+                  <FaXTwitter aria-hidden="true" />
                 </a>
               </div>
             </section>

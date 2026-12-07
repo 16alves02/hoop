@@ -5,7 +5,7 @@ import "./styles/index.css"
 
 // Páginas e Layout principal
 import Layout from "./Layout"
-const Home = lazy(() => import("./pages/Home"))
+import Home from "./pages/Home"
 const Produtos = lazy(() => import("./pages/Produtos"))
 const ProdutoDetalhes = lazy(() => import("./pages/ProdutoDetalhes"))
 const Pesquisa = lazy(() => import("./pages/Pesquisa"))

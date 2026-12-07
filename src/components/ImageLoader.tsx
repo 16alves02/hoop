@@ -1,4 +1,5 @@
 import { useState } from "react"
+import OptimizedImage from "./OptimizedImage"
 
 interface ImageLoaderProps {
   src: string
@@ -34,7 +35,7 @@ function ImageLoader({ src, alt, className = "", style, width = 600, height = 60
       {/* A imagem em si
           - loading="lazy" para poupar performance
           - classes mudam conforme o estado para permitir animações tipo fade-in */}
-      <img
+      <OptimizedImage
         src={src}
         alt={alt}
         width={width}
@@ -42,8 +43,10 @@ function ImageLoader({ src, alt, className = "", style, width = 600, height = 60
         decoding="async"
         className={`${className} ${loaded ? "loaded" : "loading"}`}
         style={style}
-        onLoad={() => setLoaded(true)} // Quando a imagem carregar, atualizo o estado
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
         loading="lazy"
+        sizes="(max-width: 480px) 46vw, (max-width: 768px) 45vw, (max-width: 1200px) 30vw, 22vw"
       />
     </div>
   )
