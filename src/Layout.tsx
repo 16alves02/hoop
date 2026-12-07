@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate } from "react-router-dom"
-import { useContext, useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import { AuthContext } from "./context/AuthContextValue"
 import { ToastContext } from "./context/ToastContext"
 import { CarrinhoContext } from "./context/CarrinhoContext"
@@ -21,8 +21,20 @@ function Layout() {
   // Toasts para feedback rápido
   const { addToast } = useContext(ToastContext)
 
-  // Estado do menu mobile (aberto/fechado)
+  // Estado do menu mobile (aberto/fechado) e do breakpoint para ocultar links inativos.
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches
+  )
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 768px)")
+    const updateViewport = () => setIsMobileViewport(mediaQuery.matches)
+
+    updateViewport()
+    mediaQuery.addEventListener("change", updateViewport)
+    return () => mediaQuery.removeEventListener("change", updateViewport)
+  }, [])
 
   /* ==============
      Função de pesquisa
@@ -149,7 +161,7 @@ function Layout() {
         </div>
 
         {/*  MENU DE CATEGORIAS  */}
-        <nav id="primary-navigation" aria-label="Navegação principal" className={`header-categories ${mobileMenuOpen ? "open" : ""}`}>
+        <nav id="primary-navigation" aria-label="Navegação principal" className={`header-categories ${mobileMenuOpen ? "open" : ""}`} inert={isMobileViewport && !mobileMenuOpen} aria-hidden={isMobileViewport && !mobileMenuOpen ? true : undefined}>
           <div className="header-container">
             <ul className="categories-list">
               <li>
