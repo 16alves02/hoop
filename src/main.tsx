@@ -1,31 +1,32 @@
+import { lazy, Suspense } from "react"
 import { createRoot } from "react-dom/client"
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import "./styles/index.css"
 
 // Páginas e Layout principal
 import Layout from "./Layout"
-import Home from "./pages/Home"
-import Produtos from "./pages/Produtos"
-import ProdutoDetalhes from "./pages/ProdutoDetalhes"
-import Pesquisa from "./pages/Pesquisa"
-import Carrinho from "./pages/Carrinho"
-import Contacto from "./pages/Contacto"
-import Sobre from "./pages/Sobre"
-import FAQ from "./pages/FAQ"
-import Privacidade from "./pages/Privacidade"
-import Termos from "./pages/Termos"
-import CheckoutLogin from "./pages/CheckoutLogin"
-import CheckoutEntrega from "./pages/CheckoutEntrega"
-import CheckoutPagamento from "./pages/CheckoutPagamento"
-import CheckoutSucesso from "./pages/CheckoutSucesso"
-import Signup from "./pages/Signup"
-import Login from "./pages/Login"
-import Favoritos from "./pages/Favoritos"
-import Perfil from "./pages/Perfil"
-import Legal from "./pages/Legal"
-import GuiaDeCompra from "./pages/GuiaDeCompra"
-import GuiaDeTamanhos from "./pages/GuiaDeTamanhos"
-import NotFound from "./pages/NotFound"
+const Home = lazy(() => import("./pages/Home"))
+const Produtos = lazy(() => import("./pages/Produtos"))
+const ProdutoDetalhes = lazy(() => import("./pages/ProdutoDetalhes"))
+const Pesquisa = lazy(() => import("./pages/Pesquisa"))
+const Carrinho = lazy(() => import("./pages/Carrinho"))
+const Contacto = lazy(() => import("./pages/Contacto"))
+const Sobre = lazy(() => import("./pages/Sobre"))
+const FAQ = lazy(() => import("./pages/FAQ"))
+const Privacidade = lazy(() => import("./pages/Privacidade"))
+const Termos = lazy(() => import("./pages/Termos"))
+const CheckoutLogin = lazy(() => import("./pages/CheckoutLogin"))
+const CheckoutEntrega = lazy(() => import("./pages/CheckoutEntrega"))
+const CheckoutPagamento = lazy(() => import("./pages/CheckoutPagamento"))
+const CheckoutSucesso = lazy(() => import("./pages/CheckoutSucesso"))
+const Signup = lazy(() => import("./pages/Signup"))
+const Login = lazy(() => import("./pages/Login"))
+const Favoritos = lazy(() => import("./pages/Favoritos"))
+const Perfil = lazy(() => import("./pages/Perfil"))
+const Legal = lazy(() => import("./pages/Legal"))
+const GuiaDeCompra = lazy(() => import("./pages/GuiaDeCompra"))
+const GuiaDeTamanhos = lazy(() => import("./pages/GuiaDeTamanhos"))
+const NotFound = lazy(() => import("./pages/NotFound"))
 
 // Providers globais (estado global da app)
 import { CarrinhoProvider } from "./context/CarrinhoContext"
@@ -51,6 +52,7 @@ createRoot(document.getElementById("root")!).render(
           <FavoritosProvider>
 
             {/* Sistema de rotas da aplicação */}
+            <Suspense fallback={<div className="route-loading" role="status" aria-live="polite">A carregar página…</div>}>
             <Routes>
 
               {/* Layout principal - header, footer e Outlet */}
@@ -111,6 +113,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
+            </Suspense>
 
           </FavoritosProvider>
         </ToastProvider>
