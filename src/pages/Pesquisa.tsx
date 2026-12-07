@@ -54,6 +54,10 @@ function Pesquisa() {
                 <img
                   src={p.imagens[0]}
                   alt={p.nome}
+                  width={600}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="pesquisa-card-img card-img"
                 />
 
