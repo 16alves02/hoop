@@ -413,12 +413,17 @@ select {
 .header-logo { display: inline-flex; align-items: center; min-width: 48px; min-height: 48px; }
 .header-logo img { width: 180px; max-width: 100%; object-fit: contain; }
 .header-icon,
-.header-mobile-toggle,
 .header-search-desktop button,
 .header-search-mobile button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+/* Mantém a área de toque sem alterar a regra display:none em desktop. */
+.header-mobile-toggle {
   min-width: 48px;
   min-height: 48px;
 }
