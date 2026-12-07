@@ -7,6 +7,8 @@ import { FavoritosContext } from "../context/FavoritosContext"
 import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
 import "../styles/ProdutoDetalhes.css"
+import OptimizedImage from "../components/OptimizedImage"
+import { FaHeart, FaRegHeart } from "react-icons/fa6"
 
 interface Review {
   nome: string
@@ -126,11 +128,14 @@ function ProdutoDetalhes() {
 
         {/* Galeria de imagens */}
         <div className="produto-detalhes-galeria">
-          <img
+          <OptimizedImage
             src={produto.imagens[imagemAtiva]}
             alt={produto.nome}
             width={900}
             height={900}
+            widths={[480, 640, 960, 1280]}
+            sizes="(max-width: 992px) 90vw, 48vw"
+            quality={72}
             fetchPriority="high"
             decoding="async"
             className="produto-detalhes-imagem-principal"
@@ -146,11 +151,14 @@ function ProdutoDetalhes() {
                 aria-pressed={i === imagemAtiva}
                 onClick={() => setImagemAtiva(i)}
               >
-              <img
+              <OptimizedImage
                 src={img}
                 alt=""
                 width={120}
                 height={120}
+                widths={[120, 240]}
+                sizes="100px"
+                quality={68}
                 loading="lazy"
                 decoding="async"
                 className={`produto-detalhes-miniatura ${i === imagemAtiva ? "ativa" : ""}`}
@@ -168,7 +176,7 @@ function ProdutoDetalhes() {
 
           {/* Botão de favoritos */}
           <button onClick={toggleFavorito} className="favorito-btn-detalhes">
-            <i aria-hidden="true" className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
+            {isFavorito ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
             {isFavorito ? " Remover dos Favoritos" : " Adicionar aos Favoritos"}
           </button>
 
