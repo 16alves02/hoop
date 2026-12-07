@@ -59,7 +59,7 @@ function ProdutoCard({ produto }: ProdutoCardProps) {
       </Link>
 
       {/* Botão do favorito, fica por cima da imagem */}
-      <button onClick={toggleFavorito} className="produto-card-favorito" aria-label="Favorito">
+      <button onClick={toggleFavorito} className="produto-card-favorito" aria-label={isFavorito ? `Remover ${produto.nome} dos favoritos` : `Adicionar ${produto.nome} aos favoritos`} aria-pressed={isFavorito}>
         <i className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
       </button>
 
@@ -79,7 +79,7 @@ function ProdutoCard({ produto }: ProdutoCardProps) {
             Comprar
           </Link>
         ) : (
-         <button className="produto-add-btn" onClick={handleAdicionarCarrinho} aria-label="Comprar produto">
+         <button className="produto-add-btn" onClick={handleAdicionarCarrinho} aria-label={`Comprar ${produto.nome}`}>
             Comprar
          </button>
 
