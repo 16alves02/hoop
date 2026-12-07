@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { optimizeNetlifyImage } from "../utils/optimizeNetlifyImage"
 
 interface ImageLoaderProps {
   src: string
@@ -35,7 +36,7 @@ function ImageLoader({ src, alt, className = "", style, width = 600, height = 60
           - loading="lazy" para poupar performance
           - classes mudam conforme o estado para permitir animações tipo fade-in */}
       <img
-        src={src}
+        src={optimizeNetlifyImage(src, width, 72)}
         alt={alt}
         width={width}
         height={height}
