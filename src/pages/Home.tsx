@@ -35,9 +35,6 @@ function Home() {
   // Índice do slide atual do hero
   const [heroIndex, setHeroIndex] = useState(0)
 
-  // Guarda as imagens já carregadas ou fallback
-  const [loadedImages, setLoadedImages] = useState<Record<number, string>>({})
-
   // Slider automático - troca de slide a cada 10s
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
@@ -46,18 +43,6 @@ function Home() {
     }, 10000)
     return () => clearInterval(interval)
   }, [])
-
-  // Carrega apenas a imagem do slide ativo; os restantes slides são pedidos sob procura.
-  useEffect(() => {
-    const fallback = "/img/Logo-HOOP.png"
-    const img = new Image()
-    const activeSlide = heroSlides[heroIndex]
-    const isMobile = window.matchMedia("(max-width: 768px)").matches
-    const optimizedSrc = optimizeHeroImage(activeSlide.imagem, isMobile ? 900 : 1600, isMobile ? 68 : 72)
-    img.onload = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: optimizedSrc }))
-    img.onerror = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: activeSlide.imagem || fallback }))
-    img.src = optimizedSrc
-  }, [heroIndex])
 
   // Produtos em destaque - escolho os mais caros para dar um ar premium
   const destaqueProdutos = [...produtos]
@@ -75,8 +60,36 @@ function Home() {
             className={`home-hero-slide ${index === heroIndex ? "active" : ""}`}
             aria-hidden={index !== heroIndex}
             inert={index !== heroIndex}
-            style={{ backgroundImage: loadedImages[index] ? `url(${loadedImages[index]})` : "none" }}
           >
+            {index === heroIndex && (
+              <picture className="home-hero-picture">
+                <source
+                  media="(max-width: 768px)"
+                  srcSet={`${optimizeHeroImage(slide.imagem, 640, 68)} 640w, ${optimizeHeroImage(slide.imagem, 900, 68)} 900w`}
+                  sizes="100vw"
+                />
+                <source
+                  media="(min-width: 769px)"
+                  srcSet={`${optimizeHeroImage(slide.imagem, 960, 72)} 960w, ${optimizeHeroImage(slide.imagem, 1280, 72)} 1280w, ${optimizeHeroImage(slide.imagem, 1600, 72)} 1600w`}
+                  sizes="100vw"
+                />
+                <img
+                  src={slide.imagem}
+                  alt=""
+                  width={1600}
+                  height={900}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  decoding="async"
+                  className="home-hero-image"
+                  onError={event => {
+                    if (event.currentTarget.dataset.originalFallback) return
+                    event.currentTarget.dataset.originalFallback = "true"
+                    event.currentTarget.src = slide.imagem
+                  }}
+                />
+              </picture>
+            )}
             <div className="home-hero-overlay">
               <div className="home-container">
                 <h1 className="home-titulo">{slide.titulo}</h1>
