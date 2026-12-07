@@ -129,6 +129,10 @@ function ProdutoDetalhes() {
           <img
             src={produto.imagens[imagemAtiva]}
             alt={produto.nome}
+            width={900}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
             className="produto-detalhes-imagem-principal"
           />
 
@@ -138,6 +142,10 @@ function ProdutoDetalhes() {
                 key={i}
                 src={img}
                 alt={`${produto.nome} ${i + 1}`}
+                width={120}
+                height={120}
+                loading="lazy"
+                decoding="async"
                 className={`produto-detalhes-miniatura ${i === imagemAtiva ? "ativa" : ""}`}
                 onClick={() => setImagemAtiva(i)}
               />
