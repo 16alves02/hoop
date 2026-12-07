@@ -52,3 +52,58 @@ jobs:
         run: npm run lint
       - name: Build and type-check
         run: npm run build
+
+  lighthouse:
+    name: Lighthouse audit of live production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Run Lighthouse mobile audit
+        run: npx --yes lighthouse@latest https://hoop-16alves02.netlify.app/ --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=./lighthouse-mobile.json --quiet
+      - name: Run Lighthouse desktop audit
+        run: npx --yes lighthouse@latest https://hoop-16alves02.netlify.app/ --preset=desktop --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=./lighthouse-desktop.json --quiet
+      - name: Summarise Lighthouse scores and failed audits
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const reports = [
+            ["Mobile", "lighthouse-mobile.json"],
+            ["Desktop", "lighthouse-desktop.json"]
+          ];
+          const summary = [];
+          for (const [label, path] of reports) {
+            const report = JSON.parse(fs.readFileSync(path, "utf8"));
+            const scores = Object.entries(report.categories)
+              .map(([id, category]) => [id, Math.round(category.score * 100)]);
+            summary.push(`## ${label}`);
+            summary.push("");
+            summary.push("| Category | Score |");
+            summary.push("|---|---:|");
+            for (const [id, score] of scores) summary.push(`| ${id} | ${score}/100 |`);
+            summary.push("");
+            const failures = Object.entries(report.audits)
+              .filter(([, audit]) => audit.score !== null && audit.score < 1 &&
+                !["manual", "notApplicable", "informative"].includes(audit.scoreDisplayMode))
+              .map(([id, audit]) => ({ id, title: audit.title, displayValue: audit.displayValue ?? "" }))
+              .slice(0, 20);
+            summary.push("Top audits needing attention:");
+            if (failures.length === 0) summary.push("- None");
+            for (const audit of failures) {
+              summary.push(`- ${audit.title} (${audit.id}) ${audit.displayValue}`);
+            }
+            summary.push("");
+            console.log(`\n${label} category scores:`, JSON.stringify(scores));
+            console.log(`${label} audits needing attention:`, JSON.stringify(failures));
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
+          NODE
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hoop-lighthouse-reports
+          path: lighthouse-*.json
+          if-no-files-found: error
+          retention-days: 7
