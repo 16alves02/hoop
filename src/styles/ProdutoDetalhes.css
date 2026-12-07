@@ -256,8 +256,8 @@
   background: rgba(0,0,0,0.5);
   border: none;
   color: var(--text-1);
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   font-size: 1.4rem;
   cursor: pointer;
@@ -314,8 +314,8 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 48px;
+  min-height: 48px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -325,8 +325,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 48px;
+  min-height: 48px;
   padding: 0;
   border: 0;
   background: transparent;
