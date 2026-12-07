@@ -37,6 +37,7 @@ function Home() {
 
   // Slider automático - troca de slide a cada 10s
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const interval = setInterval(() => {
       setHeroIndex(prev => (prev + 1) % heroSlides.length)
     }, 10000)
