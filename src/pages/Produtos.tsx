@@ -224,29 +224,7 @@ function Produtos() {
       <button
         className="mobile-filtros-toggle"
         type="button"
-        aria-expanded={mobileFiltrosOpen}
-        aria-controls="product-filters"
-        onClick={() => setMobileFiltrosOpen(!mobileFiltrosOpen)}
-      >
-        Filtros {mobileFiltrosOpen ? "-" : "+"}
-      </button>
-
-      <div id="product-filters" className={`produtos-filtros-container ${mobileFiltrosOpen ? "open" : ""}`}>
-        <aside className="produtos-filtros-sidebar" aria-label="Filtros de produtos">
-
-          {/* Header dos filtros */}
-          <div className="filtros-header">
-            <h2 className="filtros-titulo">Filtros</h2>
-            {searchParams.toString() && (
-              <button className="filtros-reset" onClick={resetFiltros}>
-                Limpar Tudo
-              </button>
-            )}
-          </div>
-
-          {/* TIPO */}
-          <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={"{seccoesAbertas.has(\""+section+"\")}" } onClick={() => toggleSeccao("tipo")}>Tipo <span className="filtro-icon">{seccoesAbertas.has("tipo") ? "-" : "+"}</span></button></h3>
+        aria-expanded={seccoesAbertas.has("tipo")} onClick={() => toggleSeccao("tipo")}>Tipo <span className="filtro-icon">{seccoesAbertas.has("tipo") ? "-" : "+"}</span></button></h3>
 
             {seccoesAbertas.has("tipo") && (
               <div className="filtro-conteudo">
@@ -271,7 +249,7 @@ function Produtos() {
 
           {/* GÉNERO */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={"{seccoesAbertas.has(\""+section+"\")}" } onClick={() => toggleSeccao("genero")}>Género <span className="filtro-icon">{seccoesAbertas.has("genero") ? "-" : "+"}</span></button></h3>
+            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("genero")} onClick={() => toggleSeccao("genero")}>Género <span className="filtro-icon">{seccoesAbertas.has("genero") ? "-" : "+"}</span></button></h3>
 
             {seccoesAbertas.has("genero") && (
               <div className="filtro-conteudo">
@@ -291,7 +269,7 @@ function Produtos() {
 
           {/* TAMANHO */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={"{seccoesAbertas.has(\""+section+"\")}" } onClick={() => toggleSeccao("tamanho")}>Tamanho <span className="filtro-icon">{seccoesAbertas.has("tamanho") ? "-" : "+"}</span></button></h3>
+            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("tamanho")} onClick={() => toggleSeccao("tamanho")}>Tamanho <span className="filtro-icon">{seccoesAbertas.has("tamanho") ? "-" : "+"}</span></button></h3>
 
             {seccoesAbertas.has("tamanho") && (
               <div className="filtro-conteudo">
@@ -312,7 +290,7 @@ function Produtos() {
 
           {/* PREÇO */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={"{seccoesAbertas.has(\""+section+"\")}" } onClick={() => toggleSeccao("preco")}>Preço <span className="filtro-icon">{seccoesAbertas.has("preco") ? "-" : "+"}</span></button></h3>
+            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("preco")} onClick={() => toggleSeccao("preco")}>Preço <span className="filtro-icon">{seccoesAbertas.has("preco") ? "-" : "+"}</span></button></h3>
 
             {seccoesAbertas.has("preco") && (
               <div className="filtro-conteudo">
@@ -343,7 +321,7 @@ function Produtos() {
 
           {/* MARCA */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={"{seccoesAbertas.has(\""+section+"\")}" } onClick={() => toggleSeccao("marca")}>Marca <span className="filtro-icon">{seccoesAbertas.has("marca") ? "-" : "+"}</span></button></h3>
+            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("marca")} onClick={() => toggleSeccao("marca")}>Marca <span className="filtro-icon">{seccoesAbertas.has("marca") ? "-" : "+"}</span></button></h3>
 
             {seccoesAbertas.has("marca") && (
               <div className="filtro-conteudo">
@@ -364,7 +342,7 @@ function Produtos() {
 
           {/* JOGADOR */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={"{seccoesAbertas.has(\""+section+"\")}" } onClick={() => toggleSeccao("jogador")}>Jogador <span className="filtro-icon">{seccoesAbertas.has("jogador") ? "-" : "+"}</span></button></h3>
+            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("jogador")} onClick={() => toggleSeccao("jogador")}>Jogador <span className="filtro-icon">{seccoesAbertas.has("jogador") ? "-" : "+"}</span></button></h3>
 
             {seccoesAbertas.has("jogador") && (
               <div className="filtro-conteudo">
@@ -385,7 +363,7 @@ function Produtos() {
 
           {/* EQUIPA */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={"{seccoesAbertas.has(\""+section+"\")}" } onClick={() => toggleSeccao("equipa")}>Equipa <span className="filtro-icon">{seccoesAbertas.has("equipa") ? "-" : "+"}</span></button></h3>
+            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("equipa")} onClick={() => toggleSeccao("equipa")}>Equipa <span className="filtro-icon">{seccoesAbertas.has("equipa") ? "-" : "+"}</span></button></h3>
 
             {seccoesAbertas.has("equipa") && (
               <div className="filtro-conteudo">
@@ -406,7 +384,7 @@ function Produtos() {
 
           {/* COR */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={"{seccoesAbertas.has(\""+section+"\")}" } onClick={() => toggleSeccao("cor")}>Cor <span className="filtro-icon">{seccoesAbertas.has("cor") ? "-" : "+"}</span></button></h3>
+            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("cor")} onClick={() => toggleSeccao("cor")}>Cor <span className="filtro-icon">{seccoesAbertas.has("cor") ? "-" : "+"}</span></button></h3>
 
             {seccoesAbertas.has("cor") && (
               <div className="filtro-conteudo">
@@ -432,7 +410,7 @@ function Produtos() {
 
           {/* OFERTAS */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={"{seccoesAbertas.has(\""+section+"\")}" } onClick={() => toggleSeccao("ofertas")}>Ofertas <span className="filtro-icon">{seccoesAbertas.has("ofertas") ? "-" : "+"}</span></button></h3>
+            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("ofertas")} onClick={() => toggleSeccao("ofertas")}>Ofertas <span className="filtro-icon">{seccoesAbertas.has("ofertas") ? "-" : "+"}</span></button></h3>
 
             {seccoesAbertas.has("ofertas") && (
               <div className="filtro-conteudo">
