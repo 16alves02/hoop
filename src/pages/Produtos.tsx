@@ -224,7 +224,38 @@ function Produtos() {
       <button
         className="mobile-filtros-toggle"
         type="button"
-        aria-expanded={seccoesAbertas.has("tipo")} onClick={() => toggleSeccao("tipo")}>Tipo <span className="filtro-icon">{seccoesAbertas.has("tipo") ? "-" : "+"}</span></button></h3>
+        aria-expanded={mobileFiltrosOpen}
+        aria-controls="product-filters"
+        onClick={() => setMobileFiltrosOpen(!mobileFiltrosOpen)}
+      >
+        Filtros {mobileFiltrosOpen ? "-" : "+"}
+      </button>
+
+      <div id="product-filters" className={`produtos-filtros-container ${mobileFiltrosOpen ? "open" : ""}`}>
+        <aside className="produtos-filtros-sidebar" aria-label="Filtros de produtos">
+
+          {/* Header dos filtros */}
+          <div className="filtros-header">
+            <h2 className="filtros-titulo">Filtros</h2>
+            {searchParams.toString() && (
+              <button type="button" className="filtros-reset" onClick={resetFiltros}>
+                Limpar Tudo
+              </button>
+            )}
+          </div>
+
+          {/* TIPO */}
+          <div className="filtro-seccao expansivel">
+            <h3>
+              <button
+                type="button"
+                className="filtro-toggle"
+                aria-expanded={seccoesAbertas.has("tipo")}
+                onClick={() => toggleSeccao("tipo")}
+              >
+                Tipo <span className="filtro-icon" aria-hidden="true">{seccoesAbertas.has("tipo") ? "-" : "+"}</span>
+              </button>
+            </h3>
 
             {seccoesAbertas.has("tipo") && (
               <div className="filtro-conteudo">
