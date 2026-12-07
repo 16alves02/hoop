@@ -16,8 +16,12 @@
 
 .mobile-filtros-toggle {
   display: none;
+  min-width: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
   margin: 0 auto 20px;
-  padding: 10px 15px;
+  padding: 10px 20px;
   background: var(--primary);
   color: #111;
   border: none;
@@ -35,7 +39,7 @@
 
 @media (max-width: 1024px) {
   .mobile-filtros-toggle {
-    display: block;
+    display: inline-flex;
   }
 }
 
@@ -71,6 +75,12 @@
 }
 
 .filtros-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 0.75rem;
   font-size: 0.9rem;
   background: none;
   border: none;
@@ -100,13 +110,18 @@
 .filtro-checkbox {
   display: flex;
   align-items: center;
-  margin-bottom: 6px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.25rem 0;
+  gap: 8px;
+  margin-bottom: 0;
+  cursor: pointer;
   font-size: 0.95rem;
   color: var(--text-2);
 }
 
 .filtro-checkbox input {
-  margin-right: 8px;
+  margin-right: 0;
   cursor: pointer;
 }
 
@@ -147,7 +162,7 @@
 
 .filtro-cores-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
   gap: 12px;
   margin-top: 8px;
 }
@@ -184,7 +199,8 @@
 }
 
 .produtos-ordenar {
-  padding: 6px;
+  min-height: 48px;
+  padding: 6px 12px;
   border-radius: var(--radius-sm);
   border: 2px solid var(--bg-3);
   background: var(--bg-3);
