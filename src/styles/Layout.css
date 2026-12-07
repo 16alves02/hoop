@@ -308,6 +308,9 @@ select {
 }
 
 .footer-links-group a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--text-3);
   line-height: 2;
   transition: var(--transition);
