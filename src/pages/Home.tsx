@@ -32,40 +32,12 @@ function Home() {
   // Índice do slide atual do hero
   const [heroIndex, setHeroIndex] = useState(0)
 
-  // Guarda as imagens já carregadas ou fallback
-  const [loadedImages, setLoadedImages] = useState<Record<number, string>>({})
-
   // Slider automático - troca de slide a cada 10s
   useEffect(() => {
-    const interval = setInterval(() => {
+    const interval = window.setInterval(() => {
       setHeroIndex(prev => (prev + 1) % heroSlides.length)
     }, 10000)
-    return () => clearInterval(interval)
-  }, [])
-
-  // Pré-carrega imagens e aplica fallback se falharem
-  useEffect(() => {
-    const fallback = "/img/Logo-HOOP.png"
-
-    const loaders = heroSlides.map((slide, idx) => {
-      return new Promise<void>(resolve => {
-        const img = new Image()
-        img.src = slide.imagem
-
-        img.onload = () => {
-          setLoadedImages(prev => ({ ...prev, [idx]: slide.imagem }))
-          resolve()
-        }
-
-        img.onerror = () => {
-          // Se falhar, usa o logo como fundo
-          setLoadedImages(prev => ({ ...prev, [idx]: fallback }))
-          resolve()
-        }
-      })
-    })
-
-    void Promise.all(loaders)
+    return () => window.clearInterval(interval)
   }, [])
 
   // Produtos em destaque - escolho os mais caros para dar um ar premium
@@ -77,13 +49,23 @@ function Home() {
     <div className="home-page">
 
       {/* HERO SLIDER */}
-      <section className="home-hero">
+      <section className="home-hero" aria-roledescription="carousel" aria-label="Destaques HOOP">
         {heroSlides.map((slide, index) => (
           <div
             key={index}
             className={`home-hero-slide ${index === heroIndex ? "active" : ""}`}
-            style={{ backgroundImage: `url(${loadedImages[index] ?? slide.imagem})` }}
+            aria-hidden={index !== heroIndex}
           >
+            {index === heroIndex && (
+              <img
+                className="home-hero-image"
+                src={slide.imagem}
+                alt=""
+                fetchPriority={index === 0 ? "high" : "auto"}
+                loading={index === 0 ? "eager" : "lazy"}
+                decoding="async"
+              />
+            )}
             <div className="home-hero-overlay">
               <div className="home-container">
                 <h1 className="home-titulo">{slide.titulo}</h1>
@@ -104,6 +86,7 @@ function Home() {
               className={`hero-dot ${index === heroIndex ? "active" : ""}`}
               onClick={() => setHeroIndex(index)}
               aria-label={`Ir para slide ${index + 1}`}
+              aria-current={index === heroIndex ? "true" : undefined}
             />
           ))}
         </div>
@@ -125,6 +108,8 @@ function Home() {
                   src={produto.imagens[0]}
                   alt={produto.nome}
                   className="destaque-img"
+                  loading="lazy"
+                  decoding="async"
                 />
 
                 <div className="destaque-info">
