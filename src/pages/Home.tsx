@@ -51,7 +51,7 @@ function Home() {
     img.onload = () => setLoadedImages({ 0: heroSlides[0].imagem })
     img.onerror = () => setLoadedImages({ 0: fallback })
     img.src = heroSlides[0].imagem
-  }, []))
+  }, [])
 
   // Produtos em destaque - escolho os mais caros para dar um ar premium
   const destaqueProdutos = [...produtos]
@@ -111,6 +111,10 @@ function Home() {
                 <img
                   src={produto.imagens[0]}
                   alt={produto.nome}
+                  width={600}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="destaque-img"
                 />
 
