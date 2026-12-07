@@ -51,9 +51,10 @@ function Home() {
     const fallback = "/img/Logo-HOOP.png"
     const img = new Image()
     const activeSlide = heroSlides[heroIndex]
-    img.onload = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: activeSlide.imagem }))
-    img.onerror = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: fallback }))
-    img.src = activeSlide.imagem
+    const optimizedSrc = optimizeHeroImage(activeSlide.imagem)
+    img.onload = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: optimizedSrc }))
+    img.onerror = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: activeSlide.imagem || fallback }))
+    img.src = optimizedSrc
   }, [heroIndex])
 
   // Produtos em destaque - escolho os mais caros para dar um ar premium
