@@ -1,0 +1,57 @@
+name: HOOP PR 27 Preview Lighthouse
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    name: Audit PR 27 homepage bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Run Lighthouse on PR 27 mobile preview
+        run: npx --yes lighthouse@13.7.0 https://deploy-preview-27--hoop-16alves02.netlify.app/ --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=./lighthouse-mobile.json --quiet
+      - name: Run Lighthouse on PR 27 desktop preview
+        run: npx --yes lighthouse@13.7.0 https://deploy-preview-27--hoop-16alves02.netlify.app/ --preset=desktop --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=./lighthouse-desktop.json --quiet
+      - name: Summarise scores and JavaScript savings
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const reports = [["Mobile", "lighthouse-mobile.json"], ["Desktop", "lighthouse-desktop.json"]];
+          const summary = [];
+          for (const [label, path] of reports) {
+            const report = JSON.parse(fs.readFileSync(path, "utf8"));
+            const scores = Object.entries(report.categories)
+              .filter(([id]) => ["performance", "accessibility", "best-practices", "seo"].includes(id))
+              .map(([id, category]) => [id, Math.round(category.score * 100)]);
+            summary.push(`## ${label}`, "", "| Category | Score |", "|---|---:|");
+            for (const [id, score] of scores) summary.push(`| ${id} | ${score}/100 |`);
+            summary.push("");
+            for (const id of ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "unused-javascript", "image-delivery-insight", "render-blocking-insight"]) {
+              const audit = report.audits[id];
+              if (audit) summary.push(`- ${audit.title}: ${audit.displayValue ?? "n/a"}`);
+            }
+            summary.push("");
+            console.log(`${label} category scores:`, JSON.stringify(scores));
+            for (const id of ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "unused-javascript", "image-delivery-insight", "render-blocking-insight"]) {
+              const audit = report.audits[id];
+              if (audit) console.log(label, id, audit.displayValue, JSON.stringify(audit.details?.items ?? []));
+            }
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
+          NODE
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hoop-pr27-home-bundle-lighthouse
+          path: lighthouse-*.json
+          if-no-files-found: error
+          retention-days: 7
