@@ -66,7 +66,7 @@ function ProdutoCard({ produto }: ProdutoCardProps) {
       <div className="produto-card-info">
         {/* Mostro marca, jogador e equipa só se existirem no produto */}
         {produto.marca && <p className="produto-card-marca">{produto.marca}</p>}
-        {produto.jogador && <h3 className="produto-card-jogador">{produto.jogador}</h3>}
+        {produto.jogador && <h2 className="produto-card-jogador">{produto.jogador}</h2>}
         {produto.equipa && <p className="produto-card-equipa">{produto.equipa}</p>}
 
         {/* Preço formatado com duas casas decimais */}
