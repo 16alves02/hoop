@@ -142,7 +142,7 @@ function Layout() {
                 aria-expanded={mobileMenuOpen}
                 aria-controls="primary-navigation"
               >
-                <i className={mobileMenuOpen ? "fas fa-times" : "fas fa-bars"}></i>
+                <i aria-hidden="true" className={mobileMenuOpen ? "fas fa-times" : "fas fa-bars"}></i>
               </button>
             </div>
           </div>
