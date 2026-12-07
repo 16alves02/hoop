@@ -62,9 +62,9 @@ function Pesquisa() {
                 />
 
                 <div className="pesquisa-card-body card-body">
-                  <h3 className="pesquisa-card-title card-title">
+                  <h2 className="pesquisa-card-title card-title">
                     {p.jogador}
-                  </h3>
+                  </h2>
                   <p className="pesquisa-card-text card-text">{p.equipa}</p>
                   <p className="pesquisa-card-price card-price">
                     €{p.preco.toFixed(2)}
