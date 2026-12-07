@@ -199,7 +199,8 @@
 }
 
 .produtos-ordenar {
-  padding: 6px;
+  min-height: 48px;
+  padding: 6px 12px;
   border-radius: var(--radius-sm);
   border: 2px solid var(--bg-3);
   background: var(--bg-3);
