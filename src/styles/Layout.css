@@ -246,13 +246,6 @@ select {
 
 .header-categories {
   background: var(--bg-3);
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.header-categories.open {
-  max-height: 300px;
 }
 
 .categories-list {
@@ -276,7 +269,7 @@ select {
 
 .main-content {
   flex: 1;
-  padding-top: 150px;
+  padding-top: 170px;
 }
 
 .footer {
@@ -359,6 +352,19 @@ select {
 }
 
 @media (max-width: 768px) {
+  .header-categories {
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.45s;
+  }
+
+  .header-categories.open {
+    max-height: 300px;
+    visibility: visible;
+    transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+  }
+
   .header-container {
     padding: 0 1rem;
   }
