@@ -479,6 +479,7 @@ function Produtos() {
 
             <select
               className="produtos-ordenar"
+              aria-label="Ordenar produtos"
               value={ordenacaoParam}
               onChange={e => atualizarFiltro("ordenar", e.target.value)}
             >
