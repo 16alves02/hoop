@@ -4,7 +4,7 @@ import "../styles/Home.css"
 import { produtos } from "../data/produtos"
 
 // Slides principais do hero; mantidos fora do componente para estabilidade.
-const heroSlides = [
+const optimizeHeroImage = (src: string) => `/.netlify/images?url=${encodeURIComponent(src)}&w=1600&q=75`\n\nconst heroSlides = [
     {
       titulo: "Camisolas Icónicas da NBA",
       subtitulo: "Revive as lendas do basquetebol com autenticidade",
