@@ -148,7 +148,7 @@ function ProdutoDetalhes() {
               >
               <img
                 src={img}
-                alt={`${produto.nome} ${i + 1}`}
+                alt=""
                 width={120}
                 height={120}
                 loading="lazy"
