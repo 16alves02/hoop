@@ -38,7 +38,7 @@ function CheckoutLogin() {
     <div className="checkout-page checkout-login">
 
       {/* Barra de progresso do checkout */}
-      <div className="checkout-progress">
+      <div className="checkout-progress" aria-hidden="true">
         <div className="checkout-step ativo"><FaUser /></div>
         <div className="checkout-step"><FaHome /></div>
         <div className="checkout-step"><FaCreditCard /></div>
@@ -71,7 +71,7 @@ function CheckoutLogin() {
 
         {/* Link para registo */}
         <p className="checkout-signup-link">
-          Não tens conta? <span onClick={handleSignup}>Regista-te aqui</span>
+          Não tens conta? <button type="button" className="checkout-signup-link-button" onClick={handleSignup}>Regista-te aqui</button>
         </p>
       </div>
     </div>
