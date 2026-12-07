@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import "../styles/Home.css"
 import { produtos } from "../data/produtos"
 import OptimizedImage from "../components/OptimizedImage"
@@ -34,11 +34,16 @@ const heroSlides = [
 function Home() {
   // Índice do slide atual do hero
   const [heroIndex, setHeroIndex] = useState(0)
-  const [hasMounted, setHasMounted] = useState(false)
+  const hasMountedRef = useRef(false)
+  const initialSlideRef = useRef<HTMLDivElement | null>(null)
 
-  // Evita animar a primeira pintura do hero; os slides seguintes mantêm o fade.
+  // Remove a classe de entrada depois da primeira pintura sem provocar um render extra.
   useEffect(() => {
-    setHasMounted(true)
+    const frame = requestAnimationFrame(() => {
+      hasMountedRef.current = true
+      initialSlideRef.current?.classList.remove("initial")
+    })
+    return () => cancelAnimationFrame(frame)
   }, [])
 
   // Slider automático - troca de slide a cada 10s
@@ -63,7 +68,8 @@ function Home() {
         {heroSlides.map((slide, index) => (
           <div
             key={index}
-            className={`home-hero-slide ${index === heroIndex ? "active" : ""} ${!hasMounted ? "initial" : ""}`}
+            ref={index === 0 ? initialSlideRef : undefined}
+            className={`home-hero-slide ${index === heroIndex ? "active" : ""} ${index === heroIndex && !hasMountedRef.current ? "initial" : ""}`}
             aria-hidden={index !== heroIndex}
             inert={index !== heroIndex}
           >
