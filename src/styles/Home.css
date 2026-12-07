@@ -207,7 +207,6 @@
 .home-promo {
   padding: 6rem 2rem;
   background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),
-              url('/img/promo-bg.avif'),
               url('/img/Logo-HOOP.png');
   background-size: cover;
   background-position: center;
