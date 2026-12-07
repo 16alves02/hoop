@@ -97,8 +97,8 @@
 .carrinho-quantidade button {
   background: var(--bg-3);
   color: var(--text-1);
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: none;
   font-size: 1.2rem;
