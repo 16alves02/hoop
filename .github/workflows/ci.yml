@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  checks: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -62,20 +63,31 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - name: Wait for Netlify deploy preview
+      - name: Wait for the Netlify check on this exact commit
         env:
-          PREVIEW_URL: https://deploy-preview-${{ github.event.pull_request.number }}--hoop-16alves02.netlify.app/
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          set -euo pipefail
           for attempt in $(seq 1 36); do
-            if curl --fail --silent --show-error --max-time 10 "$PREVIEW_URL" -o /dev/null; then
-              echo "Preview is responding: $PREVIEW_URL"
+            state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$EXPECTED_SHA/check-runs" --jq '[.check_runs[] | select(.app.slug == "netlify" and (.name | startswith("Pages changed -"))) | {status, conclusion}] | last // {} | if .status == "completed" and (.conclusion == "success" or .conclusion == "neutral") then "ready" elif .status == "completed" then "failed" else (.status // "missing") end')"
+            if [[ "$state" == "ready" ]]; then
+              echo "Netlify confirmed the preview for commit $EXPECTED_SHA"
               exit 0
             fi
-            echo "Preview is not ready yet (attempt $attempt/36)"
+            if [[ "$state" == "failed" ]]; then
+              echo "Netlify failed to publish commit $EXPECTED_SHA"
+              exit 1
+            fi
+            echo "Waiting for Netlify to publish $EXPECTED_SHA (attempt $attempt/36; state: $state)"
             sleep 10
           done
-          echo "Netlify preview did not become available."
+          echo "Timed out waiting for Netlify to publish commit $EXPECTED_SHA."
           exit 1
+      - name: Confirm preview responds
+        env:
+          PREVIEW_URL: https://deploy-preview-${{ github.event.pull_request.number }}--hoop-16alves02.netlify.app/
+        run: curl --fail --silent --show-error --max-time 15 "$PREVIEW_URL" -o /dev/null
       - name: Audit preview on mobile
         env:
           PREVIEW_URL: https://deploy-preview-${{ github.event.pull_request.number }}--hoop-16alves02.netlify.app/
