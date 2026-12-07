@@ -168,7 +168,7 @@ function ProdutoDetalhes() {
 
           {/* Botão de favoritos */}
           <button onClick={toggleFavorito} className="favorito-btn-detalhes">
-            <i className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
+            <i aria-hidden="true" className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
             {isFavorito ? " Remover dos Favoritos" : " Adicionar aos Favoritos"}
           </button>
 
