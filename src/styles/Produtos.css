@@ -84,7 +84,7 @@
   padding-top: 1rem;
 }
 
-.filtro-seccao h4 {
+.filtro-seccao h3 {
   font-size: 1.1rem;
   margin-bottom: 0.5rem;
   cursor: pointer;
@@ -117,6 +117,8 @@
 }
 
 .filtro-tamanho-btn {
+  min-width: 44px;
+  min-height: 44px;
   padding: 6px 12px;
   border: 2px solid var(--bg-3);
   border-radius: var(--radius-sm);
@@ -151,8 +153,8 @@
 }
 
 .filtro-cor-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 3px solid transparent;
   cursor: pointer;
@@ -431,4 +433,22 @@
   .produto-card-jogador {
     font-size: 1.1rem;
   }
+}
+.filtro-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.filtro-toggle:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
 }

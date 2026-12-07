@@ -173,17 +173,17 @@ function CheckoutPagamento() {
 
       {/* Barra de progresso */}
       <div className="checkout-progress">
-        <div className="checkout-step ativo"><FaUser /></div>
-        <div className="checkout-step ativo"><FaHome /></div>
-        <div className="checkout-step ativo"><FaCreditCard /></div>
-        <div className="checkout-step"><FaCheckCircle /></div>
+        <div className="checkout-step ativo" aria-hidden="true"><FaUser /></div>
+        <div className="checkout-step ativo" aria-hidden="true"><FaHome /></div>
+        <div className="checkout-step ativo" aria-hidden="true"><FaCreditCard /></div>
+        <div className="checkout-step" aria-hidden="true"><FaCheckCircle /></div>
       </div>
 
       <div className="checkout-entrega-container">
 
         {/* Coluna esquerda */}
         <div className="checkout-form-left">
-          <h2>Método de Pagamento — demonstração</h2>
+          <h1>Método de Pagamento — demonstração</h1>
           <p role="note">Projeto académico: nenhum pagamento é processado. Não introduzas dados reais de cartão ou de pagamento.</p>
 
           {/* Botões dos métodos */}
@@ -219,6 +219,7 @@ function CheckoutPagamento() {
 
               <div className="card-input-wrapper">
                 <input
+                  aria-label="Número do cartão de demonstração"
                   placeholder="Número do Cartão"
                   value={formatCardNumber(cardNumber)}
                   onChange={(e) => setCardNumber(e.target.value)}
@@ -239,6 +240,7 @@ function CheckoutPagamento() {
 
                 <div className="card-input-wrapper">
                   <input
+                    aria-label="Validade do cartão, mês e ano"
                     placeholder="MM/AA"
                     value={formatExpiry(expiry)}
                     onChange={(e) => setExpiry(e.target.value)}
@@ -250,6 +252,7 @@ function CheckoutPagamento() {
 
                 <div className="card-input-wrapper">
                   <input
+                    aria-label="Código de segurança do cartão de demonstração"
                     placeholder="CVV"
                     value={cvv}
                     onChange={(e) => setCvv(e.target.value.replace(/\D/g, ""))}
@@ -267,6 +270,7 @@ function CheckoutPagamento() {
           {metodo === "mbway" && (
             <div className="checkout-form-group">
               <input
+                aria-label="Telemóvel para MB Way"
                 placeholder="Telemóvel (9xxxxxxxx)"
                 value={formatTelemovel(telemovel)}
                 onChange={(e) => setTelemovel(e.target.value)}
@@ -296,13 +300,13 @@ function CheckoutPagamento() {
 
         {/* Coluna direita - resumo */}
         <div className="checkout-resumo">
-          <h3>Resumo da Encomenda ({itens.reduce((acc, item) => acc + item.quantidade, 0)} itens)</h3>
+          <h2>Resumo da Encomenda ({itens.reduce((acc, item) => acc + item.quantidade, 0)} itens)</h2>
 
           <div className="resumo-itens">
             {itens.map(item => (
               <div key={`${item.id}-${item.tamanho ?? "sem-tamanho"}`} className="resumo-item">
                 <div className="resumo-item-info">
-                  <img src={item.imagens[0]} alt={item.nome} className="resumo-img" />
+                  <img src={item.imagens[0]} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" />
                   <div>
                     <p className="resumo-nome">{item.nome}</p>
                     <p className="resumo-quantidade">Quantidade: {item.quantidade}</p>

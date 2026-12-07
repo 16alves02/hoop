@@ -131,7 +131,7 @@ function CheckoutEntrega() {
     <div className="checkout-page">
 
       {/* Barra de progresso do checkout */}
-      <div className="checkout-progress">
+      <div className="checkout-progress" aria-hidden="true">
         <div className="checkout-step ativo"><FaUser /></div>
         <div className="checkout-step ativo"><FaHome /></div>
         <div className="checkout-step"><FaCreditCard /></div>
@@ -142,7 +142,7 @@ function CheckoutEntrega() {
 
         {/* Coluna esquerda – formulário de entrega */}
         <div className="checkout-form-left">
-          <h2>Dados de Entrega</h2>
+          <h1>Dados de Entrega</h1>
 
           <form className="checkout-form-content" onSubmit={handleSubmit} noValidate>
 
@@ -150,6 +150,7 @@ function CheckoutEntrega() {
             <div className="checkout-form-group">
               <input
                 name="morada"
+                aria-label="Morada completa"
                 placeholder="Morada completa (rua, nº, andar...)"
                 value={form.morada}
                 onChange={handleChange}
@@ -165,6 +166,7 @@ function CheckoutEntrega() {
             <div className="checkout-form-group">
               <input
                 name="cidade"
+                aria-label="Cidade"
                 placeholder="Cidade"
                 value={form.cidade}
                 onChange={handleChange}
@@ -180,6 +182,7 @@ function CheckoutEntrega() {
             <div className="checkout-form-group">
               <input
                 name="codigoPostal"
+                aria-label="Código postal"
                 placeholder="Código Postal (ex: 1000-001)"
                 value={formatCodigoPostal(form.codigoPostal)}
                 onChange={(e) => {
@@ -200,6 +203,7 @@ function CheckoutEntrega() {
             <div className="checkout-form-group">
               <input
                 name="telefone"
+                aria-label="Telemóvel"
                 placeholder="Telemóvel (9xxxxxxxx)"
                 value={formatTelefone(form.telefone)}
                 onChange={(e) => {
@@ -235,13 +239,13 @@ function CheckoutEntrega() {
 
         {/* Coluna direita – resumo da encomenda */}
         <div className="checkout-resumo">
-          <h3>Resumo da Encomenda ({itens.reduce((acc, item) => acc + item.quantidade, 0)} itens)</h3>
+          <h2>Resumo da Encomenda ({itens.reduce((acc, item) => acc + item.quantidade, 0)} itens)</h2>
 
           <div className="resumo-itens">
             {itens.map(item => (
               <div key={`${item.id}-${item.tamanho ?? "sem-tamanho"}`} className="resumo-item">
                 <div className="resumo-item-info">
-                  <img src={item.imagens[0]} alt={item.nome} className="resumo-img" />
+                  <img src={item.imagens[0]} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" />
                   <div>
                     <p className="resumo-nome">{item.nome}</p>
                     <p className="resumo-quantidade">Qty: {item.quantidade}</p>

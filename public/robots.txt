@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+Disallow: /carrinho
+Disallow: /favoritos
+Disallow: /perfil
+Disallow: /login
+Disallow: /signup
+Disallow: /checkout/
+Disallow: /pesquisa/
+
+Sitemap: https://hoop-16alves02.netlify.app/sitemap.xml

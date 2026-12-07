@@ -100,7 +100,7 @@
   color: #111;
 }
 
-.tamanhos h3 {
+.tamanhos h2 {
   font-size: 1.2rem;
   margin-bottom: 0.5rem;
 }
@@ -155,7 +155,7 @@
   box-shadow: var(--shadow-lg);
 }
 
-.produto-descricao h3 {
+.produto-descricao h2 {
   font-size: 1.4rem;
   margin-bottom: 0.5rem;
 }
@@ -256,8 +256,8 @@
   background: rgba(0,0,0,0.5);
   border: none;
   color: var(--text-1);
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   font-size: 1.4rem;
   cursor: pointer;
@@ -307,4 +307,32 @@
   .produto-preco {
     font-size: 2.1rem;
   }
+}
+/* Accessible gallery and rating controls */
+.produto-detalhes-miniatura-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.reviews-estrelas-input .estrela {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.produto-detalhes-miniatura-botao:focus-visible,
+.reviews-estrelas-input .estrela:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
 }

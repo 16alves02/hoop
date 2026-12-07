@@ -57,6 +57,7 @@ function Layout() {
 
   return (
     <div className="layout">
+      <a className="skip-link" href="#main-content">Saltar para o conteúdo principal</a>
 
       {/*  HEADER  */}
       <header className="header">
@@ -64,8 +65,8 @@ function Layout() {
           <div className="header-container">
 
             {/* Logo principal */}
-            <Link to="/" className="header-logo">
-              <img src="/img/Logo-HOOP2.png" alt="HOOP Store" />
+            <Link to="/" className="header-logo" aria-label="HOOP Store — página inicial">
+              <img src="/img/Logo-HOOP2.png" alt="HOOP Store" width="180" height="52" fetchPriority="high" />
             </Link>
 
             {/* Barra de pesquisa (versão desktop) */}
@@ -77,7 +78,7 @@ function Layout() {
                 aria-label="Pesquisar produtos"
               />
               <button type="submit" aria-label="Pesquisar">
-                <i className="fas fa-search"></i>
+                <i className="fas fa-search" aria-hidden="true"></i>
               </button>
             </form>
 
@@ -93,13 +94,13 @@ function Layout() {
                   aria-label="Pesquisar produtos"
                 />
                 <button type="submit" aria-label="Pesquisar">
-                  <i className="fas fa-search"></i>
+                  <i className="fas fa-search" aria-hidden="true"></i>
                 </button>
               </form>
 
               {/* Favoritos */}
-              <Link to="/favoritos" className="header-icon">
-                <i className="far fa-heart"></i>
+              <Link to="/favoritos" className="header-icon" aria-label={`Favoritos${quantidadeFavoritos > 0 ? `, ${quantidadeFavoritos} produtos` : ""}`}>
+                <i className="far fa-heart" aria-hidden="true"></i>
                 {quantidadeFavoritos > 0 && (
                   <span className="header-badge">{quantidadeFavoritos}</span>
                 )}
@@ -108,8 +109,8 @@ function Layout() {
               {/* Perfil - mostra nome se estiver autenticado */}
               {auth?.isAuthenticated && auth.user ? (
                 <div className="header-user">
-                  <Link to="/perfil" className="header-icon">
-                    <i className="far fa-user"></i>
+                  <Link to="/perfil" className="header-icon" aria-label="O meu perfil">
+                    <i className="far fa-user" aria-hidden="true"></i>
                   </Link>
                   <span className="header-user-name">
                     Olá, {auth.user.nome.split(" ")[0]}
@@ -121,13 +122,13 @@ function Layout() {
                   className="header-icon"
                   aria-label="Iniciar sessão"
                 >
-                  <i className="far fa-user"></i>
+                  <i className="far fa-user" aria-hidden="true"></i>
                 </button>
               )}
 
               {/* Carrinho */}
-              <Link to="/carrinho" className="header-icon">
-                <i className="fas fa-shopping-bag"></i>
+              <Link to="/carrinho" className="header-icon" aria-label={`Carrinho${carrinhoQtd > 0 ? `, ${carrinhoQtd} artigos` : ""}`}>
+                <i className="fas fa-shopping-bag" aria-hidden="true"></i>
                 {carrinhoQtd > 0 && (
                   <span className="header-badge">{carrinhoQtd}</span>
                 )}
@@ -137,16 +138,18 @@ function Layout() {
               <button
                 className="header-mobile-toggle"
                 onClick={toggleMobileMenu}
-                aria-label="Abrir menu"
+                aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="primary-navigation"
               >
-                <i className={mobileMenuOpen ? "fas fa-times" : "fas fa-bars"}></i>
+                <i aria-hidden="true" className={mobileMenuOpen ? "fas fa-times" : "fas fa-bars"}></i>
               </button>
             </div>
           </div>
         </div>
 
         {/*  MENU DE CATEGORIAS  */}
-        <nav className={`header-categories ${mobileMenuOpen ? "open" : ""}`}>
+        <nav id="primary-navigation" aria-label="Navegação principal" className={`header-categories ${mobileMenuOpen ? "open" : ""}`}>
           <div className="header-container">
             <ul className="categories-list">
               <li>
@@ -170,7 +173,7 @@ function Layout() {
       </header>
 
       {/* CONTEÚDO PRINCIPAL */}
-      <main className="main-content">
+      <main id="main-content" className="main-content" tabIndex={-1}>
         {/* Outlet = onde as páginas são renderizadas */}
         <Outlet />
       </main>
@@ -182,52 +185,52 @@ function Layout() {
           <div className="footer-main">
 
             {/* Secção de navegação */}
-            <div className="footer-links-group">
-              <h4>Navegação</h4>
+            <nav className="footer-links-group" aria-label="Navegação do rodapé">
+              <h2>Navegação</h2>
               <ul>
                 <li><Link to="/">Início</Link></li>
                 <li><Link to="/produtos">Produtos</Link></li>
                 <li><Link to="/sobre">Sobre</Link></li>
                 <li><Link to="/contacto">Contacto</Link></li>
               </ul>
-            </div>
+            </nav>
 
             {/* Secção institucional */}
-            <div className="footer-links-group">
-              <h4>Institucional</h4>
+            <nav className="footer-links-group" aria-label="Informação institucional">
+              <h2>Institucional</h2>
               <ul>
                 <li><Link to="/faq">Ajuda / FAQ</Link></li>
                 <li><Link to="/guia-de-compra">Guia de Compra</Link></li>
                 <li><Link to="/guia-de-tamanhos">Guia de Tamanhos</Link></li>
                 <li><Link to="/sobre">Sobre a Empresa</Link></li>
               </ul>
-            </div>
+            </nav>
 
             {/* Secção legal */}
-            <div className="footer-links-group">
-              <h4>Legal</h4>
+            <nav className="footer-links-group" aria-label="Informação legal">
+              <h2>Legal</h2>
               <ul>
                 <li><Link to="/termos">Termos e Condições</Link></li>
                 <li><Link to="/privacidade">Política de Privacidade</Link></li>
                 <li><Link to="/legal">Informação Legal</Link></li>
               </ul>
-            </div>
+            </nav>
 
             {/* Redes sociais */}
-            <div className="footer-social">
-              <h4>Siga-nos</h4>
+            <section className="footer-social" aria-labelledby="footer-social-title">
+              <h2 id="footer-social-title">Siga-nos</h2>
               <div className="footer-socials">
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
-                  <i className="fab fa-instagram"></i>
+                <a href="https://instagram.com" aria-label="Instagram da HOOP" target="_blank" rel="noopener noreferrer">
+                  <i className="fab fa-instagram" aria-hidden="true"></i>
                 </a>
-                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">
-                  <i className="fab fa-facebook-f"></i>
+                <a href="https://facebook.com" aria-label="Facebook da HOOP" target="_blank" rel="noopener noreferrer">
+                  <i className="fab fa-facebook-f" aria-hidden="true"></i>
                 </a>
-                <a href="https://x.com" target="_blank" rel="noopener noreferrer">
-                  <i className="fab fa-x-twitter"></i>
+                <a href="https://x.com" aria-label="X da HOOP" target="_blank" rel="noopener noreferrer">
+                  <i className="fab fa-x-twitter" aria-hidden="true"></i>
                 </a>
               </div>
-            </div>
+            </section>
           </div>
 
           {/* Rodapé final */}

@@ -25,7 +25,7 @@ function Carrinho() {
     return (
       <div className="carrinho-page">
         <div className="carrinho-vazio">
-          <h2>O teu carrinho está vazio</h2>
+          <h1>O teu carrinho está vazio</h1>
           <p>Explora a coleção e adiciona os teus produtos favoritos</p>
           <Link to="/produtos" className="carrinho-vazio-btn">Ver Produtos</Link>
         </div>
@@ -40,10 +40,10 @@ function Carrinho() {
         {itens.map(item => (
           <div key={`${item.id}-${item.tamanho ?? "sem-tamanho"}`} className="carrinho-item">
             <Link to={`/produto/${item.id}`} className="carrinho-item-img-link">
-              <img src={item.imagens[0]} alt={item.nome} className="carrinho-item-img" />
+              <img src={item.imagens[0]} alt={item.nome} width={120} height={120} loading="lazy" decoding="async" className="carrinho-item-img" />
             </Link>
             <div className="carrinho-item-info">
-              <Link to={`/produto/${item.id}`} className="carrinho-item-nome"><h3>{item.nome}</h3></Link>
+              <Link to={`/produto/${item.id}`} className="carrinho-item-nome"><h2>{item.nome}</h2></Link>
               {item.jogador && <p className="carrinho-item-jogador">{item.jogador}</p>}
               {item.equipa && <p className="carrinho-item-equipa">{item.equipa}</p>}
               {item.tamanho && <p className="carrinho-item-tamanho">Tamanho: {item.tamanho}</p>}

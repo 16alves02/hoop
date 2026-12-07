@@ -54,13 +54,17 @@ function Pesquisa() {
                 <img
                   src={p.imagens[0]}
                   alt={p.nome}
+                  width={600}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="pesquisa-card-img card-img"
                 />
 
                 <div className="pesquisa-card-body card-body">
-                  <h3 className="pesquisa-card-title card-title">
+                  <h2 className="pesquisa-card-title card-title">
                     {p.jogador}
-                  </h3>
+                  </h2>
                   <p className="pesquisa-card-text card-text">{p.equipa}</p>
                   <p className="pesquisa-card-price card-price">
                     €{p.preco.toFixed(2)}

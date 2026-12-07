@@ -102,18 +102,30 @@
 }
 
 .hero-dot {
-  width: 12px;
-  height: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background-color: rgba(255,255,255,0.4);
+  background: transparent;
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
-.hero-dot.active {
+.hero-dot::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: rgba(255,255,255,0.55);
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+.hero-dot.active::before {
   background-color: var(--primary);
-  transform: scale(1.3);
+  transform: scale(1.25);
 }
 
 .home-destaques {
@@ -277,5 +289,15 @@
 
   .destaques-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-slide,
+  .home-btn,
+  .hero-dot,
+  .destaque-card,
+  .destaque-img {
+    transition: none;
   }
 }

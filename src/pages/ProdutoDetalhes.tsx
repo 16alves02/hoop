@@ -129,18 +129,33 @@ function ProdutoDetalhes() {
           <img
             src={produto.imagens[imagemAtiva]}
             alt={produto.nome}
+            width={900}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
             className="produto-detalhes-imagem-principal"
           />
 
           <div className="produto-detalhes-miniaturas">
             {produto.imagens.map((img, i) => (
-              <img
+              <button
                 key={i}
-                src={img}
-                alt={`${produto.nome} ${i + 1}`}
-                className={`produto-detalhes-miniatura ${i === imagemAtiva ? "ativa" : ""}`}
+                type="button"
+                className="produto-detalhes-miniatura-botao"
+                aria-label={`Ver imagem ${i + 1} de ${produto.nome}`}
+                aria-pressed={i === imagemAtiva}
                 onClick={() => setImagemAtiva(i)}
+              >
+              <img
+                src={img}
+                alt=""
+                width={120}
+                height={120}
+                loading="lazy"
+                decoding="async"
+                className={`produto-detalhes-miniatura ${i === imagemAtiva ? "ativa" : ""}`}
               />
+              </button>
             ))}
           </div>
         </div>
@@ -153,14 +168,14 @@ function ProdutoDetalhes() {
 
           {/* Botão de favoritos */}
           <button onClick={toggleFavorito} className="favorito-btn-detalhes">
-            <i className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
+            <i aria-hidden="true" className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
             {isFavorito ? " Remover dos Favoritos" : " Adicionar aos Favoritos"}
           </button>
 
           {/* Tamanhos */}
           {temTamanhos && (
             <div className="tamanhos">
-              <h3>Escolhe o tamanho:</h3>
+              <h2>Escolhe o tamanho:</h2>
 
               <div className="tamanhos-lista">
                 {produto.tamanhos!.map(t => (
@@ -188,7 +203,7 @@ function ProdutoDetalhes() {
 
           {/* Descrição */}
           <div className="produto-descricao">
-            <h3>Descrição</h3>
+            <h2>Descrição</h2>
             <p>{produto.descricao}</p>
           </div>
         </div>
@@ -206,24 +221,29 @@ function ProdutoDetalhes() {
             {/* Estrelas clicáveis */}
             <div className="reviews-estrelas-input">
               {[1, 2, 3, 4, 5].map(s => (
-                <span
+                <button
                   key={s}
+                  type="button"
                   className={`estrela ${s <= novaEstrelas ? "ativa" : ""}`}
                   onClick={() => setNovaEstrelas(s)}
+                  aria-label={`${s} ${s === 1 ? "estrela" : "estrelas"}`}
+                  aria-pressed={novaEstrelas === s}
                 >
                   ★
-                </span>
+                </button>
               ))}
             </div>
 
             <input
               type="text"
+              aria-label="O teu nome (opcional)"
               placeholder="O teu nome (opcional)"
               value={nomeReviewer}
               onChange={e => setNomeReviewer(e.target.value)}
             />
 
             <textarea
+              aria-label="A tua avaliação escrita"
               placeholder="Escreve aqui a tua opinião..."
               value={novoComentario}
               onChange={e => setNovoComentario(e.target.value)}

@@ -59,14 +59,14 @@ function ProdutoCard({ produto }: ProdutoCardProps) {
       </Link>
 
       {/* Botão do favorito, fica por cima da imagem */}
-      <button onClick={toggleFavorito} className="produto-card-favorito" aria-label="Favorito">
-        <i className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
+      <button onClick={toggleFavorito} className="produto-card-favorito" aria-label={isFavorito ? `Remover ${produto.nome} dos favoritos` : `Adicionar ${produto.nome} aos favoritos`} aria-pressed={isFavorito}>
+        <i aria-hidden="true" className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
       </button>
 
       <div className="produto-card-info">
         {/* Mostro marca, jogador e equipa só se existirem no produto */}
         {produto.marca && <p className="produto-card-marca">{produto.marca}</p>}
-        {produto.jogador && <h3 className="produto-card-jogador">{produto.jogador}</h3>}
+        {produto.jogador && <h2 className="produto-card-jogador">{produto.jogador}</h2>}
         {produto.equipa && <p className="produto-card-equipa">{produto.equipa}</p>}
 
         {/* Preço formatado com duas casas decimais */}
@@ -79,7 +79,7 @@ function ProdutoCard({ produto }: ProdutoCardProps) {
             Comprar
           </Link>
         ) : (
-         <button className="produto-add-btn" onClick={handleAdicionarCarrinho} aria-label="Comprar produto">
+         <button className="produto-add-btn" onClick={handleAdicionarCarrinho} aria-label={`Comprar ${produto.nome}`}>
             Comprar
          </button>
 
