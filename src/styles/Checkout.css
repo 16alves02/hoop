@@ -90,7 +90,9 @@
   transform: translateY(-4px);
 }
 
+.checkout-form-left h1,
 .checkout-form-left h2,
+.checkout-resumo h2,
 .checkout-resumo h3 {
   font-size: 1.9rem;
   font-weight: 800;
@@ -380,14 +382,14 @@
   color: var(--text-2);
 }
 
-.checkout-signup-link span {
+.checkout-signup-link-button {
   color: var(--primary);
   cursor: pointer;
   font-weight: 700;
   transition: var(--transition);
 }
 
-.checkout-signup-link span:hover {
+.checkout-signup-link-button:hover {
   opacity: 0.8;
 }
 
@@ -487,4 +489,18 @@
   .checkout-sucesso h1 {
     font-size: 2.6rem;
   }
+}
+.checkout-signup-link-button {
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.checkout-signup-link-button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
 }
