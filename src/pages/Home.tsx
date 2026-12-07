@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import { useState, useEffect } from "react"
 import "../styles/Home.css"
-import { produtos } from "../data/produtos"
+import { featuredProducts } from "../data/featuredProducts"
 import OptimizedImage from "../components/OptimizedImage"
 
 // Slides principais do hero; mantidos fora do componente para estabilidade.
@@ -50,10 +50,8 @@ function Home() {
     return () => clearInterval(interval)
   }, [])
 
-  // Produtos em destaque - escolho os mais caros para dar um ar premium
-  const destaqueProdutos = [...produtos]
-    .sort((a, b) => b.preco - a.preco)
-    .slice(0, 6)
+  // Compact, preselected products keep the full catalogue out of the initial bundle.
+  const destaqueProdutos = featuredProducts
 
   return (
     <div className="home-page">
@@ -136,7 +134,7 @@ function Home() {
                 className="destaque-card"
               >
                 <OptimizedImage
-                  src={produto.imagens[0]}
+                  src={produto.imagem}
                   alt={produto.nome}
                   width={600}
                   height={600}
