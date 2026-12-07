@@ -131,7 +131,7 @@ function CheckoutEntrega() {
     <div className="checkout-page">
 
       {/* Barra de progresso do checkout */}
-      <div className="checkout-progress">
+      <div className="checkout-progress" aria-hidden="true">
         <div className="checkout-step ativo"><FaUser /></div>
         <div className="checkout-step ativo"><FaHome /></div>
         <div className="checkout-step"><FaCreditCard /></div>
