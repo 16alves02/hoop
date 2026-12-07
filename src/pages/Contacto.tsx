@@ -58,6 +58,8 @@ function Contacto() {
           <input
             type="text"
             name="nome"
+            aria-label="Nome"
+            autoComplete="name"
             placeholder="Nome"
             className="contacto-input"
             value={formData.nome}
@@ -70,6 +72,8 @@ function Contacto() {
           <input
             type="email"
             name="email"
+            aria-label="Email"
+            autoComplete="email"
             placeholder="Email"
             className="contacto-input"
             value={formData.email}
@@ -81,6 +85,7 @@ function Contacto() {
         <div className="contacto-form-group">
           <textarea
             name="mensagem"
+            aria-label="Mensagem"
             placeholder="Mensagem"
             rows={8}
             className="contacto-input"

@@ -57,7 +57,11 @@ function FAQ() {
 
             {/* Botão da pergunta */}
             <button
+              type="button"
+              id={`faq-question-${index}`}
               className="faq-pergunta"
+              aria-expanded={ativa === index}
+              aria-controls={`faq-answer-${index}`}
               onClick={() => togglePergunta(index)}
             >
               {item.pergunta}
@@ -67,11 +71,15 @@ function FAQ() {
             </button>
 
             {/* Resposta só aparece se a pergunta estiver ativa */}
-            {ativa === index && (
-              <div className="faq-resposta">
+            <div
+              id={`faq-answer-${index}`}
+              className="faq-resposta"
+              role="region"
+              aria-labelledby={`faq-question-${index}`}
+              hidden={ativa !== index}
+            >
                 <p>{item.resposta}</p>
-              </div>
-            )}
+            </div>
           </div>
         ))}
       </div>

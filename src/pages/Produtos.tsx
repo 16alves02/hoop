@@ -510,7 +510,9 @@ function Produtos() {
 
                   {/* Botão anterior */}
                   <button
+                    type="button"
                     className="paginacao-btn"
+                    aria-label="Página anterior"
                     onClick={() => mudarPagina(paginaAtual - 1)}
                     disabled={paginaAtual === 1}
                   >
@@ -531,7 +533,10 @@ function Produtos() {
                     return (
                       <button
                         key={pagina}
+                        type="button"
                         className={`paginacao-btn ${paginaAtual === pagina ? "ativo" : ""}`}
+                        aria-label={`Página ${pagina}`}
+                        aria-current={paginaAtual === pagina ? "page" : undefined}
                         onClick={() => mudarPagina(pagina)}
                       >
                         {pagina}
@@ -547,7 +552,9 @@ function Produtos() {
                   {/* Botão para última página */}
                   {totalPaginas > 7 && paginaAtual < totalPaginas - 3 && (
                     <button
+                      type="button"
                       className="paginacao-btn"
+                      aria-label={`Última página: ${totalPaginas}`}
                       onClick={() => mudarPagina(totalPaginas)}
                     >
                       {totalPaginas}
@@ -556,7 +563,9 @@ function Produtos() {
 
                   {/* Botão seguinte */}
                   <button
+                    type="button"
                     className="paginacao-btn"
+                    aria-label="Página seguinte"
                     onClick={() => mudarPagina(paginaAtual + 1)}
                     disabled={paginaAtual === totalPaginas}
                   >
