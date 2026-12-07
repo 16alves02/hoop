@@ -75,7 +75,7 @@ function ProdutoCard({ produto }: ProdutoCardProps) {
         {/* Se o produto tiver tamanhos, mando o utilizador para a página do produto
             Se não tiver tamanhos (ex: acessórios), adiciono logo ao carrinho */}
         {hasTamanhos ? (
-          <Link to={`/produto/${produto.id}`} className="produto-add-btn">
+          <Link to={`/produto/${produto.id}`} className="produto-add-btn" aria-label={`Ver produto ${produto.nome}`}>
             Comprar
           </Link>
         ) : (
