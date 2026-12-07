@@ -34,6 +34,12 @@ const heroSlides = [
 function Home() {
   // Índice do slide atual do hero
   const [heroIndex, setHeroIndex] = useState(0)
+  const [hasMounted, setHasMounted] = useState(false)
+
+  // Evita animar a primeira pintura do hero; os slides seguintes mantêm o fade.
+  useEffect(() => {
+    setHasMounted(true)
+  }, [])
 
   // Slider automático - troca de slide a cada 10s
   useEffect(() => {
@@ -57,7 +63,7 @@ function Home() {
         {heroSlides.map((slide, index) => (
           <div
             key={index}
-            className={`home-hero-slide ${index === heroIndex ? "active" : ""}`}
+            className={`home-hero-slide ${index === heroIndex ? "active" : ""} ${!hasMounted ? "initial" : ""}`}
             aria-hidden={index !== heroIndex}
             inert={index !== heroIndex}
           >
@@ -65,13 +71,13 @@ function Home() {
               <picture className="home-hero-picture">
                 <source
                   media="(max-width: 768px)"
-                  srcSet={`${optimizeHeroImage(slide.imagem, 640, 68)} 640w, ${optimizeHeroImage(slide.imagem, 900, 68)} 900w`}
+                  srcSet={`${optimizeHeroImage(slide.imagem, 640, 60)} 640w, ${optimizeHeroImage(slide.imagem, 900, 60)} 900w`}
                   sizes="100vw"
                 />
                 <source
                   media="(min-width: 769px)"
-                  srcSet={`${optimizeHeroImage(slide.imagem, 960, 72)} 960w, ${optimizeHeroImage(slide.imagem, 1280, 72)} 1280w, ${optimizeHeroImage(slide.imagem, 1600, 72)} 1600w`}
-                  sizes="100vw"
+                  srcSet={`${optimizeHeroImage(slide.imagem, 960, 64)} 960w, ${optimizeHeroImage(slide.imagem, 1280, 64)} 1280w, ${optimizeHeroImage(slide.imagem, 1440, 64)} 1440w, ${optimizeHeroImage(slide.imagem, 1600, 64)} 1600w`}
+                  sizes="87vw"
                 />
                 <img
                   src={slide.imagem}
