@@ -60,7 +60,7 @@ function ProdutoCard({ produto }: ProdutoCardProps) {
 
       {/* Botão do favorito, fica por cima da imagem */}
       <button onClick={toggleFavorito} className="produto-card-favorito" aria-label={isFavorito ? `Remover ${produto.nome} dos favoritos` : `Adicionar ${produto.nome} aos favoritos`} aria-pressed={isFavorito}>
-        <i className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
+        <i aria-hidden="true" className={isFavorito ? "fas fa-heart" : "far fa-heart"}></i>
       </button>
 
       <div className="produto-card-info">
