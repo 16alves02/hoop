@@ -1,6 +1,6 @@
 import { Link, Outlet, useNavigate } from "react-router-dom"
 import { useContext, useState } from "react"
-import { FaMagnifyingGlass, FaHeart, FaUser, FaBagShopping, FaInstagram, FaFacebookF, FaXTwitter } from "react-icons/fa6"
+import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping, FaInstagram, FaFacebookF, FaXTwitter } from "react-icons/fa6"
 import OptimizedImage from "./components/OptimizedImage"
 import { AuthContext } from "./context/AuthContextValue"
 import { ToastContext } from "./context/ToastContext"
@@ -102,7 +102,7 @@ function Layout() {
 
               {/* Favoritos */}
               <Link to="/favoritos" className="header-icon" aria-label={`Favoritos${quantidadeFavoritos > 0 ? `, ${quantidadeFavoritos} produtos` : ""}`}>
-                <FaHeart aria-hidden="true" />
+                <FaRegHeart aria-hidden="true" />
                 {quantidadeFavoritos > 0 && (
                   <span className="header-badge">{quantidadeFavoritos}</span>
                 )}
@@ -112,7 +112,7 @@ function Layout() {
               {auth?.isAuthenticated && auth.user ? (
                 <div className="header-user">
                   <Link to="/perfil" className="header-icon" aria-label="O meu perfil">
-                    <FaUser aria-hidden="true" />
+                    <FaRegUser aria-hidden="true" />
                   </Link>
                   <span className="header-user-name">
                     Olá, {auth.user.nome.split(" ")[0]}
@@ -124,7 +124,7 @@ function Layout() {
                   className="header-icon"
                   aria-label="Iniciar sessão"
                 >
-                  <FaUser aria-hidden="true" />
+                  <FaRegUser aria-hidden="true" />
                 </button>
               )}
 
