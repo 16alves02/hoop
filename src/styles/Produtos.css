@@ -337,7 +337,7 @@
   transform: scale(1.1);
 }
 
-.produto-card-favorito i.fas {
+.produto-card-favorito svg {
   color: #e53935;
 }
 
