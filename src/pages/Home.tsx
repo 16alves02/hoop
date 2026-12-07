@@ -2,10 +2,9 @@ import { Link } from "react-router-dom"
 import { useState, useEffect } from "react"
 import "../styles/Home.css"
 import { produtos } from "../data/produtos"
+import { optimizeNetlifyImage } from "../utils/optimizeNetlifyImage"
 
 // Slides principais do hero; mantidos fora do componente para estabilidade.
-const optimizeHeroImage = (src: string) => `/.netlify/images?url=${encodeURIComponent(src)}&w=1600&q=75&fm=webp`
-
 const heroSlides = [
     {
       titulo: "Camisolas Icónicas da NBA",
@@ -51,7 +50,7 @@ function Home() {
     const fallback = "/img/Logo-HOOP.png"
     const img = new Image()
     const activeSlide = heroSlides[heroIndex]
-    const optimizedSrc = optimizeHeroImage(activeSlide.imagem)
+    const optimizedSrc = optimizeNetlifyImage(activeSlide.imagem, 1600, 75)
     img.onload = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: optimizedSrc }))
     img.onerror = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: activeSlide.imagem || fallback }))
     img.src = optimizedSrc
@@ -115,7 +114,7 @@ function Home() {
                 className="destaque-card"
               >
                 <img
-                  src={produto.imagens[0]}
+                  src={optimizeNetlifyImage(produto.imagens[0], 640, 72)}
                   alt={produto.nome}
                   width={600}
                   height={600}
