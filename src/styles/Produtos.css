@@ -117,6 +117,8 @@
 }
 
 .filtro-tamanho-btn {
+  min-width: 44px;
+  min-height: 44px;
   padding: 6px 12px;
   border: 2px solid var(--bg-3);
   border-radius: var(--radius-sm);
@@ -151,8 +153,8 @@
 }
 
 .filtro-cor-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 3px solid transparent;
   cursor: pointer;
