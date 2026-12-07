@@ -44,15 +44,15 @@ function Home() {
     return () => clearInterval(interval)
   }, [])
 
-  // Carrega apenas o primeiro slide no arranque; os restantes são pedidos quando selecionados.
-  // Pré-carrega a imagem principal e aplica fallback se falhar
+  // Carrega apenas a imagem do slide ativo; os restantes slides são pedidos sob procura.
   useEffect(() => {
     const fallback = "/img/Logo-HOOP.png"
     const img = new Image()
-    img.onload = () => setLoadedImages({ 0: heroSlides[0].imagem })
-    img.onerror = () => setLoadedImages({ 0: fallback })
-    img.src = heroSlides[0].imagem
-  }, [])
+    const activeSlide = heroSlides[heroIndex]
+    img.onload = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: activeSlide.imagem }))
+    img.onerror = () => setLoadedImages(previous => ({ ...previous, [heroIndex]: fallback }))
+    img.src = activeSlide.imagem
+  }, [heroIndex])
 
   // Produtos em destaque - escolho os mais caros para dar um ar premium
   const destaqueProdutos = [...produtos]
@@ -63,13 +63,13 @@ function Home() {
     <div className="home-page">
 
       {/* HERO SLIDER */}
-      <section className="home-hero">
+      <section className="home-hero" aria-label="Coleções em destaque">
         {heroSlides.map((slide, index) => (
           <div
             key={index}
             className={`home-hero-slide ${index === heroIndex ? "active" : ""}`}
             aria-hidden={index !== heroIndex}
-            style={{ backgroundImage: `url(${loadedImages[index] ?? slide.imagem})` }}
+            style={{ backgroundImage: loadedImages[index] ? `url(${loadedImages[index]})` : "none" }}
           >
             <div className="home-hero-overlay">
               <div className="home-container">
