@@ -5,6 +5,7 @@ import { ToastContext } from "./context/ToastContext"
 import { CarrinhoContext } from "./context/CarrinhoContext"
 import { FavoritosContext } from "./context/FavoritosContext"
 import "./styles/Layout.css"
+import { optimizeNetlifyImage } from "./utils/optimizeNetlifyImage"
 
 function Layout() {
   const navigate = useNavigate()
@@ -66,7 +67,7 @@ function Layout() {
 
             {/* Logo principal */}
             <Link to="/" className="header-logo" aria-label="HOOP Store — página inicial">
-              <img src="/img/Logo-HOOP2.png" alt="HOOP Store" width="180" height="52" fetchPriority="high" />
+              <img src={optimizeNetlifyImage("/img/Logo-HOOP2.png", 360, 72)} alt="HOOP Store" width="180" height="52" fetchPriority="high" />
             </Link>
 
             {/* Barra de pesquisa (versão desktop) */}
