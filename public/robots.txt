@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hoop-16alves02.netlify.app/sitemap.xml
