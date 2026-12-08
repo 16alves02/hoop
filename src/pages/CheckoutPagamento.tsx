@@ -140,7 +140,7 @@ function CheckoutPagamento() {
     setErrors({})
 
     if (!metodo) {
-      alert("Escolhe um método de pagamento")
+      setErrors({ payment: "Escolhe um método de pagamento." })
       return
     }
 
@@ -187,31 +187,33 @@ function CheckoutPagamento() {
           <p role="note">Projeto académico: nenhum pagamento é processado. Não introduzas dados reais de cartão ou de pagamento.</p>
 
           {/* Botões dos métodos */}
-          <div className="checkout-pagamento-metodos">
-            <button onClick={() => setMetodo("cartao")} className={metodo === "cartao" ? "ativo" : ""}>
+          <div className="checkout-pagamento-metodos" role="group" aria-label="Método de pagamento">
+            <button type="button" onClick={() => setMetodo("cartao")} className={metodo === "cartao" ? "ativo" : ""} aria-pressed={metodo === "cartao"}>
               <FaCreditCard size={22} /> Cartão
             </button>
 
-            <button onClick={() => setMetodo("mbway")} className={metodo === "mbway" ? "ativo" : ""}>
+            <button type="button" onClick={() => setMetodo("mbway")} className={metodo === "mbway" ? "ativo" : ""} aria-pressed={metodo === "mbway"}>
               <FaMobileAlt size={22} /> MB Way
             </button>
 
-            <button onClick={() => setMetodo("multibanco")} className={metodo === "multibanco" ? "ativo" : ""}>
+            <button type="button" onClick={() => setMetodo("multibanco")} className={metodo === "multibanco" ? "ativo" : ""} aria-pressed={metodo === "multibanco"}>
               <MdAtm size={22} /> Multibanco
             </button>
 
-            <button onClick={() => setMetodo("paypal")} className={metodo === "paypal" ? "ativo" : ""}>
+            <button type="button" onClick={() => setMetodo("paypal")} className={metodo === "paypal" ? "ativo" : ""} aria-pressed={metodo === "paypal"}>
               <FaPaypal size={22} /> PayPal
             </button>
 
-            <button onClick={() => setMetodo("apple")} className={metodo === "apple" ? "ativo" : ""}>
+            <button type="button" onClick={() => setMetodo("apple")} className={metodo === "apple" ? "ativo" : ""} aria-pressed={metodo === "apple"}>
               <FaApplePay size={26} /> Apple Pay
             </button>
 
-            <button onClick={() => setMetodo("google")} className={metodo === "google" ? "ativo" : ""}>
+            <button type="button" onClick={() => setMetodo("google")} className={metodo === "google" ? "ativo" : ""} aria-pressed={metodo === "google"}>
               <FaGooglePay size={26} /> Google Pay
             </button>
           </div>
+
+          {errors.payment && <p className="error-message" role="alert">{errors.payment}</p>}
 
           {/* Formulário cartão */}
           {metodo === "cartao" && (
@@ -225,6 +227,8 @@ function CheckoutPagamento() {
                   onChange={(e) => setCardNumber(e.target.value)}
                   maxLength={19}
                   className={errors.card ? "error" : ""}
+                  aria-invalid={Boolean(errors.card)}
+                  aria-describedby={errors.card ? "erro-cartao" : undefined}
                 />
 
                 {cardBrand && (
@@ -233,7 +237,7 @@ function CheckoutPagamento() {
                   </div>
                 )}
 
-                {errors.card && <span className="error-message">{errors.card}</span>}
+                {errors.card && <span id="erro-cartao" className="error-message" role="alert">{errors.card}</span>}
               </div>
 
               <div className="card-row">
@@ -246,8 +250,10 @@ function CheckoutPagamento() {
                     onChange={(e) => setExpiry(e.target.value)}
                     maxLength={5}
                     className={errors.expiry ? "error" : ""}
+                    aria-invalid={Boolean(errors.expiry)}
+                    aria-describedby={errors.expiry ? "erro-validade" : undefined}
                   />
-                  {errors.expiry && <span className="error-message">{errors.expiry}</span>}
+                  {errors.expiry && <span id="erro-validade" className="error-message" role="alert">{errors.expiry}</span>}
                 </div>
 
                 <div className="card-input-wrapper">
@@ -258,8 +264,10 @@ function CheckoutPagamento() {
                     onChange={(e) => setCvv(e.target.value.replace(/\D/g, ""))}
                     maxLength={4}
                     className={errors.cvv ? "error" : ""}
+                    aria-invalid={Boolean(errors.cvv)}
+                    aria-describedby={errors.cvv ? "erro-cvv" : undefined}
                   />
-                  {errors.cvv && <span className="error-message">{errors.cvv}</span>}
+                  {errors.cvv && <span id="erro-cvv" className="error-message" role="alert">{errors.cvv}</span>}
                 </div>
 
               </div>
@@ -276,8 +284,10 @@ function CheckoutPagamento() {
                 onChange={(e) => setTelemovel(e.target.value)}
                 maxLength={9}
                 className={errors.telemovel ? "error" : ""}
+                aria-invalid={Boolean(errors.telemovel)}
+                aria-describedby={errors.telemovel ? "erro-telemovel" : undefined}
               />
-              {errors.telemovel && <span className="error-message">{errors.telemovel}</span>}
+              {errors.telemovel && <span id="erro-telemovel" className="error-message" role="alert">{errors.telemovel}</span>}
             </div>
           )}
 
@@ -293,7 +303,7 @@ function CheckoutPagamento() {
           )}
 
           {/* Botão final */}
-          <button className="checkout-btn large" onClick={handleFinalizar}>
+          <button type="button" className="checkout-btn large" onClick={handleFinalizar}>
             Concluir simulação
           </button>
         </div>
