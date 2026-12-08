@@ -36,6 +36,9 @@ function CheckoutSucesso() {
     <div className="checkout-page checkout-sucesso">
       <h1>Simulação concluída</h1>
       <p>Esta foi apenas uma demonstração académica. Não foi realizada qualquer compra, pagamento ou envio de email.</p>
+      {encomendaId && (
+        <p>Referência da simulação: <strong>#{encomendaId}</strong></p>
+      )}
 
       {entrega && (
         <section aria-label="Dados introduzidos na demonstração" className="checkout-resumo">
