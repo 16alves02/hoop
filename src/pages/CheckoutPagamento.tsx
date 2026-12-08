@@ -6,7 +6,7 @@ import { FaMobileAlt, FaHome, FaCheckCircle } from "react-icons/fa"
 import { MdAtm } from "react-icons/md"
 import "../styles/Checkout.css"
 import { validarNumeroCartaoLuhn, validarValidadeCartao, validarTelemovelPortugues } from "../context/checkoutValidation"
-import { getOrderHistoryStorageKey, isCheckoutDelivery, validarHistoricoEncomendas } from "../context/checkoutAccess"
+import { getOrderHistoryStorageKey, isCheckoutDelivery, validarHistoricoEncomendas, type EncomendaHistorico } from "../context/checkoutAccess"
 import { ToastContext } from "../context/ToastContext"
 import { lerStorage, escreverStorage } from "../context/storage"
 
@@ -118,7 +118,7 @@ function CheckoutPagamento() {
       return false
     }
 
-    let historicoAtual = []
+    let historicoAtual: EncomendaHistorico[] = []
     if (leitura.value) {
       try {
         historicoAtual = validarHistoricoEncomendas(JSON.parse(leitura.value) as unknown)
