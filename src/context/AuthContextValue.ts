@@ -18,7 +18,7 @@ interface AuthContextType {
   login: (user: User) => void
 
   // Função para fazer logout, limpa o estado e o localStorage
-  logout: () => void
+  logout: () => boolean
 
   // Booleano simples para saber rapidamente se há alguém autenticado
   isAuthenticated: boolean
