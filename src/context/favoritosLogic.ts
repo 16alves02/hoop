@@ -14,7 +14,7 @@ export function validarFavoritosGuardados(value: unknown, produtosDisponiveis: r
   if (!Array.isArray(value)) return []
 
   const ids = new Set<number>()
-  const catalogo = new Map(produtosDisponiveis.map(produto => [produto.id, produto])).replace
+  const catalogo = new Map(produtosDisponiveis.map(produto => [produto.id, produto]))
 
   for (const item of value) {
     if (item === null || typeof item !== "object") continue
