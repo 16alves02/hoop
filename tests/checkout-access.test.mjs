@@ -25,6 +25,9 @@ test("rejeita dados de entrega ausentes ou incompletos", () => {
   assert.equal(isCheckoutDelivery(undefined), false)
   assert.equal(isCheckoutDelivery({ ...entrega, morada: " " }), false)
   assert.equal(isCheckoutDelivery({ ...entrega, telefone: 123456789 }), false)
+  assert.equal(isCheckoutDelivery({ ...entrega, codigoPostal: "3000000" }), false)
+  assert.equal(isCheckoutDelivery({ ...entrega, telefone: "812345678" }), false)
+  assert.equal(isCheckoutDelivery({ ...entrega, email: "email-invalido" }), false)
 })
 
 test("aceita apenas estado de sucesso com total finito e entrega completa", () => {
