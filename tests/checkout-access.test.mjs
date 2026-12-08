@@ -43,7 +43,9 @@ test("rejeita localidades demasiado curtas ou com símbolos inválidos", () => {
 
 test("aceita apenas estado de sucesso com total finito e entrega completa", () => {
   assert.equal(isCheckoutSuccessState({ totalPago: 42.5, entrega }), true)
-  assert.equal(isCheckoutSuccessState({ totalPago: 0, entrega }), true)
+  assert.equal(isCheckoutSuccessState({ totalPago: 42.5, entrega, encomendaId: "ORD-1" }), true)
+  assert.equal(isCheckoutSuccessState({ totalPago: 0, entrega }), false)
+  assert.equal(isCheckoutSuccessState({ totalPago: 42.5, entrega, encomendaId: " " }), false)
 })
 
 test("rejeita acesso direto, totais inválidos e dados de entrega incompletos", () => {
@@ -55,6 +57,17 @@ test("rejeita acesso direto, totais inválidos e dados de entrega incompletos", 
   assert.equal(isCheckoutSuccessState({ totalPago: 42.5, entrega: {} }), false)
 })
 
+test("rejeita emails e códigos postais formalmente inválidos", () => {
+  assert.equal(isCheckoutDelivery({ ...entrega, email: "a@b..c" }), false)
+  assert.equal(isCheckoutDelivery({ ...entrega, email: "a@b.c" }), false)
+  assert.equal(isCheckoutDelivery({ ...entrega, codigoPostal: "0000-000" }), false)
+})
+
+test("aceita telemóvel com indicativo +351", () => {
+  assert.equal(isCheckoutDelivery({ ...entrega, telefone: "+351 912 345 678" }), true)
+  assert.equal(isCheckoutDelivery({ ...entrega, telefone: "00351912345678" }), true)
+})
+
 test("filtra o histórico para manter apenas registos válidos", () => {
   const valid = { id: "ORD-1", data: "08/12/2026", total: 25.5, itens: 2, status: "simulada" }
   const result = validarHistoricoEncomendas([
@@ -62,6 +75,9 @@ test("filtra o histórico para manter apenas registos válidos", () => {
     { ...valid, total: Number.NaN },
     { ...valid, itens: -1 },
     { ...valid, status: "inventado" },
+    { ...valid, status: "entregue" },
+    { ...valid, data: "ontem" },
+    { ...valid, total: 0 },
     null,
   ])
 

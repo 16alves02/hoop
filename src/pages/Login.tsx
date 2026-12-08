@@ -1,5 +1,5 @@
 import { useContext } from "react"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
 import "../styles/Checkout.css"
@@ -10,6 +10,7 @@ import { FaMicrosoft } from "react-icons/fa"
 
 function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
 
   // Puxo o contexto da autenticação para fazer login
   const auth = useContext(AuthContext)
@@ -36,8 +37,13 @@ function Login() {
     const guardado = login(fakeUser)
     if (guardado) addToast(`Bem-vindo de volta, ${fakeUser.nome}!`, "success")
 
-    // Volta para a página anterior (ex: perfil, home)
-    navigate(-1)
+    // Volta para a página anterior; numa entrada direta em /login não há
+    // histórico da app, por isso segue para a conta.
+    if (location.key === "default") {
+      navigate("/perfil", { replace: true })
+    } else {
+      navigate(-1)
+    }
   }
 
   // Se o utilizador quiser criar conta em vez de login rápido

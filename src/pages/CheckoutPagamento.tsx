@@ -1,4 +1,4 @@
-import { useState, useContext } from "react"
+import { useState, useContext, useRef } from "react"
 import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { CarrinhoContext } from "../context/CarrinhoContext"
 import { FaPaypal, FaApplePay, FaGooglePay, FaUser, FaCreditCard } from "react-icons/fa6"
@@ -6,8 +6,9 @@ import { FaMobileAlt, FaHome, FaCheckCircle } from "react-icons/fa"
 import { MdAtm } from "react-icons/md"
 import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Checkout.css"
-import { validarNumeroCartaoLuhn, validarValidadeCartao, validarTelemovelPortugues } from "../context/checkoutValidation"
-import { getOrderHistoryStorageKey, isCheckoutDelivery, validarHistoricoEncomendas, type EncomendaHistorico } from "../context/checkoutAccess"
+import { validarNumeroCartaoTeste, validarValidadeCartao, validarTelemovelPortugues, normalizarTelemovelPortugues } from "../context/checkoutValidation"
+import { getOrderHistoryStorageKey, isCheckoutDelivery, validarHistoricoEncomendas, MAX_HISTORICO_ENCOMENDAS, type EncomendaHistorico } from "../context/checkoutAccess"
+import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
 import { lerStorage, escreverStorage } from "../context/storage"
 
@@ -18,7 +19,10 @@ function CheckoutPagamento() {
 
   // Puxo o carrinho para saber os itens e limpar no final
   const carrinho = useContext(CarrinhoContext)
+  const auth = useContext(AuthContext)
   const { addToast } = useContext(ToastContext)
+  const submissaoRef = useRef(false)
+  const [aSubmeter, setASubmeter] = useState(false)
 
   // Estado do método de pagamento escolhido
   const [metodo, setMetodo] = useState<string | null>(null)
@@ -38,9 +42,15 @@ function CheckoutPagamento() {
 
   const { itens, limparCarrinho } = carrinho
 
-  // O pagamento só pode ser aberto depois de validar os dados de entrega.
+  // O pagamento só pode ser aberto depois de validar os dados de entrega,
+  // com sessão ativa e com o email da entrega vinculado a essa sessão.
   if (itens.length === 0) return <Navigate to="/carrinho" replace />
+  if (!auth?.user) return <Navigate to="/checkout/login" replace />
   if (!isCheckoutDelivery(entrega)) return <Navigate to="/checkout/entrega" replace />
+  if (entrega.email.trim().toLowerCase() !== auth.user.email.trim().toLowerCase()) {
+    return <Navigate to="/checkout/entrega" replace />
+  }
+  const emailSessao = auth.user.email
 
   // Total da compra
   const total = itens.reduce((acc, item) => acc + item.preco * item.quantidade, 0)
@@ -49,7 +59,7 @@ function CheckoutPagamento() {
   const detectBrand = (number: string): "visa" | "mastercard" | "amex" | null => {
     const cleaned = number.replace(/\s/g, "")
     if (/^4/.test(cleaned)) return "visa"
-    if (/^5[1-5]/.test(cleaned)) return "mastercard"
+    if (/^5[1-5]/.test(cleaned) || /^2(22[1-9]|2[3-9]\d|[3-6]\d{2}|7[01]\d|720)/.test(cleaned)) return "mastercard"
     if (/^3[47]/.test(cleaned)) return "amex"
     return null
   }
@@ -75,7 +85,7 @@ function CheckoutPagamento() {
   }
 
   // Máscara MBWay
-  const formatTelemovel = (value: string) => value.replace(/\D/g, "").slice(0, 9)
+  const formatTelemovel = (value: string) => normalizarTelemovelPortugues(value).slice(0, 9)
 
   // Validação do cartão
   const validateCard = (): Record<string, string> => {
@@ -84,8 +94,8 @@ function CheckoutPagamento() {
     const cleanedNumber = cardNumber.replace(/\s/g, "")
     if (cleanedNumber.length < 15) {
       newErrors.card = "Número de cartão incompleto"
-    } else if (!validarNumeroCartaoLuhn(cleanedNumber)) {
-      newErrors.card = "Número de cartão inválido"
+    } else if (!validarNumeroCartaoTeste(cleanedNumber)) {
+      newErrors.card = "Usa um número de cartão de teste (ex.: 4111 1111 1111 1111). Cartões reais não são aceites nesta demonstração."
     }
 
     if (!validarValidadeCartao(expiry)) {
@@ -109,14 +119,14 @@ function CheckoutPagamento() {
   }
 
   // Regista a encomenda simulada sem assumir que o armazenamento está disponível.
-  const registarEncomenda = (): boolean => {
-    if (itens.length === 0) return false
+  const registarEncomenda = (): string | null => {
+    if (itens.length === 0) return null
 
-    const chaveHistorico = getOrderHistoryStorageKey(entrega.email)
+    const chaveHistorico = getOrderHistoryStorageKey(emailSessao)
     const leitura = lerStorage(chaveHistorico)
     if (!leitura.ok) {
       addToast("Não foi possível guardar o histórico. A simulação não foi concluída e o carrinho foi mantido.", "error")
-      return false
+      return null
     }
 
     let historicoAtual: EncomendaHistorico[] = []
@@ -129,29 +139,43 @@ function CheckoutPagamento() {
     }
 
     const novaEncomenda = {
-      id: "ORD-" + Date.now().toString(36).toUpperCase(),
+      id: "ORD-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
       data: new Date().toLocaleDateString("pt-PT"),
-      total,
+      total: Math.round(total * 100) / 100,
       itens: itens.reduce((acc, item) => acc + item.quantidade, 0),
       status: "simulada" as const,
     }
 
     const guardado = escreverStorage(
       chaveHistorico,
-      JSON.stringify([novaEncomenda, ...historicoAtual].slice(0, 10)),
+      JSON.stringify([novaEncomenda, ...historicoAtual].slice(0, MAX_HISTORICO_ENCOMENDAS)),
     )
     if (!guardado) {
       addToast("Não foi possível guardar o histórico. A simulação não foi concluída e o carrinho foi mantido.", "error")
+      return null
     }
-    return guardado
+    return novaEncomenda.id
   }
 
   const concluirCompra = () => {
-    const historicoGuardado = registarEncomenda()
-    if (!historicoGuardado) return
+    if (submissaoRef.current) return
+    submissaoRef.current = true
+    setASubmeter(true)
 
+    const encomendaId = registarEncomenda()
+    if (!encomendaId) {
+      submissaoRef.current = false
+      setASubmeter(false)
+      return
+    }
+
+    try {
+      window.sessionStorage.removeItem("hoop_checkout_entrega_rascunho")
+    } catch {
+      // O rascunho desaparece ao fechar o separador.
+    }
     limparCarrinho()
-    navigate("/checkout/sucesso", { state: { totalPago: total, entrega } })
+    navigate("/checkout/sucesso", { state: { totalPago: Math.round(total * 100) / 100, entrega, encomendaId } })
   }
 
   // Finalizar pagamento
@@ -203,7 +227,7 @@ function CheckoutPagamento() {
         {/* Coluna esquerda */}
         <div className="checkout-form-left">
           <h1>Método de Pagamento — demonstração</h1>
-          <p role="note">Projeto académico: nenhum pagamento é processado. Não introduzas dados reais de cartão ou de pagamento.</p>
+          <p role="note">Projeto académico: nenhum pagamento é processado. Não introduzas dados reais — no cartão usa apenas números de teste públicos, como 4111 1111 1111 1111.</p>
 
           {/* Botões dos métodos */}
           <div className="checkout-pagamento-metodos" role="group" aria-label="Método de pagamento">
@@ -242,10 +266,12 @@ function CheckoutPagamento() {
                 <label htmlFor="numero-cartao">Número do cartão (demonstração)</label>
                 <input
                   id="numero-cartao"
-                  placeholder="Número do Cartão"
+                  placeholder="4111 1111 1111 1111"
                   value={formatCardNumber(cardNumber)}
                   onChange={(e) => setCardNumber(e.target.value)}
-                  maxLength={19}
+                  maxLength={23}
+                  autoComplete="off"
+                  inputMode="numeric"
                   className={errors.card ? "error" : ""}
                   aria-invalid={Boolean(errors.card)}
                   aria-describedby={errors.card ? "erro-cartao" : undefined}
@@ -270,6 +296,8 @@ function CheckoutPagamento() {
                     value={formatExpiry(expiry)}
                     onChange={(e) => setExpiry(e.target.value)}
                     maxLength={5}
+                    autoComplete="off"
+                    inputMode="numeric"
                     className={errors.expiry ? "error" : ""}
                     aria-invalid={Boolean(errors.expiry)}
                     aria-describedby={errors.expiry ? "erro-validade" : undefined}
@@ -285,6 +313,8 @@ function CheckoutPagamento() {
                     value={cvv}
                     onChange={(e) => setCvv(e.target.value.replace(/\D/g, ""))}
                     maxLength={4}
+                    autoComplete="off"
+                    inputMode="numeric"
                     className={errors.cvv ? "error" : ""}
                     aria-invalid={Boolean(errors.cvv)}
                     aria-describedby={errors.cvv ? "erro-cvv" : undefined}
@@ -305,7 +335,9 @@ function CheckoutPagamento() {
                 placeholder="Telemóvel (9xxxxxxxx)"
                 value={formatTelemovel(telemovel)}
                 onChange={(e) => setTelemovel(e.target.value)}
-                maxLength={9}
+                maxLength={16}
+                autoComplete="tel"
+                inputMode="tel"
                 className={errors.telemovel ? "error" : ""}
                 aria-invalid={Boolean(errors.telemovel)}
                 aria-describedby={errors.telemovel ? "erro-telemovel" : undefined}
@@ -330,8 +362,8 @@ function CheckoutPagamento() {
             <button type="button" className="checkout-btn secondary" onClick={() => navigate("/checkout/entrega", { state: { entrega } })}>
               Voltar aos Dados de Entrega
             </button>
-            <button type="button" className="checkout-btn large" onClick={handleFinalizar}>
-              Concluir simulação
+            <button type="button" className="checkout-btn large" onClick={handleFinalizar} disabled={aSubmeter}>
+              {aSubmeter ? "A concluir…" : "Concluir simulação"}
             </button>
           </div>
 

@@ -1,25 +1,7 @@
 import { useState, useContext, type ReactNode } from "react"
-import { AuthContext, type User } from "./AuthContextValue"
+import { AuthContext, validarUserGuardado, type User } from "./AuthContextValue"
 import { ToastContext } from "./ToastContext"
 import { lerJsonStorage, escreverStorage, removerStorage } from "./storage"
-
-function validarUserGuardado(value: unknown): User | null {
-  if (typeof value !== "object" || value === null) return null
-
-  const user = value as Record<string, unknown>
-  const providers = ["google", "apple", "email", "outlook"]
-  if (
-    typeof user.nome !== "string" || !user.nome.trim()
-    || typeof user.email !== "string" || !user.email.trim()
-    || typeof user.provider !== "string" || !providers.includes(user.provider)
-  ) return null
-
-  return {
-    nome: user.nome,
-    email: user.email,
-    provider: user.provider as User["provider"],
-  }
-}
 
 // Este provider gere uma sessão demonstrativa; não existe autenticação real.
 export const AuthProvider = ({ children }: { children: ReactNode }) => {

@@ -1,6 +1,7 @@
 import { useContext } from "react"
-import { useNavigate } from "react-router-dom"
+import { Navigate, useNavigate } from "react-router-dom"
 import { AuthContext } from "../context/AuthContextValue"
+import { CarrinhoContext } from "../context/CarrinhoContext"
 import "../styles/Checkout.css"
 import { FcGoogle } from "react-icons/fc"
 import { FaApple } from "react-icons/fa"
@@ -14,9 +15,15 @@ function CheckoutLogin() {
 
   // Puxo o contexto da autenticação para saber se há user e para fazer login
   const auth = useContext(AuthContext)
+  const carrinho = useContext(CarrinhoContext)
 
   // Se por algum motivo o contexto não existir, não renderizo nada
   if (!auth) return null
+
+  // Com sessão ativa, o checkout continua sem trocar de identidade;
+  // com o carrinho vazio não há checkout para iniciar.
+  if (auth.isAuthenticated) return <Navigate to="/checkout/entrega" replace />
+  if (carrinho.itens.length === 0) return <Navigate to="/carrinho" replace />
 
   // Função simples para simular login com diferentes providers
   // Aqui não há autenticação real, é só para avançar no checkout

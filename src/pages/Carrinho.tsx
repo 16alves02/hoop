@@ -2,6 +2,7 @@ import { useContext } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { CarrinhoContext } from "../context/CarrinhoContext"
 import { ToastContext } from "../context/ToastContext"
+import { AuthContext } from "../context/AuthContextValue"
 import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Carrinho.css"
 
@@ -9,6 +10,7 @@ function Carrinho() {
   const navigate = useNavigate()
   const { itens, removerProduto, alterarQuantidade, carrinhoQtd } = useContext(CarrinhoContext)
   const { addToast } = useContext(ToastContext)
+  const auth = useContext(AuthContext)
   const total = itens.reduce((acc, item) => acc + item.preco * item.quantidade, 0)
 
   const handleRemover = (id: number, tamanho?: string) => {
@@ -18,8 +20,17 @@ function Carrinho() {
 
   const handleAlterarQuantidade = (id: number, novaQuantidade: number, tamanho?: string) => {
     if (novaQuantidade < 1) return
+    if (novaQuantidade > 99) {
+      addToast("A quantidade máxima por produto é 99.", "error")
+      return
+    }
     alterarQuantidade(id, novaQuantidade, tamanho)
     addToast("Quantidade atualizada", "success")
+  }
+
+  // Com sessão ativa, o checkout salta o passo de login e mantém a identidade.
+  const handleFinalizarCompra = () => {
+    navigate(auth?.isAuthenticated ? "/checkout/entrega" : "/checkout/login")
   }
 
   if (itens.length === 0) {
@@ -62,7 +73,7 @@ function Carrinho() {
       </div>
       <div className="carrinho-resumo">
         <div className="carrinho-total"><h2>Total: €{total.toFixed(2)}</h2></div>
-        <button type="button" className="carrinho-finalizar" onClick={() => navigate("/checkout/login")}>Finalizar Compra</button>
+        <button type="button" className="carrinho-finalizar" onClick={handleFinalizarCompra}>Finalizar Compra</button>
         <Link to="/produtos" className="carrinho-continuar">← Continuar a comprar</Link>
       </div>
     </div>

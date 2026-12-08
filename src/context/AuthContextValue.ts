@@ -1,4 +1,5 @@
 import { createContext } from "react"
+import { validarEmail } from "./checkoutValidation.ts"
 
 // Aqui defino os tipos base do sistema de autenticação
 // Separei isto do AuthProvider porque assim mantenho o código mais limpo
@@ -29,3 +30,22 @@ interface AuthContextType {
 export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export type { AuthContextType }
+
+export function validarUserGuardado(value: unknown): User | null {
+  if (typeof value !== "object" || value === null) return null
+
+  const user = value as Record<string, unknown>
+  const providers = ["google", "apple", "email", "outlook"]
+  if (
+    typeof user.nome !== "string" || !user.nome.trim()
+    || typeof user.email !== "string" || !validarEmail(user.email)
+    || typeof user.provider !== "string" || !providers.includes(user.provider)
+  ) return null
+
+  return {
+    nome: user.nome.trim(),
+    email: user.email.trim().toLowerCase(),
+    provider: user.provider as User["provider"],
+  }
+}
+

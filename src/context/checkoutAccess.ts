@@ -1,3 +1,5 @@
+import { normalizarTelemovelPortugues, validarEmail } from "./checkoutValidation.ts"
+
 export interface CheckoutDelivery {
   nome: string
   email: string
@@ -10,15 +12,20 @@ export interface CheckoutDelivery {
 export interface CheckoutSuccessState {
   totalPago: number
   entrega: CheckoutDelivery
+  encomendaId?: string
 }
 
+// A app só cria registos "simulada"; qualquer outro estado no armazenamento
+// não veio desta aplicação e não deve ser apresentado como real.
 export interface EncomendaHistorico {
   id: string
   data: string
   total: number
   itens: number
-  status: "simulada" | "confirmada" | "enviada" | "entregue"
+  status: "simulada"
 }
+
+export const MAX_HISTORICO_ENCOMENDAS = 50
 
 export function getOrderHistoryStorageKey(email: string): string {
   return `hoop_encomendas:${email.trim().toLowerCase()}`
@@ -42,12 +49,12 @@ export function isCheckoutDelivery(value: unknown): value is CheckoutDelivery {
   const morada = (delivery.morada as string).trim()
   const cidade = (delivery.cidade as string).trim()
   const codigoPostal = (delivery.codigoPostal as string).trim()
-  const telefone = (delivery.telefone as string).replace(/\s/g, "")
+  const telefone = normalizarTelemovelPortugues(delivery.telefone as string)
 
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  return validarEmail(email)
     && morada.length >= 5
     && isValidCheckoutCity(cidade)
-    && /^\d{4}-\d{3}$/.test(codigoPostal)
+    && /^[1-9]\d{3}-\d{3}$/.test(codigoPostal)
     && /^9\d{8}$/.test(telefone)
 }
 
@@ -57,21 +64,21 @@ export function isCheckoutSuccessState(value: unknown): value is CheckoutSuccess
   const state = value as Record<string, unknown>
   return typeof state.totalPago === "number"
     && Number.isFinite(state.totalPago)
-    && state.totalPago >= 0
+    && state.totalPago > 0
+    && (state.encomendaId === undefined || (typeof state.encomendaId === "string" && state.encomendaId.trim().length > 0))
     && isCheckoutDelivery(state.entrega)
 }
 
 export function validarHistoricoEncomendas(value: unknown): EncomendaHistorico[] {
   if (!Array.isArray(value)) return []
 
-  const estados = ["simulada", "confirmada", "enviada", "entregue"]
   return value.filter((item): item is EncomendaHistorico => {
     if (typeof item !== "object" || item === null) return false
     const encomenda = item as Record<string, unknown>
     return typeof encomenda.id === "string" && encomenda.id.trim().length > 0
-      && typeof encomenda.data === "string"
-      && typeof encomenda.total === "number" && Number.isFinite(encomenda.total) && encomenda.total >= 0
+      && typeof encomenda.data === "string" && /^\d{2}\/\d{2}\/\d{4}$/.test(encomenda.data)
+      && typeof encomenda.total === "number" && Number.isFinite(encomenda.total) && encomenda.total > 0
       && Number.isSafeInteger(encomenda.itens) && (encomenda.itens as number) > 0
-      && typeof encomenda.status === "string" && estados.includes(encomenda.status)
-  }).slice(0, 10)
+      && encomenda.status === "simulada"
+  }).slice(0, MAX_HISTORICO_ENCOMENDAS)
 }
