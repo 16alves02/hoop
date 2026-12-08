@@ -1,5 +1,6 @@
 import { useParams, Link } from "react-router-dom"
 import { produtos } from "../data/produtos"
+import OptimizedImage from "../components/OptimizedImage"
 
 function Pesquisa() {
   // Puxo o termo da pesquisa diretamente da URL
@@ -51,7 +52,7 @@ function Pesquisa() {
               className="pesquisa-card-link"
             >
               <div className="pesquisa-card card">
-                <img
+                <OptimizedImage
                   src={p.imagens[0]}
                   alt={p.nome}
                   width={600}
@@ -59,6 +60,7 @@ function Pesquisa() {
                   loading="lazy"
                   decoding="async"
                   className="pesquisa-card-img card-img"
+                  sizes="(max-width: 768px) 76vw, (max-width: 1200px) 45vw, 30vw"
                 />
 
                 <div className="pesquisa-card-body card-body">
