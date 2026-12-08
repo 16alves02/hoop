@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState, useEffect, createContext, type ReactNode } from "react"
+import { useState, useEffect, useContext, useRef, createContext, type ReactNode } from "react"
 import type { Produto } from "../data/produtos"
+import { ToastContext } from "./ToastContext"
+import { lerJsonStorage, escreverStorage } from "./storage"
 import {
   adicionarItemCarrinho,
   atualizarQuantidadeCarrinho,
@@ -29,19 +31,22 @@ export const CarrinhoContext = createContext<CarrinhoContextType>({
 })
 
 export const CarrinhoProvider = ({ children }: { children: ReactNode }) => {
+  const { addToast } = useContext(ToastContext)
+  const avisoStorageRef = useRef(false)
   const [itens, setItens] = useState<ItemCarrinho[]>(() => {
-    try {
-      const guardado = localStorage.getItem("carrinho")
-      return guardado ? validarCarrinhoGuardado(JSON.parse(guardado)) : []
-    } catch {
-      localStorage.removeItem("carrinho")
-      return []
-    }
+    const resultado = lerJsonStorage("carrinho", validarCarrinhoGuardado, [])
+    return resultado.ok ? resultado.value : []
   })
 
   useEffect(() => {
-    localStorage.setItem("carrinho", JSON.stringify(itens))
-  }, [itens])
+    const guardado = escreverStorage("carrinho", JSON.stringify(itens))
+    if (!guardado && !avisoStorageRef.current) {
+      avisoStorageRef.current = true
+      addToast("Não foi possível guardar o carrinho neste dispositivo. As alterações mantêm-se apenas enquanto a página estiver aberta.", "error")
+    } else if (guardado) {
+      avisoStorageRef.current = false
+    }
+  }, [itens, addToast])
 
   const adicionarProduto = (produto: Produto, tamanho?: string) => {
     setItens(prev => adicionarItemCarrinho(prev, produto, tamanho))
