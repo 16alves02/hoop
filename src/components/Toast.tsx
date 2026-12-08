@@ -23,7 +23,7 @@ export default function Toast({ message, type, onClose }: ToastProps) {
 
   return (
     // A classe muda conforme o tipo de toast, para aplicar cores diferentes
-    <div className={`toast toast-${type}`}>
+    <div className={`toast toast-${type}`} role={type === "error" ? "alert" : "status"}>
       <span>{message}</span>
 
       {/* Botão para fechar o toast manualmente */}
