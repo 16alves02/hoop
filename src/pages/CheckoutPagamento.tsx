@@ -6,7 +6,9 @@ import { FaMobileAlt, FaHome, FaCheckCircle } from "react-icons/fa"
 import { MdAtm } from "react-icons/md"
 import "../styles/Checkout.css"
 import { validarNumeroCartaoLuhn, validarValidadeCartao, validarTelemovelPortugues } from "../context/checkoutValidation"
-import { getOrderHistoryStorageKey, isCheckoutDelivery } from "../context/checkoutAccess"
+import { getOrderHistoryStorageKey, isCheckoutDelivery, validarHistoricoEncomendas } from "../context/checkoutAccess"
+import { ToastContext } from "../context/ToastContext"
+import { lerStorage, escreverStorage } from "../context/storage"
 
 function CheckoutPagamento() {
   const navigate = useNavigate()
@@ -15,6 +17,7 @@ function CheckoutPagamento() {
 
   // Puxo o carrinho para saber os itens e limpar no final
   const carrinho = useContext(CarrinhoContext)
+  const { addToast } = useContext(ToastContext)
 
   // Estado do método de pagamento escolhido
   const [metodo, setMetodo] = useState<string | null>(null)
@@ -104,9 +107,25 @@ function CheckoutPagamento() {
     return {}
   }
 
-  // Regista a encomenda simulada antes de limpar o carrinho.
-  const registarEncomenda = () => {
-    if (itens.length === 0) return
+  // Regista a encomenda simulada sem assumir que o armazenamento está disponível.
+  const registarEncomenda = (): boolean => {
+    if (itens.length === 0) return false
+
+    const chaveHistorico = getOrderHistoryStorageKey(entrega.email)
+    const leitura = lerStorage(chaveHistorico)
+    if (!leitura.ok) {
+      addToast("A simulação terminou, mas o dispositivo não permitiu guardar o histórico de encomendas.", "error")
+      return false
+    }
+
+    let historicoAtual = []
+    if (leitura.value) {
+      try {
+        historicoAtual = validarHistoricoEncomendas(JSON.parse(leitura.value) as unknown)
+      } catch {
+        addToast("O histórico anterior estava inválido e foi recuperado antes de guardar esta simulação.", "info")
+      }
+    }
 
     const novaEncomenda = {
       id: "ORD-" + Date.now().toString(36).toUpperCase(),
@@ -116,17 +135,14 @@ function CheckoutPagamento() {
       status: "simulada" as const,
     }
 
-    try {
-      const stored = localStorage.getItem(getOrderHistoryStorageKey(entrega.email))
-      const parsed: unknown = stored ? JSON.parse(stored) : []
-      const historicoAtual = Array.isArray(parsed) ? parsed : []
-      localStorage.setItem(
-        getOrderHistoryStorageKey(entrega.email),
-        JSON.stringify([novaEncomenda, ...historicoAtual].slice(0, 10))
-      )
-    } catch (error) {
-      console.error("Não foi possível guardar o histórico de encomendas.", error)
+    const guardado = escreverStorage(
+      chaveHistorico,
+      JSON.stringify([novaEncomenda, ...historicoAtual].slice(0, 10)),
+    )
+    if (!guardado) {
+      addToast("A simulação terminou, mas não foi possível guardar o histórico neste dispositivo.", "error")
     }
+    return guardado
   }
 
   const concluirCompra = () => {
