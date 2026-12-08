@@ -36,11 +36,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
-  const logout = () => {
+  const logout = (): boolean => {
     setUser(null)
-    if (!removerStorage("hoop_user")) {
-      addToast("A sessão terminou nesta página, mas o dispositivo não permitiu limpar os dados guardados.", "error")
+    const removido = removerStorage("hoop_user")
+    if (!removido) {
+      addToast("A sessão terminou nesta página, mas o dispositivo não permitiu limpar os dados guardados. Poderá voltar a aparecer ao recarregar.", "error")
     }
+    return removido
   }
 
   return (
