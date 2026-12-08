@@ -457,3 +457,48 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Compact header layout for narrow phones */
+@media (max-width: 480px) {
+  .header-container {
+    gap: 0.35rem;
+    padding-inline: 0.5rem;
+  }
+
+  .header-logo {
+    flex: 0 1 64px;
+    min-width: 48px;
+    overflow: hidden;
+  }
+
+  .header-logo img {
+    width: 64px;
+    max-width: 64px;
+    height: 40px;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .header-icons {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 0.15rem;
+  }
+
+  .header-search-mobile {
+    flex: 0 1 64px;
+    width: 64px;
+    min-width: 48px;
+  }
+
+  .header-search-mobile input {
+    min-width: 0;
+    padding-inline: 1.9rem 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  .header-icons > button.header-icon {
+    display: none;
+  }
+}
