@@ -10,14 +10,14 @@ function Contacto() {
   const [formData, setFormData] = useState({ nome: "", email: "", mensagem: "" })
 
   // Estado para mostrar o resultado da simulação, sem alegar envio real
-  const [simulacaoConcluida, setEnviado] = useState(false)
+  const [simulacaoConcluida, setSimulacaoConcluida] = useState(false)
 
   // Atualiza o estado sempre que o utilizador escreve num campo
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
-  // Quando o utilizador submete o formulário
+  // Quando o utilizador pede para simular a submissão
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
@@ -27,24 +27,24 @@ function Contacto() {
       return
     }
 
-    // Simulação de envio da mensagem
+    // Não existe transmissão nem armazenamento da mensagem
     addToast("Demonstração: a mensagem não foi enviada.", "info")
 
     // Mostro um aviso explícito de que nada foi enviado
-    setEnviado(true)
+    setSimulacaoConcluida(true)
 
     // Limpo o formulário
     setFormData({ nome: "", email: "", mensagem: "" })
 
     // Escondo o aviso da simulação passado uns segundos
-    setTimeout(() => setEnviado(false), 5000)
+    setTimeout(() => setSimulacaoConcluida(false), 5000)
   }
 
   return (
     <div className="contacto-page">
       <h1 className="contacto-titulo">Contacto</h1>
 
-      {/* Mensagem de sucesso depois do envio */}
+      {/* Resultado da simulação, sem alegar que a mensagem foi enviada */}
       {simulacaoConcluida && (
         <p className="contacto-sucesso" role="status" aria-live="polite">
           Demonstração: a mensagem não foi enviada nem será recebida pela equipa.
