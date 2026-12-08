@@ -1,9 +1,10 @@
-import { Navigate, useLocation } from "react-router-dom"
+import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import "../styles/Checkout.css"
 import { isCheckoutSuccessState } from "../context/checkoutAccess"
 
 function CheckoutSucesso() {
   const location = useLocation()
+  const navigate = useNavigate()
   const checkoutState: unknown = location.state
 
   // A página de sucesso só é válida após uma navegação com dados completos.
@@ -35,15 +36,17 @@ function CheckoutSucesso() {
       </p>
 
       <button
+        type="button"
         className="checkout-btn"
-        onClick={() => (window.location.href = "/")}
+        onClick={() => navigate("/", { replace: true })}
       >
         Voltar à Home
       </button>
 
       <button
+        type="button"
         className="checkout-btn"
-        onClick={() => (window.location.href = "/perfil")}
+        onClick={() => navigate("/perfil")}
       >
         Ver na Minha Conta
       </button>
