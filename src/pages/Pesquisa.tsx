@@ -1,85 +1,113 @@
-import { useParams, Link } from "react-router-dom"
+import { Link, useParams, useSearchParams } from "react-router-dom"
 import { produtos } from "../data/produtos"
-import OptimizedImage from "../components/OptimizedImage"
+import ProdutoCard from "../components/ProdutoCard"
+import { searchProducts } from "../context/productFilters"
+import { getPaginationItems } from "../context/pagination"
+import "../styles/Pesquisa.css"
+
+const ITENS_POR_PAGINA = 20
+const SUGESTOES = ["Jordan", "Kobe", "Lakers", "Bulls", "Iverson", "Nike", "camisola"]
 
 function Pesquisa() {
   // Puxo o termo da pesquisa diretamente da URL
   // Ex: /pesquisa/Jordan -> termo = "Jordan"
   const { termo } = useParams<{ termo: string }>()
+  const [searchParams] = useSearchParams()
 
-  // Normalizo o termo para facilitar a comparação
-  const termoLower = termo ? termo.toLowerCase() : ""
+  // Pesquisa por tokens, sem acentos, sobre marca/tipo/categoria/etc.
+  const resultados = searchProducts(produtos, termo ?? "")
 
-  // Filtro dos produtos - procura por jogador, equipa ou nome do produto
-  const resultados = produtos.filter(
-    (p) =>
-      p.jogador?.toLowerCase().includes(termoLower) ||
-      p.equipa?.toLowerCase().includes(termoLower) ||
-      p.nome.toLowerCase().includes(termoLower)
+  const totalPaginas = Math.ceil(resultados.length / ITENS_POR_PAGINA)
+  const paginaBruta = Number(searchParams.get("pagina") ?? "1")
+  const paginaAtual = Math.min(
+    Number.isSafeInteger(paginaBruta) && paginaBruta > 0 ? paginaBruta : 1,
+    Math.max(totalPaginas, 1),
+  )
+  const resultadosPaginados = resultados.slice(
+    (paginaAtual - 1) * ITENS_POR_PAGINA,
+    paginaAtual * ITENS_POR_PAGINA,
   )
 
+  const paginaHref = (p: number) =>
+    `/pesquisa/${encodeURIComponent(termo ?? "")}${p > 1 ? `?pagina=${p}` : ""}`
+
   return (
-    <div className="pesquisa-page mt-20 mb-20">
+    <div className="pesquisa-page">
       {/* Título com o termo pesquisado */}
-      <h1 className="pesquisa-title text-center mb-10">
+      <h1 className="pesquisa-title">
         Resultados para:{" "}
-        <span className="pesquisa-term text-gold">"{termo}"</span>
+        <span className="pesquisa-term">"{termo}"</span>
       </h1>
 
       {/* Contador de resultados */}
-      <p className="pesquisa-count text-center text-xl mb-20">
+      <p className="pesquisa-count" aria-live="polite" aria-atomic="true">
         {resultados.length !== 1 ? "Encontrados" : "Encontrado"} {resultados.length}{" "}
         {resultados.length !== 1 ? "produtos" : "produto"}
+        {totalPaginas > 1 ? ` — Página ${paginaAtual} de ${totalPaginas}` : ""}
       </p>
 
       {/* Caso não haja resultados */}
       {resultados.length === 0 ? (
-        <div className="pesquisa-empty text-center mt-20">
-          <p className="pesquisa-empty-text text-2xl mb-10">
+        <div className="pesquisa-empty">
+          <p className="pesquisa-empty-text">
             Nenhum produto encontrado
           </p>
           <p className="pesquisa-suggestions">
-            Sugestões: Jordan, Kobe, Lakers, Bulls, Iverson...
+            Experimenta uma destas pesquisas:
+          </p>
+          <div className="pesquisa-sugestoes-lista">
+            {SUGESTOES.map(sugestao => (
+              <Link key={sugestao} to={`/pesquisa/${encodeURIComponent(sugestao)}`} className="pesquisa-sugestao">
+                {sugestao}
+              </Link>
+            ))}
+          </div>
+          <p>
+            <Link to="/produtos" className="pesquisa-ver-colecao">
+              Ver a coleção completa <span aria-hidden="true">→</span>
+            </Link>
           </p>
         </div>
       ) : (
-        // Caso haja resultados, mostro-os numa grelha igual à página de produtos
-        <div className="pesquisa-grid card-grid">
-          {resultados.map((p) => (
-            <Link
-              to={`/produto/${p.id}`}
-              key={p.id}
-              className="pesquisa-card-link"
-            >
-              <div className="pesquisa-card card">
-                <OptimizedImage
-                  src={p.imagens[0]}
-                  alt={p.nome}
-                  width={600}
-                  height={600}
-                  loading="lazy"
-                  decoding="async"
-                  className="pesquisa-card-img card-img"
-                  sizes="(max-width: 768px) 76vw, (max-width: 1200px) 45vw, 30vw"
-                />
+        <>
+          <div className="pesquisa-grid card-grid">
+            {resultadosPaginados.map((produto, indice) => (
+              <ProdutoCard key={produto.id} produto={produto} prioridade={paginaAtual === 1 && indice < 4} />
+            ))}
+          </div>
 
-                <div className="pesquisa-card-body card-body">
-                  <h2 className="pesquisa-card-title card-title">
-                    {p.nome}
-                  </h2>
-                  {(p.jogador || p.equipa) && (
-                    <p className="pesquisa-card-text card-text">
-                      {[p.jogador, p.equipa].filter(Boolean).join(" · ")}
-                    </p>
-                  )}
-                  <p className="pesquisa-card-price card-price">
-                    €{p.preco.toFixed(2)}
-                  </p>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+          {totalPaginas > 1 && (
+            <nav className="produtos-paginacao" aria-label="Paginação da pesquisa">
+              {paginaAtual > 1 ? (
+                <Link className="paginacao-btn" aria-label="Página anterior" to={paginaHref(paginaAtual - 1)}>←</Link>
+              ) : (
+                <span className="paginacao-btn desativado" aria-hidden="true">←</span>
+              )}
+
+              {getPaginationItems(totalPaginas, paginaAtual).map((item, index) => (
+                item === "ellipsis" ? (
+                  <span key={`ellipsis-${index}`} className="paginacao-ellipsis" aria-hidden="true">…</span>
+                ) : (
+                  <Link
+                    key={item}
+                    className={`paginacao-btn ${paginaAtual === item ? "ativo" : ""}`}
+                    aria-label={`Página ${item}`}
+                    aria-current={paginaAtual === item ? "page" : undefined}
+                    to={paginaHref(item)}
+                  >
+                    {item}
+                  </Link>
+                )
+              ))}
+
+              {paginaAtual < totalPaginas ? (
+                <Link className="paginacao-btn" aria-label="Página seguinte" to={paginaHref(paginaAtual + 1)}>→</Link>
+              ) : (
+                <span className="paginacao-btn desativado" aria-hidden="true">→</span>
+              )}
+            </nav>
+          )}
+        </>
       )}
     </div>
   )
