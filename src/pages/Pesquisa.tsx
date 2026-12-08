@@ -65,9 +65,13 @@ function Pesquisa() {
 
                 <div className="pesquisa-card-body card-body">
                   <h2 className="pesquisa-card-title card-title">
-                    {p.jogador}
+                    {p.nome}
                   </h2>
-                  <p className="pesquisa-card-text card-text">{p.equipa}</p>
+                  {(p.jogador || p.equipa) && (
+                    <p className="pesquisa-card-text card-text">
+                      {[p.jogador, p.equipa].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
                   <p className="pesquisa-card-price card-price">
                     €{p.preco.toFixed(2)}
                   </p>
