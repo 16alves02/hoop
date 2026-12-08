@@ -4,6 +4,7 @@ import {
   getOrderHistoryStorageKey,
   isCheckoutDelivery,
   isCheckoutSuccessState,
+  validarHistoricoEncomendas,
 } from "../src/context/checkoutAccess.ts"
 
 const entrega = {
