@@ -197,6 +197,11 @@ function Layout() {
                   Contacto
                 </Link>
               </li>
+              <li className="header-mobile-account">
+                <Link to={auth?.isAuthenticated ? "/perfil" : "/login"} onClick={() => setMobileMenuOpen(false)}>
+                  {auth?.isAuthenticated ? "A minha conta" : "Iniciar sessão"}
+                </Link>
+              </li>
             </ul>
           </div>
         </nav>
