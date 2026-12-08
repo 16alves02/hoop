@@ -40,6 +40,22 @@
   gap: 1rem;
   overflow-x: auto;
   padding-bottom: 6px;
+  /* Barra fina e discreta em vez da barra larga por defeito. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg-3) transparent;
+}
+
+.produto-detalhes-miniaturas::-webkit-scrollbar {
+  height: 6px;
+}
+
+.produto-detalhes-miniaturas::-webkit-scrollbar-thumb {
+  background: var(--bg-3);
+  border-radius: 3px;
+}
+
+.produto-detalhes-miniaturas::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .produto-detalhes-miniatura {

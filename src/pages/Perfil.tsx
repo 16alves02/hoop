@@ -102,7 +102,7 @@ function Perfil() {
 
                 {/* ID + data */}
                 <div>
-                  <strong>Encomenda #{enc.id.slice(0, 8)}</strong>
+                  <strong>Encomenda #{enc.id}</strong>
                   <p style={{ color: "#888", fontSize: "0.9rem" }}>{enc.data}</p>
                 </div>
 

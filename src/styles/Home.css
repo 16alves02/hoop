@@ -157,6 +157,9 @@
 
 .hero-dots {
   position: absolute;
+  /* Acima do overlay dos slides (z-index 2), senão os controlos ficam
+     cobertos e não respondem ao rato. */
+  z-index: 3;
   bottom: 30px;
   left: 50%;
   transform: translateX(-50%);

@@ -318,6 +318,16 @@
   display: flex;
   align-items: center;
   gap: 1.2rem;
+  min-width: 0;
+}
+
+.resumo-nome {
+  overflow-wrap: anywhere;
+}
+
+.resumo-preco {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .resumo-img {
@@ -333,6 +343,7 @@
   font-weight: 900;
   padding-top: 1.4rem;
   border-top: 3px solid var(--primary);
+  white-space: nowrap;
 }
 
 .checkout-login {

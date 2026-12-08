@@ -8,7 +8,7 @@ import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Checkout.css"
 import { formatPreco } from "../utils/preco"
 import { validarNumeroCartaoTeste, validarValidadeCartao, validarTelemovelPortugues, normalizarTelemovelPortugues } from "../context/checkoutValidation"
-import { getOrderHistoryStorageKey, isCheckoutDelivery, validarHistoricoEncomendas, MAX_HISTORICO_ENCOMENDAS, type EncomendaHistorico } from "../context/checkoutAccess"
+import { getOrderHistoryStorageKey, gerarIdEncomenda, isCheckoutDelivery, validarHistoricoEncomendas, MAX_HISTORICO_ENCOMENDAS, type EncomendaHistorico } from "../context/checkoutAccess"
 import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
 import { lerStorage, escreverStorage } from "../context/storage"
@@ -45,9 +45,14 @@ function CheckoutPagamento() {
 
   const { itens, limparCarrinho } = carrinho
 
+  // Depois de concluir, o carrinho é limpo antes da navegação para a página
+  // de sucesso; sem esta guarda, o redirect de carrinho vazio abaixo ganhava
+  // a corrida e o utilizador caía em /carrinho sem ver a confirmação.
+  const [concluido, setConcluido] = useState(false)
+
   // O pagamento só pode ser aberto depois de validar os dados de entrega,
   // com sessão ativa e com o email da entrega vinculado a essa sessão.
-  if (itens.length === 0) return <Navigate to="/carrinho" replace />
+  if (itens.length === 0 && !concluido) return <Navigate to="/carrinho" replace />
   if (!auth?.user) return <Navigate to="/checkout/login" replace />
   if (!isCheckoutDelivery(entrega)) return <Navigate to="/checkout/entrega" replace />
   if (entrega.email.trim().toLowerCase() !== auth.user.email.trim().toLowerCase()) {
@@ -142,7 +147,7 @@ function CheckoutPagamento() {
     }
 
     const novaEncomenda = {
-      id: "ORD-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
+      id: gerarIdEncomenda(),
       data: new Date().toLocaleDateString("pt-PT"),
       total: Math.round(total * 100) / 100,
       itens: itens.reduce((acc, item) => acc + item.quantidade, 0),
@@ -177,6 +182,7 @@ function CheckoutPagamento() {
     } catch {
       // O rascunho desaparece ao fechar o separador.
     }
+    setConcluido(true)
     limparCarrinho()
     navigate("/checkout/sucesso", { state: { totalPago: Math.round(total * 100) / 100, entrega, encomendaId } })
   }
