@@ -188,7 +188,7 @@ function CheckoutPagamento() {
     <div className="checkout-page">
 
       {/* Barra de progresso */}
-      <div className="checkout-progress">
+      <div className="checkout-progress" role="group" aria-label="Etapa 3 de 4: pagamento">
         <div className="checkout-step ativo" aria-hidden="true"><FaUser /></div>
         <div className="checkout-step ativo" aria-hidden="true"><FaHome /></div>
         <div className="checkout-step ativo" aria-hidden="true"><FaCreditCard /></div>
