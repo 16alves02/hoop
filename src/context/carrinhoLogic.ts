@@ -10,6 +10,10 @@ export function adicionarItemCarrinho(
   produto: Produto,
   tamanho?: string,
 ): ItemCarrinho[] {
+  const produtoExigeTamanho = Array.isArray(produto.tamanhos) && produto.tamanhos.length > 0
+  if (produtoExigeTamanho && (typeof tamanho !== "string" || !produto.tamanhos!.includes(tamanho))) return itens
+  if (!produtoExigeTamanho && tamanho !== undefined) return itens
+
   const existente = itens.find(item => item.id === produto.id && item.tamanho === tamanho)
 
   if (existente) {
