@@ -175,21 +175,23 @@ function ProdutoDetalhes() {
           <p className="produto-preco">€{produto.preco.toFixed(2)}</p>
 
           {/* Botão de favoritos */}
-          <button onClick={toggleFavorito} className="favorito-btn-detalhes">
+          <button type="button" onClick={toggleFavorito} className="favorito-btn-detalhes" aria-pressed={isFavorito}>
             {isFavorito ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
             {isFavorito ? " Remover dos Favoritos" : " Adicionar aos Favoritos"}
           </button>
 
           {/* Tamanhos */}
           {temTamanhos && (
-            <div className="tamanhos">
-              <h2>Escolhe o tamanho:</h2>
+            <div className="tamanhos" role="group" aria-labelledby="tamanhos-titulo" aria-describedby={erroTamanho ? "erro-tamanho" : undefined} aria-invalid={erroTamanho}>
+              <h2 id="tamanhos-titulo">Escolhe o tamanho:</h2>
 
               <div className="tamanhos-lista">
                 {produto.tamanhos!.map(t => (
                   <button
+                    type="button"
                     key={t}
                     className={tamanhoSelecionado === t ? "ativo" : ""}
+                    aria-pressed={tamanhoSelecionado === t}
                     onClick={() => {
                       setTamanhoSelecionado(t)
                       setErroTamanho(false)
@@ -200,12 +202,12 @@ function ProdutoDetalhes() {
                 ))}
               </div>
 
-              {erroTamanho && <p className="erro-tamanho">Seleciona um tamanho.</p>}
+              {erroTamanho && <p id="erro-tamanho" className="erro-tamanho" role="alert">Seleciona um tamanho.</p>}
             </div>
           )}
 
           {/* Botão adicionar ao carrinho */}
-          <button onClick={handleAdicionar} className="produto-add-btn-detalhes">
+          <button type="button" onClick={handleAdicionar} className="produto-add-btn-detalhes">
             Adicionar ao Carrinho
           </button>
 
