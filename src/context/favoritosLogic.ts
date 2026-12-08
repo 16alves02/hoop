@@ -1,4 +1,4 @@
-import type { Produto } from "../data/produtos"
+import { produtos, type Produto } from "../data/produtos"
 
 export function adicionarAosFavoritos(favoritos: Produto[], produto: Produto) {
   return favoritos.some(item => item.id === produto.id)
@@ -13,11 +13,14 @@ export function removerDosFavoritos(favoritos: Produto[], id: number) {
 export function validarFavoritosGuardados(value: unknown): Produto[] {
   if (!Array.isArray(value)) return []
 
-  return value.filter((item): item is Produto =>
-    item !== null
-    && typeof item === "object"
-    && Number.isInteger(item.id)
-    && typeof item.nome === "string"
-    && typeof item.preco === "number",
-  )
+  const ids = new Set<number>()
+  const catalogo = new Map(produtos.map(produto => [produto.id, produto]))
+
+  for (const item of value) {
+    if (item === null || typeof item !== "object") continue
+    const id = (item as Record<string, unknown>).id
+    if (Number.isSafeInteger(id) && catalogo.has(id as number)) ids.add(id as number)
+  }
+
+  return produtos.filter(produto => ids.has(produto.id))
 }
