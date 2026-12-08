@@ -43,7 +43,9 @@ function Signup() {
 
       <form onSubmit={handleSubmit} className="signup-form-content">
         {formError && <p className="error-message" role="alert">{formError}</p>}
+        <label htmlFor="signup-nome">Nome</label>
         <input
+          id="signup-nome"
           name="nome"
           type="text"
           aria-label="Nome"
@@ -54,7 +56,9 @@ function Signup() {
           required
         />
 
+        <label htmlFor="signup-email">Email</label>
         <input
+          id="signup-email"
           name="email"
           type="email"
           aria-label="Email"
