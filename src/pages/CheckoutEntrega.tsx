@@ -47,12 +47,12 @@ function CheckoutEntrega() {
   // Atualiza o estado do formulário e marca o campo como touched
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
-    setForm({ ...form, [name]: value })
-    setTouched({ ...touched, [name]: true })
+    setForm(prev => ({ ...prev, [name]: value }))
+    setTouched(prev => ({ ...prev, [name]: true }))
 
     // Se o campo tinha erro, limpo-o quando o utilizador começa a escrever
     if (errors[name as keyof FormErrors]) {
-      setErrors({ ...errors, [name as keyof FormErrors]: undefined })
+      setErrors(prev => ({ ...prev, [name as keyof FormErrors]: undefined }))
     }
   }
 
@@ -131,11 +131,11 @@ function CheckoutEntrega() {
     <div className="checkout-page">
 
       {/* Barra de progresso do checkout */}
-      <div className="checkout-progress" aria-hidden="true">
-        <div className="checkout-step ativo"><FaUser /></div>
-        <div className="checkout-step ativo"><FaHome /></div>
-        <div className="checkout-step"><FaCreditCard /></div>
-        <div className="checkout-step"><FaCheckCircle /></div>
+      <div className="checkout-progress" role="group" aria-label="Etapa 2 de 4: dados de entrega">
+        <div className="checkout-step ativo" aria-hidden="true"><FaUser /></div>
+        <div className="checkout-step ativo" aria-hidden="true"><FaHome /></div>
+        <div className="checkout-step" aria-hidden="true"><FaCreditCard /></div>
+        <div className="checkout-step" aria-hidden="true"><FaCheckCircle /></div>
       </div>
 
       <div className="checkout-entrega-container">
@@ -149,8 +149,13 @@ function CheckoutEntrega() {
             {/* Morada */}
             <div className="checkout-form-group">
               <input
+                id="morada"
                 name="morada"
+                type="text"
+                autoComplete="street-address"
                 aria-label="Morada completa"
+                aria-invalid={Boolean(touched.morada && errors.morada)}
+                aria-describedby={touched.morada && errors.morada ? "erro-morada" : undefined}
                 placeholder="Morada completa (rua, nº, andar...)"
                 value={form.morada}
                 onChange={handleChange}
@@ -158,15 +163,20 @@ function CheckoutEntrega() {
                 className={touched.morada && errors.morada ? "error" : ""}
               />
               {touched.morada && errors.morada && (
-                <span className="error-message">{errors.morada}</span>
+                <span id="erro-morada" className="error-message" role="alert">{errors.morada}</span>
               )}
             </div>
 
             {/* Cidade */}
             <div className="checkout-form-group">
               <input
+                id="cidade"
                 name="cidade"
+                type="text"
+                autoComplete="address-level2"
                 aria-label="Cidade"
+                aria-invalid={Boolean(touched.cidade && errors.cidade)}
+                aria-describedby={touched.cidade && errors.cidade ? "erro-cidade" : undefined}
                 placeholder="Cidade"
                 value={form.cidade}
                 onChange={handleChange}
@@ -174,49 +184,61 @@ function CheckoutEntrega() {
                 className={touched.cidade && errors.cidade ? "error" : ""}
               />
               {touched.cidade && errors.cidade && (
-                <span className="error-message">{errors.cidade}</span>
+                <span id="erro-cidade" className="error-message" role="alert">{errors.cidade}</span>
               )}
             </div>
 
             {/* Código Postal */}
             <div className="checkout-form-group">
               <input
+                id="codigoPostal"
                 name="codigoPostal"
+                type="text"
+                autoComplete="postal-code"
                 aria-label="Código postal"
+                aria-invalid={Boolean(touched.codigoPostal && errors.codigoPostal)}
+                aria-describedby={touched.codigoPostal && errors.codigoPostal ? "erro-codigo-postal" : undefined}
                 placeholder="Código Postal (ex: 1000-001)"
                 value={formatCodigoPostal(form.codigoPostal)}
                 onChange={(e) => {
                   const formatted = formatCodigoPostal(e.target.value)
-                  setForm({ ...form, codigoPostal: formatted })
-                  setTouched({ ...touched, codigoPostal: true })
+                  setForm(prev => ({ ...prev, codigoPostal: formatted }))
+                  setTouched(prev => ({ ...prev, codigoPostal: true }))
+                  setErrors(prev => ({ ...prev, codigoPostal: undefined }))
                 }}
                 required
                 maxLength={8}
                 className={touched.codigoPostal && errors.codigoPostal ? "error" : ""}
               />
               {touched.codigoPostal && errors.codigoPostal && (
-                <span className="error-message">{errors.codigoPostal}</span>
+                <span id="erro-codigo-postal" className="error-message" role="alert">{errors.codigoPostal}</span>
               )}
             </div>
 
             {/* Telefone */}
             <div className="checkout-form-group">
               <input
+                id="telefone"
                 name="telefone"
+                type="tel"
+                autoComplete="tel"
                 aria-label="Telemóvel"
+                aria-invalid={Boolean(touched.telefone && errors.telefone)}
+                aria-describedby={touched.telefone && errors.telefone ? "erro-telefone" : undefined}
                 placeholder="Telemóvel (9xxxxxxxx)"
                 value={formatTelefone(form.telefone)}
                 onChange={(e) => {
                   const formatted = formatTelefone(e.target.value)
-                  setForm({ ...form, telefone: formatted })
-                  setTouched({ ...touched, telefone: true })
+                  setForm(prev => ({ ...prev, telefone: formatted }))
+                  setTouched(prev => ({ ...prev, telefone: true }))
+                  setErrors(prev => ({ ...prev, telefone: undefined }))
                 }}
                 required
                 maxLength={9}
                 className={touched.telefone && errors.telefone ? "error" : ""}
               />
               {touched.telefone && errors.telefone && (
-                <span className="error-message">{errors.telefone}</span>
+                <span id="erro-telefone" className="error-message" role="alert">{errors.telefone}</span>
               )}
             </div>
 
