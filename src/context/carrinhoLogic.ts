@@ -1,4 +1,4 @@
-import { produtos, type Produto } from "../data/produtos"
+import type { Produto } from "../data/produtos"
 
 export interface ItemCarrinho extends Produto {
   quantidade: number
@@ -44,10 +44,10 @@ export function contarItensCarrinho(itens: ItemCarrinho[]) {
   return itens.reduce((total, item) => total + item.quantidade, 0)
 }
 
-export function validarCarrinhoGuardado(value: unknown): ItemCarrinho[] {
+export function validarCarrinhoGuardado(value: unknown, produtosDisponiveis: readonly Produto[]): ItemCarrinho[] {
   if (!Array.isArray(value)) return []
 
-  const catalogo = new Map(produtos.map(produto => [produto.id, produto]))
+  const catalogo = new Map(produtosDisponiveis.map(produto => [produto.id, produto]))
   const itensValidados: ItemCarrinho[] = []
 
   for (const item of value) {
