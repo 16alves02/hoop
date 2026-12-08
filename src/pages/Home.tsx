@@ -54,7 +54,7 @@ function Home() {
       setHeroIndex(prev => (prev + 1) % heroSlides.length)
     }, 10000)
     return () => clearInterval(interval)
-  }, [reducedMotion, heroPaused, heroHovered, heroFocused])
+  }, [heroIndex, reducedMotion, heroPaused, heroHovered, heroFocused])
 
   // Produtos em destaque - escolho os mais caros para dar um ar premium
   const destaqueProdutos = [...produtos]
