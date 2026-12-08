@@ -34,15 +34,27 @@ const heroSlides = [
 function Home() {
   // Índice do slide atual do hero
   const [heroIndex, setHeroIndex] = useState(0)
+  const [heroPaused, setHeroPaused] = useState(false)
+  const [heroHovered, setHeroHovered] = useState(false)
+  const [heroFocused, setHeroFocused] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
 
-  // Slider automático - troca de slide a cada 10s
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const updateMotionPreference = () => setReducedMotion(mediaQuery.matches)
+    updateMotionPreference()
+    mediaQuery.addEventListener("change", updateMotionPreference)
+    return () => mediaQuery.removeEventListener("change", updateMotionPreference)
+  }, [])
+
+  // Pausa a rotação quando o utilizador interage ou prefere movimento reduzido.
+  useEffect(() => {
+    if (reducedMotion || heroPaused || heroHovered || heroFocused) return
     const interval = setInterval(() => {
       setHeroIndex(prev => (prev + 1) % heroSlides.length)
     }, 10000)
     return () => clearInterval(interval)
-  }, [])
+  }, [reducedMotion, heroPaused, heroHovered, heroFocused])
 
   // Produtos em destaque - escolho os mais caros para dar um ar premium
   const destaqueProdutos = [...produtos]
@@ -53,7 +65,18 @@ function Home() {
     <div className="home-page">
 
       {/* HERO SLIDER */}
-      <section className="home-hero" aria-label="Coleções em destaque">
+      <section
+        className="home-hero"
+        aria-label="Coleções em destaque"
+        onMouseEnter={() => setHeroHovered(true)}
+        onMouseLeave={() => setHeroHovered(false)}
+        onFocusCapture={() => setHeroFocused(true)}
+        onBlurCapture={event => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setHeroFocused(false)
+          }
+        }}
+      >
         {heroSlides.map((slide, index) => (
           <div
             key={index}
@@ -118,6 +141,16 @@ function Home() {
               aria-current={index === heroIndex ? "true" : undefined}
             />
           ))}
+          <button
+            type="button"
+            className="hero-pause"
+            onClick={() => setHeroPaused(prev => !prev)}
+            aria-pressed={heroPaused}
+            aria-label={heroPaused ? "Retomar rotação automática" : "Pausar rotação automática"}
+            disabled={reducedMotion}
+          >
+            {heroPaused ? "Retomar" : "Pausar"}
+          </button>
         </div>
       </section>
 
