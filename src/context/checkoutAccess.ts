@@ -39,7 +39,7 @@ export function isCheckoutDelivery(value: unknown): value is CheckoutDelivery {
   const codigoPostal = (delivery.codigoPostal as string).trim()
   const telefone = (delivery.telefone as string).replace(/\s/g, "")
 
-  return /^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
     && morada.length >= 5
     && /^[a-zA-ZÀ-ú\s-]+$/.test(cidade)
     && /^\d{4}-\d{3}$/.test(codigoPostal)
