@@ -5,7 +5,7 @@ import { CarrinhoContext } from "../context/CarrinhoContext"
 import { isValidCheckoutCity } from "../context/checkoutAccess"
 import { normalizarTelemovelPortugues, validarEmail } from "../context/checkoutValidation"
 import { FaUser, FaCreditCard } from "react-icons/fa6"
-import { FaHome, FaCheckCircle } from "react-icons/fa"
+import { FaHouse, FaCircleCheck } from "react-icons/fa6"
 import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Checkout.css"
 import { formatPreco } from "../utils/preco"
@@ -200,9 +200,9 @@ function CheckoutEntrega() {
       {/* Barra de progresso do checkout */}
       <ol className="checkout-progress" aria-label="Etapa 2 de 4: dados de entrega">
         <li className="checkout-step ativo"><span className="sr-only">Sessão</span><FaUser aria-hidden="true" /></li>
-        <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Entrega</span><FaHome aria-hidden="true" /></li>
+        <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Entrega</span><FaHouse aria-hidden="true" /></li>
         <li className="checkout-step"><span className="sr-only">Pagamento</span><FaCreditCard aria-hidden="true" /></li>
-        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCheckCircle aria-hidden="true" /></li>
+        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCircleCheck aria-hidden="true" /></li>
       </ol>
 
       <div className="checkout-entrega-container">
@@ -380,7 +380,7 @@ function CheckoutEntrega() {
             {itens.map(item => (
               <div key={`${item.id}-${item.tamanho ?? "sem-tamanho"}`} className="resumo-item">
                 <div className="resumo-item-info">
-                  <OptimizedImage src={item.imagens[0]} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" sizes="80px" />
+                  <OptimizedImage src={item.imagens[0] ?? ""} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" sizes="80px" />
                   <div>
                     <p className="resumo-nome">{item.nome}</p>
                     <p className="resumo-quantidade">Qty: {item.quantidade}</p>

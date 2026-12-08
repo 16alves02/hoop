@@ -4,11 +4,11 @@ import { AuthContext } from "../context/AuthContextValue"
 import { CarrinhoContext } from "../context/CarrinhoContext"
 import "../styles/Checkout.css"
 import { FcGoogle } from "react-icons/fc"
-import { FaApple } from "react-icons/fa"
+import { FaApple } from "react-icons/fa6"
 import { MdEmail } from "react-icons/md"
 import { FaMicrosoft } from 'react-icons/fa'
 import { FaUser, FaCreditCard } from "react-icons/fa6"
-import { FaHome, FaCheckCircle } from "react-icons/fa"
+import { FaHouse, FaCircleCheck } from "react-icons/fa6"
 
 function CheckoutLogin() {
   const navigate = useNavigate()
@@ -47,9 +47,9 @@ function CheckoutLogin() {
       {/* Barra de progresso do checkout */}
       <ol className="checkout-progress" aria-label="Etapa 1 de 4: iniciar sessão">
         <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Sessão</span><FaUser aria-hidden="true" /></li>
-        <li className="checkout-step"><span className="sr-only">Entrega</span><FaHome aria-hidden="true" /></li>
+        <li className="checkout-step"><span className="sr-only">Entrega</span><FaHouse aria-hidden="true" /></li>
         <li className="checkout-step"><span className="sr-only">Pagamento</span><FaCreditCard aria-hidden="true" /></li>
-        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCheckCircle aria-hidden="true" /></li>
+        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCircleCheck aria-hidden="true" /></li>
       </ol>
 
       <h1 className="checkout-titulo">Inicia Sessão ou Regista-te</h1>

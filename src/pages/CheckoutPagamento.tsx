@@ -2,7 +2,7 @@ import { useState, useContext, useRef } from "react"
 import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { CarrinhoContext } from "../context/CarrinhoContext"
 import { FaPaypal, FaApplePay, FaGooglePay, FaUser, FaCreditCard } from "react-icons/fa6"
-import { FaMobileAlt, FaHome, FaCheckCircle } from "react-icons/fa"
+import { FaMobileScreenButton, FaHouse, FaCircleCheck } from "react-icons/fa6"
 import { MdAtm } from "react-icons/md"
 import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Checkout.css"
@@ -26,7 +26,8 @@ function CheckoutPagamento() {
   const [aSubmeter, setASubmeter] = useState(false)
 
   // Estado do método de pagamento escolhido
-  const [metodo, setMetodo] = useState<string | null>(null)
+  type MetodoPagamento = "cartao" | "mbway" | "multibanco" | "paypal" | "apple" | "google"
+  const [metodo, setMetodo] = useState<MetodoPagamento | null>(null)
 
   // Estados do cartão
   const [cardNumber, setCardNumber] = useState("")
@@ -224,9 +225,9 @@ function CheckoutPagamento() {
       {/* Barra de progresso */}
       <ol className="checkout-progress" aria-label="Etapa 3 de 4: pagamento">
         <li className="checkout-step ativo"><span className="sr-only">Sessão</span><FaUser aria-hidden="true" /></li>
-        <li className="checkout-step ativo"><span className="sr-only">Entrega</span><FaHome aria-hidden="true" /></li>
+        <li className="checkout-step ativo"><span className="sr-only">Entrega</span><FaHouse aria-hidden="true" /></li>
         <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Pagamento</span><FaCreditCard aria-hidden="true" /></li>
-        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCheckCircle aria-hidden="true" /></li>
+        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCircleCheck aria-hidden="true" /></li>
       </ol>
 
       <div className="checkout-entrega-container">
@@ -244,7 +245,7 @@ function CheckoutPagamento() {
             </button>
 
             <button type="button" onClick={() => setMetodo("mbway")} className={metodo === "mbway" ? "ativo" : ""} aria-pressed={metodo === "mbway"}>
-              <FaMobileAlt size={22} aria-hidden="true" /> MB Way
+              <FaMobileScreenButton size={22} aria-hidden="true" /> MB Way
             </button>
 
             <button type="button" onClick={() => setMetodo("multibanco")} className={metodo === "multibanco" ? "ativo" : ""} aria-pressed={metodo === "multibanco"}>
@@ -388,7 +389,7 @@ function CheckoutPagamento() {
             {itens.map(item => (
               <div key={`${item.id}-${item.tamanho ?? "sem-tamanho"}`} className="resumo-item">
                 <div className="resumo-item-info">
-                  <OptimizedImage src={item.imagens[0]} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" sizes="80px" />
+                  <OptimizedImage src={item.imagens[0] ?? ""} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" sizes="80px" />
                   <div>
                     <p className="resumo-nome">{item.nome}</p>
                     <p className="resumo-quantidade">Quantidade: {item.quantidade}</p>

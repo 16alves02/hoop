@@ -76,7 +76,7 @@ function ProdutoCard({ produto, prioridade = false }: ProdutoCardProps) {
       {/* Imagem: link visual para o detalhe (a paragem de teclado é o nome) */}
       <Link to={`/produto/${produto.id}`} className="produto-card-link" tabIndex={-1} aria-hidden="true">
         <ImageLoader
-          src={produto.imagens[0]}
+          src={produto.imagens[0] ?? ""}
           alt=""
           className="produto-card-imagem"
           loading={prioridade ? "eager" : "lazy"}

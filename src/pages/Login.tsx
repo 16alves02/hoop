@@ -4,9 +4,9 @@ import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
 import "../styles/Checkout.css"
 import { FcGoogle } from "react-icons/fc"
-import { FaApple } from "react-icons/fa"
+import { FaApple } from "react-icons/fa6"
 import { MdEmail } from "react-icons/md"
-import { FaMicrosoft } from "react-icons/fa"
+import { FaMicrosoft } from "react-icons/fa6"
 
 function Login() {
   const navigate = useNavigate()

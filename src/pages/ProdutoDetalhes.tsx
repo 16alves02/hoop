@@ -177,7 +177,7 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
         <div className="produto-detalhes-galeria">
           <div className="produto-detalhes-imagem-wrap">
             <OptimizedImage
-              src={produto.imagens[imagemAtiva]}
+              src={produto.imagens[imagemAtiva] ?? ""}
               alt={`${produto.nome} - imagem ${imagemAtiva + 1} de ${produto.imagens.length}`}
               width={900}
               height={900}
