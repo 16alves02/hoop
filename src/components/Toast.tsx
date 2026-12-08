@@ -27,7 +27,7 @@ export default function Toast({ message, type, onClose }: ToastProps) {
       <span>{message}</span>
 
       {/* Botão para fechar o toast manualmente */}
-      <button onClick={onClose} className="toast-close">x</button>
+      <button type="button" onClick={onClose} className="toast-close" aria-label="Fechar notificação">×</button>
     </div>
   )
 }
