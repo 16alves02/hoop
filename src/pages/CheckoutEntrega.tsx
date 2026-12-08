@@ -1,5 +1,5 @@
 import { useContext, useState } from "react"
-import { Navigate, useNavigate } from "react-router-dom"
+import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { AuthContext } from "../context/AuthContextValue"
 import { CarrinhoContext } from "../context/CarrinhoContext"
 import { FaUser, FaCreditCard } from "react-icons/fa6"
@@ -15,6 +15,8 @@ interface FormErrors {
 
 function CheckoutEntrega() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const entregaAnterior = (location.state as { entrega?: Partial<{ nome: string; email: string; morada: string; cidade: string; codigoPostal: string; telefone: string }> } | null)?.entrega
 
   // Puxo o user autenticado e o carrinho
   // Se algum deles não existir, nem vale a pena renderizar a página
@@ -25,10 +27,10 @@ function CheckoutEntrega() {
   const [form, setForm] = useState(() => ({
     nome: auth?.user?.nome ?? "",
     email: auth?.user?.email ?? "",
-    morada: "",
-    cidade: "",
-    codigoPostal: "",
-    telefone: ""
+    morada: entregaAnterior?.morada ?? "",
+    cidade: entregaAnterior?.cidade ?? "",
+    codigoPostal: entregaAnterior?.codigoPostal ?? "",
+    telefone: entregaAnterior?.telefone ?? ""
   }))
 
   // Estados para erros e para saber se o utilizador já mexeu num campo
