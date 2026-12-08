@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import {
   getOrderHistoryStorageKey,
   isCheckoutDelivery,
+  isValidCheckoutCity,
   isCheckoutSuccessState,
   validarHistoricoEncomendas,
 } from "../src/context/checkoutAccess.ts"
@@ -76,4 +77,15 @@ test("isola o histórico por conta e normaliza o email", () => {
     getOrderHistoryStorageKey("pessoa-a@example.com"),
     getOrderHistoryStorageKey("pessoa-b@example.com"),
   )
+})
+
+test("partilha a validação de localidades com o formulário de entrega", () => {
+  for (const cidade of ["Coimbra", "L'Água", "São João 2", "V.N. de Gaia", "Oliveira de Azeméis"]) {
+    assert.equal(isValidCheckoutCity(cidade), true, cidade)
+    assert.equal(isCheckoutDelivery({ ...entrega, cidade }), true, cidade)
+  }
+
+  for (const cidade of ["A", "Coimbra!", "123", ""]) {
+    assert.equal(isValidCheckoutCity(cidade), false, cidade)
+  }
 })
