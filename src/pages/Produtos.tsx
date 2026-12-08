@@ -8,6 +8,15 @@ import { getAvailableProductTypes, isNewProduct, isPromotionalProduct, matchesPr
 
 const ITENS_POR_PAGINA = 20
 
+const nomesTipos: Record<string, string> = {
+  camisola: "Camisolas",
+  sapatilhas: "Sapatilhas",
+  equipamento: "Equipamento",
+  lifestyle: "Lifestyle",
+  acessorio: "Acessórios",
+}
+
+
 const tiposDisponiveis = getAvailableProductTypes(produtos)
 const generosDisponiveis = ["homem", "mulher", "criança"]
 const tamanhosDisponiveis = [
@@ -268,7 +277,7 @@ function Produtos() {
                       onChange={() => atualizarFiltro("tipo", tipo)}
                     />
                     <span>
-                      {{ camisola: "Camisolas", sapatilhas: "Sapatilhas", equipamento: "Equipamento", lifestyle: "Lifestyle", acessorio: "Acessórios" }[tipo] ?? tipo.charAt(0).toUpperCase() + tipo.slice(1)}
+                      {nomesTipos[tipo] ?? tipo.charAt(0).toUpperCase() + tipo.slice(1)}
                       {" "}
                       ({contagens.tipos[tipo] ?? 0})
                     </span>
