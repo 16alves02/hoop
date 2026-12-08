@@ -113,6 +113,15 @@
   position: relative;
 }
 
+.checkout-form-group > label,
+.card-input-wrapper > label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: var(--text-2);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
 .checkout-form-group input {
   width: 100%;
   padding: 1.2rem 1.4rem;
