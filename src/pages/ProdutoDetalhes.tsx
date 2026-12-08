@@ -6,6 +6,7 @@ import { CarrinhoContext } from "../context/CarrinhoContext"
 import { FavoritosContext } from "../context/FavoritosContext"
 import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
+import "../styles/Produtos.css"
 import "../styles/ProdutoDetalhes.css"
 import "../styles/Checkout.css"
 import OptimizedImage from "../components/OptimizedImage"
@@ -86,6 +87,10 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
   const isFavorito = estaNosFavoritos(produto.id)
 
   const desconto = descontoPercentagem(produto.preco, produto.precoOriginal)
+  const poupanca = desconto && produto.precoOriginal ? produto.precoOriginal - produto.preco : null
+  const mediaAvaliacoes = reviews.length
+    ? reviews.reduce((acc, r) => acc + estrelasValidas(r.estrelas), 0) / reviews.length
+    : null
   const relacionados = produtos
     .filter(p => p.id !== produto.id && p.tipo === produto.tipo)
     .slice(0, 4)
@@ -188,6 +193,11 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
               decoding="async"
               className="produto-detalhes-imagem-principal"
             />
+            {produto.imagens.length > 1 && (
+              <span className="produto-galeria-contador" aria-hidden="true">
+                {imagemAtiva + 1} / {produto.imagens.length}
+              </span>
+            )}
           </div>
           <p className="sr-only" aria-live="polite">
             Imagem {imagemAtiva + 1} de {produto.imagens.length}
@@ -222,96 +232,126 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
 
         {/* Informação do produto */}
         <div className="produto-detalhes-info">
-          <div className="produto-card-selos produto-detalhes-selos">
-            {produto.promocao && (
-              <span className="produto-sale-badge">{desconto ? `-${desconto}%` : "Promoção"}</span>
-            )}
-            {produto.novidade && <span className="produto-new-badge">Novo</span>}
-          </div>
-          <h1>{produto.nome}</h1>
-          {produto.equipa && <p className="produto-equipa">{produto.equipa}</p>}
-          <p className="produto-preco">
-            {formatPreco(produto.preco)}
-            {desconto && produto.precoOriginal && (
-              <s className="produto-card-preco-original">{formatPreco(produto.precoOriginal)}</s>
-            )}
-          </p>
-
-          {/* Ficha rápida */}
-          <dl className="produto-ficha">
-            {metaDetalhes.map(([rotulo, valor]) => (
-              <div key={rotulo} className="produto-ficha-linha">
-                <dt>{rotulo}</dt>
-                <dd>{valor}</dd>
-              </div>
-            ))}
-            {produto.cores && produto.cores.length > 0 && (
-              <div className="produto-ficha-linha">
-                <dt>Cores</dt>
-                <dd className="produto-ficha-cores">
-                  {produto.cores.map(cor => (
-                    <span key={cor} className="produto-ficha-cor">
-                      <span className="produto-card-cor" style={{ backgroundColor: corParaCss(cor) }} aria-hidden="true" />
-                      {cor}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            )}
-          </dl>
-
-          {/* Botão de favoritos */}
-          <button type="button" onClick={toggleFavorito} className="favorito-btn-detalhes" aria-pressed={isFavorito}>
-            {isFavorito ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
-            {isFavorito ? " Remover dos Favoritos" : " Adicionar aos Favoritos"}
-          </button>
-
-          {/* Tamanhos */}
-          {temTamanhos && (
-            <div
-              ref={grupoTamanhosRef}
-              tabIndex={-1}
-              className="tamanhos"
-              role="radiogroup"
-              aria-labelledby="tamanhos-titulo"
-              aria-describedby={erroTamanho ? "erro-tamanho" : undefined}
-            >
-              <h2 id="tamanhos-titulo">Escolhe o tamanho:</h2>
-
-              <div className="tamanhos-lista">
-                {produto.tamanhos!.map(t => (
-                  <button
-                    type="button"
-                    key={t}
-                    role="radio"
-                    aria-checked={tamanhoSelecionado === t}
-                    className={tamanhoSelecionado === t ? "ativo" : ""}
-                    onClick={() => {
-                      setTamanhoSelecionado(t)
-                      setErroTamanho(false)
-                    }}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-
-              {erroTamanho && <p id="erro-tamanho" className="erro-tamanho" role="alert">Seleciona um tamanho.</p>}
+          {/* Painel de compra (fixo em desktop via CSS) */}
+          <div className="produto-compra">
+            <div className="produto-card-selos produto-detalhes-selos">
+              {produto.promocao && (
+                <span className="produto-sale-badge">{desconto ? `-${desconto}%` : "Promoção"}</span>
+              )}
+              {produto.novidade && <span className="produto-new-badge">Novo</span>}
             </div>
-          )}
+            <p className="produto-eyebrow">{produto.categoria}</p>
+            <h1>{produto.nome}</h1>
+            {produto.equipa && <p className="produto-equipa">{produto.equipa}</p>}
 
-          {/* Botão adicionar ao carrinho */}
-          <button type="button" onClick={handleAdicionar} className="produto-add-btn-detalhes">
-            Adicionar ao Carrinho <span className="produto-add-seta" aria-hidden="true">→</span>
-          </button>
+            {mediaAvaliacoes !== null && (
+              <p className="produto-avaliacao-resumo">
+                <span aria-hidden="true">★ {mediaAvaliacoes.toFixed(1)}</span>
+                <a href="#avaliacoes">
+                  {reviews.length} {reviews.length === 1 ? "avaliação" : "avaliações"}
+                </a>
+              </p>
+            )}
 
-          <ul className="produto-garantias">
-            <li>Produto demonstrativo de projeto académico</li>
-            <li>Sem pagamentos reais nem envios</li>
-          </ul>
+            <div className="produto-preco-bloco">
+              <p className="produto-preco">
+                {formatPreco(produto.preco)}
+                {desconto && produto.precoOriginal && (
+                  <s className="produto-card-preco-original">{formatPreco(produto.precoOriginal)}</s>
+                )}
+              </p>
+              {poupanca !== null && poupanca > 0 && (
+                <p className="produto-poupanca">Poupas {formatPreco(poupanca)} nesta promoção</p>
+              )}
+            </div>
+
+            {/* Tamanhos */}
+            {temTamanhos && (
+              <div
+                ref={grupoTamanhosRef}
+                tabIndex={-1}
+                className="tamanhos"
+                role="radiogroup"
+                aria-labelledby="tamanhos-titulo"
+                aria-describedby={erroTamanho ? "erro-tamanho" : undefined}
+              >
+                <div className="tamanhos-cabecalho">
+                  <h2 id="tamanhos-titulo">Escolhe o tamanho</h2>
+                  <Link to="/guia-de-tamanhos" className="tamanhos-guia">Guia de tamanhos</Link>
+                </div>
+
+                <div className="tamanhos-lista">
+                  {produto.tamanhos!.map(t => (
+                    <button
+                      type="button"
+                      key={t}
+                      role="radio"
+                      aria-checked={tamanhoSelecionado === t}
+                      className={tamanhoSelecionado === t ? "ativo" : ""}
+                      onClick={() => {
+                        setTamanhoSelecionado(t)
+                        setErroTamanho(false)
+                      }}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+
+                <p className="tamanhos-selecionado" aria-live="polite">
+                  {tamanhoSelecionado ? `Tamanho selecionado: ${tamanhoSelecionado}` : "Nenhum tamanho selecionado"}
+                </p>
+                {erroTamanho && <p id="erro-tamanho" className="erro-tamanho" role="alert">Seleciona um tamanho.</p>}
+              </div>
+            )}
+
+            {/* Botão adicionar ao carrinho + favoritos */}
+            <div className="produto-acoes">
+              <button type="button" onClick={handleAdicionar} className="produto-add-btn-detalhes">
+                Adicionar ao Carrinho <span className="produto-add-seta" aria-hidden="true">→</span>
+              </button>
+              <button type="button" onClick={toggleFavorito} className="favorito-btn-detalhes" aria-pressed={isFavorito}>
+                {isFavorito ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
+                {isFavorito ? " Remover dos Favoritos" : " Adicionar aos Favoritos"}
+              </button>
+            </div>
+
+            <ul className="produto-garantias">
+              <li>Produto demonstrativo de projeto académico</li>
+              <li>Sem pagamentos reais nem envios</li>
+            </ul>
+          </div>
+
+          {/* Ficha do produto */}
+          <section className="produto-ficha-seccao" aria-labelledby="ficha-titulo">
+            <p className="produto-eyebrow">Especificações</p>
+            <h2 id="ficha-titulo">Detalhes do produto</h2>
+            <dl className="produto-ficha">
+              {metaDetalhes.map(([rotulo, valor]) => (
+                <div key={rotulo} className="produto-ficha-linha">
+                  <dt>{rotulo}</dt>
+                  <dd>{valor}</dd>
+                </div>
+              ))}
+              {produto.cores && produto.cores.length > 0 && (
+                <div className="produto-ficha-linha">
+                  <dt>Cores</dt>
+                  <dd className="produto-ficha-cores">
+                    {produto.cores.map(cor => (
+                      <span key={cor} className="produto-ficha-cor">
+                        <span className="produto-card-cor" style={{ backgroundColor: corParaCss(cor) }} aria-hidden="true" />
+                        {cor}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </section>
 
           {/* Descrição */}
           <div className="produto-descricao">
+            <p className="produto-eyebrow">Sobre este produto</p>
             <h2>Descrição</h2>
             <p>{produto.descricao}</p>
           </div>
@@ -330,7 +370,8 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
       </div>
 
       {/*  REVIEWS  */}
-      <div className="reviews-seccao">
+      <div className="reviews-seccao" id="avaliacoes">
+        <p className="produto-eyebrow">Comunidade HOOP</p>
         <h2>Avaliações</h2>
 
         {/* Formulário nova review */}
@@ -421,7 +462,15 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
       {/* Produtos relacionados */}
       {relacionados.length > 0 && (
         <section className="produto-relacionados" aria-labelledby="relacionados-titulo">
-          <h2 id="relacionados-titulo">Também podes gostar</h2>
+          <div className="produto-relacionados-cabecalho">
+            <div>
+              <p className="produto-eyebrow">Continua a explorar</p>
+              <h2 id="relacionados-titulo">Também podes gostar</h2>
+            </div>
+            <Link to="/produtos" className="produto-relacionados-link">
+              Ver coleção completa <span className="produto-add-seta" aria-hidden="true">→</span>
+            </Link>
+          </div>
           <div className="produtos-grid card-grid">
             {relacionados.map(relacionado => (
               <ProdutoCard key={relacionado.id} produto={relacionado} />
