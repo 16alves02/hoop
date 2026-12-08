@@ -170,7 +170,7 @@ function ProdutoDetalhes() {
 
         {/* Informação do produto */}
         <div className="produto-detalhes-info">
-          <h1>{produto.jogador || produto.nome}</h1>
+          <h1>{produto.nome}</h1>
           {produto.equipa && <p className="produto-equipa">{produto.equipa}</p>}
           <p className="produto-preco">€{produto.preco.toFixed(2)}</p>
 
