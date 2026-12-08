@@ -28,11 +28,22 @@ export function isCheckoutDelivery(value: unknown): value is CheckoutDelivery {
   if (typeof value !== "object" || value === null) return false
 
   const delivery = value as Record<string, unknown>
-  return ["nome", "email", "morada", "cidade", "codigoPostal", "telefone"]
-    .every((key) => {
-      const field = delivery[key]
-      return typeof field === "string" && field.trim().length > 0
-    })
+  const camposObrigatorios = ["nome", "email", "morada", "cidade", "codigoPostal", "telefone"]
+  if (!camposObrigatorios.every((key) => typeof delivery[key] === "string" && (delivery[key] as string).trim().length > 0)) {
+    return false
+  }
+
+  const email = (delivery.email as string).trim()
+  const morada = (delivery.morada as string).trim()
+  const cidade = (delivery.cidade as string).trim()
+  const codigoPostal = (delivery.codigoPostal as string).trim()
+  const telefone = (delivery.telefone as string).replace(/\\s/g, "")
+
+  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+    && morada.length >= 5
+    && /^[a-zA-ZÀ-ú\\s-]+$/.test(cidade)
+    && /^\\d{4}-\\d{3}$/.test(codigoPostal)
+    && /^9\\d{8}$/.test(telefone)
 }
 
 export function isCheckoutSuccessState(value: unknown): value is CheckoutSuccessState {
