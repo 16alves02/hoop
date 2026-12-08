@@ -4,6 +4,7 @@ import { CarrinhoContext } from "../context/CarrinhoContext"
 import { FaPaypal, FaApplePay, FaGooglePay, FaUser, FaCreditCard } from "react-icons/fa6"
 import { FaMobileAlt, FaHome, FaCheckCircle } from "react-icons/fa"
 import { MdAtm } from "react-icons/md"
+import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Checkout.css"
 import { validarNumeroCartaoLuhn, validarValidadeCartao, validarTelemovelPortugues } from "../context/checkoutValidation"
 import { getOrderHistoryStorageKey, isCheckoutDelivery, validarHistoricoEncomendas, type EncomendaHistorico } from "../context/checkoutAccess"
@@ -345,7 +346,7 @@ function CheckoutPagamento() {
             {itens.map(item => (
               <div key={`${item.id}-${item.tamanho ?? "sem-tamanho"}`} className="resumo-item">
                 <div className="resumo-item-info">
-                  <img src={item.imagens[0]} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" />
+                  <OptimizedImage src={item.imagens[0]} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" sizes="80px" />
                   <div>
                     <p className="resumo-nome">{item.nome}</p>
                     <p className="resumo-quantidade">Quantidade: {item.quantidade}</p>
