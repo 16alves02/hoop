@@ -458,6 +458,10 @@ select {
   }
 }
 
+.header-mobile-account {
+  display: none;
+}
+
 /* Compact header layout for narrow phones */
 @media (max-width: 480px) {
   .header-container {
@@ -498,7 +502,12 @@ select {
     font-size: 0.75rem;
   }
 
-  .header-icons > button.header-icon {
+  .header-icons > button.header-icon,
+  .header-user {
     display: none;
+  }
+
+  .header-mobile-account {
+    display: list-item;
   }
 }
