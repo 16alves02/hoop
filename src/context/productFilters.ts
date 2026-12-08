@@ -19,3 +19,14 @@ export function isNewProduct(product: Pick<ProductFilterFlags, "novidade">): boo
 export function isPromotionalProduct(product: Pick<ProductFilterFlags, "promocao">): boolean {
   return product.promocao === true
 }
+
+export function matchesPriceRange(price: number, range: string): boolean {
+  if (!Number.isFinite(price) || price < 0) return false
+  switch (range) {
+    case "0-50": return price <= 50
+    case "50-100": return price > 50 && price <= 100
+    case "100-200": return price > 100 && price <= 200
+    case "200+": return price > 200
+    default: return false
+  }
+}
