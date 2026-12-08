@@ -4,7 +4,7 @@ import { produtos } from "../data/produtos"
 import ProdutoCard from "../components/ProdutoCard"
 import "../styles/Produtos.css"
 import { getPaginationItems } from "../context/pagination"
-import { getAvailableProductTypes, isNewProduct, isPromotionalProduct, matchesProductType } from "../context/productFilters"
+import { getAvailableProductTypes, isNewProduct, isPromotionalProduct, matchesPriceRange, matchesProductType } from "../context/productFilters"
 
 const ITENS_POR_PAGINA = 20
 
@@ -164,10 +164,7 @@ function Produtos() {
     }
 
     if (precoParam) {
-      const [minStr, maxStr] = precoParam.split("-")
-      const min = Number(minStr)
-      const max = maxStr === "+" ? Infinity : Number(maxStr)
-      lista = lista.filter(p => p.preco >= min && (max === Infinity || p.preco <= max))
+      lista = lista.filter(p => matchesPriceRange(p.preco, precoParam))
     }
 
     if (novidadeParam === "sim") {
