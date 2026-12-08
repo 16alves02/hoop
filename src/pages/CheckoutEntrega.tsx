@@ -151,12 +151,12 @@ function CheckoutEntrega() {
 
             {/* Morada */}
             <div className="checkout-form-group">
+              <label htmlFor="morada">Morada completa</label>
               <input
                 id="morada"
                 name="morada"
                 type="text"
                 autoComplete="street-address"
-                aria-label="Morada completa"
                 aria-invalid={Boolean(touched.morada && errors.morada)}
                 aria-describedby={touched.morada && errors.morada ? "erro-morada" : undefined}
                 placeholder="Morada completa (rua, nº, andar...)"
@@ -172,12 +172,12 @@ function CheckoutEntrega() {
 
             {/* Cidade */}
             <div className="checkout-form-group">
+              <label htmlFor="cidade">Cidade</label>
               <input
                 id="cidade"
                 name="cidade"
                 type="text"
                 autoComplete="address-level2"
-                aria-label="Cidade"
                 aria-invalid={Boolean(touched.cidade && errors.cidade)}
                 aria-describedby={touched.cidade && errors.cidade ? "erro-cidade" : undefined}
                 placeholder="Cidade"
@@ -193,12 +193,12 @@ function CheckoutEntrega() {
 
             {/* Código Postal */}
             <div className="checkout-form-group">
+              <label htmlFor="codigoPostal">Código postal</label>
               <input
                 id="codigoPostal"
                 name="codigoPostal"
                 type="text"
                 autoComplete="postal-code"
-                aria-label="Código postal"
                 aria-invalid={Boolean(touched.codigoPostal && errors.codigoPostal)}
                 aria-describedby={touched.codigoPostal && errors.codigoPostal ? "erro-codigo-postal" : undefined}
                 placeholder="Código Postal (ex: 1000-001)"
@@ -220,12 +220,12 @@ function CheckoutEntrega() {
 
             {/* Telefone */}
             <div className="checkout-form-group">
+              <label htmlFor="telefone">Telemóvel</label>
               <input
                 id="telefone"
                 name="telefone"
                 type="tel"
                 autoComplete="tel"
-                aria-label="Telemóvel"
                 aria-invalid={Boolean(touched.telefone && errors.telefone)}
                 aria-describedby={touched.telefone && errors.telefone ? "erro-telefone" : undefined}
                 placeholder="Telemóvel (9xxxxxxxx)"
