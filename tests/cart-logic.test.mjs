@@ -57,3 +57,12 @@ test("adicionar produto com tamanho combina apenas a mesma variante", () => {
   assert.equal(next[0].quantidade, 2)
   assert.equal(adicionarItemCarrinho(next, jersey, "L").length, 2)
 })
+
+test("não adiciona variantes sem tamanho ou com tamanho incompatível", () => {
+  const empty = []
+  assert.equal(adicionarItemCarrinho(empty, jersey), empty)
+  assert.equal(adicionarItemCarrinho(empty, jersey, "XXL"), empty)
+  assert.equal(adicionarItemCarrinho(empty, ball, "M"), empty)
+  assert.equal(adicionarItemCarrinho(empty, jersey, "M").length, 1)
+  assert.equal(adicionarItemCarrinho(empty, ball).length, 1)
+})
