@@ -17,10 +17,7 @@ interface Review {
   data: string
 }
 
-function ProdutoDetalhes() {
-  // Puxo o ID da URL
-  const { id } = useParams<{ id: string }>()
-
+function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
   // Procuro o produto pelo ID
   const produto: Produto | undefined = produtos.find(p => p.id === Number(id))
 
@@ -65,15 +62,6 @@ function ProdutoDetalhes() {
   const [novaEstrelas, setNovaEstrelas] = useState(5)
   const [novoComentario, setNovoComentario] = useState("")
   const [nomeReviewer, setNomeReviewer] = useState(auth?.user?.nome || "Anónimo")
-
-  // Reset product-specific selections when React Router reuses this page for another product.
-  useEffect(() => {
-    setImagemAtiva(0)
-    setTamanhoSelecionado(undefined)
-    setErroTamanho(false)
-    setNovoComentario("")
-    setNovaEstrelas(5)
-  }, [id])
 
   // Se o produto não existir, mostro mensagem simples
   if (!produto) {
@@ -312,6 +300,11 @@ function ProdutoDetalhes() {
       </div>
     </div>
   )
+}
+
+function ProdutoDetalhes() {
+  const { id } = useParams<{ id: string }>()
+  return <ProdutoDetalhesContent key={id} id={id} />
 }
 
 export default ProdutoDetalhes;
