@@ -320,10 +320,17 @@ function CheckoutPagamento() {
             </p>
           )}
 
+          {/* A navegação de regresso preserva os dados de entrega desta simulação. */}
+          <div className="checkout-actions">
+            <button type="button" className="checkout-btn secondary" onClick={() => navigate("/checkout/entrega", { state: { entrega } })}>
+              Voltar aos Dados de Entrega
+            </button>
+            <button type="button" className="checkout-btn large" onClick={handleFinalizar}>
+              Concluir simulação
+            </button>
+          </div>
+
           {/* Botão final */}
-          <button type="button" className="checkout-btn large" onClick={handleFinalizar}>
-            Concluir simulação
-          </button>
         </div>
 
         {/* Coluna direita - resumo */}
