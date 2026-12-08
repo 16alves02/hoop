@@ -55,21 +55,21 @@ function Login() {
     <div className="checkout-page" style={{ maxWidth: "500px", margin: "4rem auto" }}>
       <div className="checkout-card">
         <h1 className="checkout-titulo">Iniciar Sessão de Demonstração</h1>
-        <p role="note">Este projeto não autentica contas reais. Os botões criam uma sessão fictícia e tentam guardá-la neste navegador. Se o armazenamento estiver bloqueado, a sessão mantém-se apenas enquanto a página estiver aberta.</p>
+        <p>Este projeto não autentica contas reais. Os botões criam uma sessão fictícia e tentam guardá-la neste navegador. Se o armazenamento estiver bloqueado, a sessão mantém-se apenas enquanto a página estiver aberta.</p>
 
         {/* Botões de login rápido com diferentes providers */}
         <div className="checkout-login-options">
 
           <button type="button" className="checkout-login-btn" onClick={() => handleLogin("google")}>
-            <FcGoogle size={22} /> Continuar com Google
+            <FcGoogle size={22}  aria-hidden="true" /> Continuar com Google
           </button>
 
           <button type="button" className="checkout-login-btn" onClick={() => handleLogin("apple")}>
-            <FaApple size={22} /> Continuar com Apple
+            <FaApple size={22}  aria-hidden="true" /> Continuar com Apple
           </button>
 
           <button type="button" className="checkout-login-btn" onClick={() => handleLogin("outlook")}>
-            <FaMicrosoft size={22} /> Continuar com Outlook
+            <FaMicrosoft size={22}  aria-hidden="true" /> Continuar com Outlook
           </button>
 
           <button type="button" className="checkout-login-btn" onClick={() => handleLogin("email")}>

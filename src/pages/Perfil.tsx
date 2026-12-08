@@ -8,6 +8,7 @@ import { MAX_HISTORICO_ENCOMENDAS } from "../context/checkoutAccess"
 import { getOrderHistoryStorageKey, validarHistoricoEncomendas } from "../context/checkoutAccess"
 import { lerJsonStorage } from "../context/storage"
 import "../styles/Checkout.css"
+import { formatPreco } from "../utils/preco"
 
 function Perfil() {
   const navigate = useNavigate()
@@ -110,7 +111,7 @@ function Perfil() {
                   <p>
                     {enc.itens} item{enc.itens !== 1 ? "s" : ""}
                   </p>
-                  <p style={{ fontWeight: "bold" }}>€{enc.total.toFixed(2)}</p>
+                  <p style={{ fontWeight: "bold" }}>{formatPreco(enc.total)}</p>
                 </div>
 
                 {/* Estado da encomenda */}
@@ -133,7 +134,7 @@ function Perfil() {
                 <button
                   type="button"
                   className="ver-encomenda-btn"
-                  onClick={() => addToast(`Simulação ${enc.id}: ${enc.itens} item(ns), €${enc.total.toFixed(2)}, em ${enc.data}.`, "info")}
+                  onClick={() => addToast(`Simulação ${enc.id}: ${enc.itens} item(ns), ${formatPreco(enc.total)}, em ${enc.data}.`, "info")}
                 >
                   Ver Encomenda
                 </button>

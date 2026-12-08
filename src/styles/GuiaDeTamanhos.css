@@ -53,6 +53,19 @@
   border-radius: var(--radius);
 }
 
+.tabela-scroll:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.tamanhos-tabela caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  color: var(--text-2);
+  padding: 0.6rem 0;
+}
+
 .tamanhos-tabela {
   width: 100%;
   border-collapse: collapse;

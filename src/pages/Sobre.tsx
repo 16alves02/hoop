@@ -5,7 +5,7 @@ function Sobre() {
     <section className="sobre-page">
 
       {/* Título principal da página, estilo manifesto */}
-      <h1 className="sobre-titulo">Be the Best. Committed Forever.</h1>
+      <h1 className="sobre-titulo" lang="en">Be the Best. Committed Forever.</h1>
 
       {/* Conteúdo principal da página */}
       <div className="sobre-conteudo">
@@ -22,7 +22,7 @@ function Sobre() {
         </p>
 
         {/* THE LEGACY */}
-        <h2 className="sobre-subtitulo">The Legacy</h2>
+        <h2 className="sobre-subtitulo" lang="en">The Legacy</h2>
 
         <p className="sobre-texto">
           Vimos de um passado cheio de inspiração e caminhamos para um futuro movido pela energia
@@ -36,7 +36,7 @@ function Sobre() {
         </p>
 
         {/* THE SOUL */}
-        <h2 className="sobre-subtitulo">The Soul</h2>
+        <h2 className="sobre-subtitulo" lang="en">The Soul</h2>
 
         <div className="sobre-cards">
 
@@ -59,14 +59,13 @@ function Sobre() {
 
             {/* Embed do Spotify - mantém o estilo arredondado */}
             <iframe
-              data-testid="embed-iframe"
-              style={{ borderRadius: "12px" }}
+              title="Playlist HOOP no Spotify"
+              style={{ borderRadius: "12px", border: 0 }}
               src="https://open.spotify.com/embed/playlist/65GFgFVbaPxe7y9hyKv9EA?utm_source=generator"
               width="100%"
               height="152"
-              frameBorder="0"
-              allow="autoplay clipboard-write encrypted-media fullscreen picture-in-picture"
-              allowFullScreen
+              allow="encrypted-media; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
               loading="lazy"
             ></iframe>
           </div>
@@ -82,7 +81,7 @@ function Sobre() {
         </div>
 
         {/* THE HYPE */}
-        <h2 className="sobre-subtitulo">The Hype</h2>
+        <h2 className="sobre-subtitulo" lang="en">The Hype</h2>
 
         <p className="sobre-texto">
           Procuramos ser uma plataforma que transcende o campo, fundindo basquetebol, cultura,

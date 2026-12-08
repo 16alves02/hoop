@@ -58,7 +58,7 @@
 .contacto-input {
   width: 100%;
   padding: 1rem 1.2rem;
-  border: 2px solid var(--bg-3);
+  border: 2px solid #7a7a7a;
   border-radius: var(--radius-sm);
   background: var(--bg-3);
   color: var(--text-1);
@@ -70,7 +70,16 @@
   border-color: var(--primary);
   background: var(--bg-2);
   box-shadow: 0 0 0 4px rgba(242,176,30,0.2);
-  outline: none;
+}
+
+.contacto-input.error {
+  border-color: #ff6b6b;
+}
+
+.contacto-erro {
+  color: #ff6b6b;
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
 }
 
 .contacto-form-submit {
@@ -95,4 +104,10 @@
   background: var(--primary-dark);
   transform: translateY(-3px);
   box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 480px) {
+  .contacto-form {
+    padding: 1.2rem;
+  }
 }
