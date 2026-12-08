@@ -51,7 +51,7 @@ test("normaliza registos guardados com base no catálogo e descarta dados invál
     { ...produto, id: 9999, quantidade: 1 },
     { ...produto, quantidade: 0 },
     null,
-  ])
+  ], [produto])
 
   assert.equal(result.length, 1)
   assert.equal(result[0].id, produto.id)
@@ -60,7 +60,7 @@ test("normaliza registos guardados com base no catálogo e descarta dados invál
 })
 
 test("rejeita tamanhos que não existem no produto", () => {
-  const result = validarCarrinhoGuardado([{ ...produto, quantidade: 1, tamanho: "tamanho-inválido" }])
+  const result = validarCarrinhoGuardado([{ ...produto, quantidade: 1, tamanho: "tamanho-inválido" }], [produto])
   assert.deepEqual(result, [])
 })
 
