@@ -19,7 +19,7 @@ const heroSlides = [
       titulo: "Sapatilhas de Performance",
       subtitulo: "Mamba mentality, Jordan legacy e mais",
       cta: "Explorar Sapatilhas",
-      link: "/produtos?tipo=sapatilha",
+      link: "/produtos?tipo=sapatilhas",
       imagem: "/img/hero-sapatilhas.png"
     },
     {
