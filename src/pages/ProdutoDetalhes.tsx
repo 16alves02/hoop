@@ -66,6 +66,15 @@ function ProdutoDetalhes() {
   const [novoComentario, setNovoComentario] = useState("")
   const [nomeReviewer, setNomeReviewer] = useState(auth?.user?.nome || "Anónimo")
 
+  // Reset product-specific selections when React Router reuses this page for another product.
+  useEffect(() => {
+    setImagemAtiva(0)
+    setTamanhoSelecionado(undefined)
+    setErroTamanho(false)
+    setNovoComentario("")
+    setNovaEstrelas(5)
+  }, [id])
+
   // Se o produto não existir, mostro mensagem simples
   if (!produto) {
     return <p className="text-center">Produto não encontrado.</p>
