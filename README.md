@@ -127,7 +127,6 @@ HOOP uses a premium basketball-store aesthetic with a near-black background, yel
 ## Future improvements
 
 - Add component and end-to-end tests for search, filters, cart and checkout.
-- Add end-to-end tests for search, filters, cart and checkout.
 - Review accessibility, including keyboard navigation, focus states and screen-reader support.
 - Extract repeated logic into typed custom hooks and strengthen form validation.
 - Consider a real backend and secure authentication only if the project moves beyond its academic simulation.
