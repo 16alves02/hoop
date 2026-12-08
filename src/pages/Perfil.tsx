@@ -31,8 +31,10 @@ function Perfil() {
 
   // Terminar sessão
   const handleLogout = () => {
-    logout()
-    addToast("Sessão terminada com sucesso", "info")
+    const dadosRemovidos = logout()
+    if (dadosRemovidos) {
+      addToast("Sessão terminada com sucesso", "info")
+    }
     navigate("/")
   }
 
