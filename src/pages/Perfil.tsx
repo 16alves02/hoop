@@ -1,17 +1,10 @@
-import { useContext } from "react"
-import { useNavigate } from "react-router-dom"
+import { useContext, useMemo } from "react"
+import { Navigate, useNavigate } from "react-router-dom"
 import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
-import { getOrderHistoryStorageKey } from "../context/checkoutAccess"
+import { getOrderHistoryStorageKey, validarHistoricoEncomendas } from "../context/checkoutAccess"
+import { lerJsonStorage } from "../context/storage"
 import "../styles/Checkout.css"
-
-interface EncomendaHistorico {
-  id: string
-  data: string
-  total: number
-  itens: number
-  status: "simulada" | "confirmada" | "enviada" | "entregue"
-}
 
 function Perfil() {
   const navigate = useNavigate()
@@ -22,24 +15,19 @@ function Perfil() {
   // Toasts para feedback rápido
   const { addToast } = useContext(ToastContext)
 
-  // Se o user não estiver autenticado, mando-o para a home
+  const emailAtual = auth?.user?.email ?? ""
+  const resultadoHistorico = useMemo(
+    () => lerJsonStorage(getOrderHistoryStorageKey(emailAtual), validarHistoricoEncomendas, []),
+    [emailAtual],
+  )
+
+  // Se o user não estiver autenticado, mando-o para a home.
   if (!auth?.isAuthenticated || !auth.user) {
-    navigate("/")
-    return null
+    return <Navigate to="/" replace />
   }
 
   const { user, logout } = auth
-
-  // Histórico de encomendas guardado no localStorage
-  // Aqui simulo o backend
-  const historico: EncomendaHistorico[] = (() => {
-    try {
-      const stored = localStorage.getItem(getOrderHistoryStorageKey(user.email))
-      return stored ? JSON.parse(stored) : []
-    } catch {
-      return []
-    }
-  })()
+  const historico = resultadoHistorico.ok ? resultadoHistorico.value : null
 
   // Terminar sessão
   const handleLogout = () => {
@@ -88,11 +76,14 @@ function Perfil() {
       <div className="checkout-card" style={{ marginTop: "2rem" }}>
         <h2>Histórico de Encomendas</h2>
 
-        {historico.length === 0 ? (
-          // Estado vazio - user ainda não comprou nada
+        {historico === null ? (
+          <p role="status" style={{ textAlign: "center", padding: "2rem", color: "#aaa" }}>
+            Não foi possível aceder ao histórico neste dispositivo.
+          </p>
+        ) : historico.length === 0 ? (
           <p style={{ textAlign: "center", padding: "2rem", color: "#aaa" }}>
             Ainda não tens encomendas<br />
-            Quando finalizares uma compra, aparecerá aqui
+            Quando concluíres uma simulação, aparecerá aqui
           </p>
         ) : (
           <div className="encomendas-lista">
