@@ -131,6 +131,7 @@ function Layout() {
                 </div>
               ) : (
                 <button
+                  type="button"
                   onClick={handlePerfilClick}
                   className="header-icon"
                   aria-label="Iniciar sessão"
@@ -149,6 +150,7 @@ function Layout() {
 
               {/* Botão hamburger (abre menu mobile) */}
               <button
+                type="button"
                 className="header-mobile-toggle"
                 onClick={toggleMobileMenu}
                 aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
