@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom"
 import { produtos } from "../data/produtos"
 import ProdutoCard from "../components/ProdutoCard"
 import "../styles/Produtos.css"
+import { getPaginationItems } from "../context/pagination"
 
 const ITENS_POR_PAGINA = 20
 
@@ -523,46 +524,22 @@ function Produtos() {
                   </button>
 
                   {/* Números das páginas */}
-                  {Array.from({ length: Math.min(7, totalPaginas) }, (_, i) => {
-                    let pagina = i + 1
-
-                    if (totalPaginas > 7 && paginaAtual > 4) {
-                      pagina = paginaAtual - 3 + i
-                      if (pagina < 1) pagina = i + 1
-                    }
-
-                    if (pagina > totalPaginas) pagina = totalPaginas
-
-                    return (
+                  {getPaginationItems(totalPaginas, paginaAtual).map((item, index) => (
+                    item === "ellipsis" ? (
+                      <span key={`ellipsis-${index}`} className="paginacao-ellipsis" aria-hidden="true">…</span>
+                    ) : (
                       <button
-                        key={pagina}
+                        key={item}
                         type="button"
-                        className={`paginacao-btn ${paginaAtual === pagina ? "ativo" : ""}`}
-                        aria-label={`Página ${pagina}`}
-                        aria-current={paginaAtual === pagina ? "page" : undefined}
-                        onClick={() => mudarPagina(pagina)}
+                        className={`paginacao-btn ${paginaAtual === item ? "ativo" : ""}`}
+                        aria-label={`Página ${item}`}
+                        aria-current={paginaAtual === item ? "page" : undefined}
+                        onClick={() => mudarPagina(item)}
                       >
-                        {pagina}
+                        {item}
                       </button>
                     )
-                  })}
-
-                  {/* Reticências quando há mais páginas */}
-                  {totalPaginas > 7 && paginaAtual < totalPaginas - 3 && (
-                    <span className="paginacao-ellipsis">...</span>
-                  )}
-
-                  {/* Botão para última página */}
-                  {totalPaginas > 7 && paginaAtual < totalPaginas - 3 && (
-                    <button
-                      type="button"
-                      className="paginacao-btn"
-                      aria-label={`Última página: ${totalPaginas}`}
-                      onClick={() => mudarPagina(totalPaginas)}
-                    >
-                      {totalPaginas}
-                    </button>
-                  )}
+                  ))}
 
                   {/* Botão seguinte */}
                   <button
