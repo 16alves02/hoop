@@ -6,6 +6,7 @@ import { FaMobileAlt, FaHome, FaCheckCircle } from "react-icons/fa"
 import { MdAtm } from "react-icons/md"
 import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Checkout.css"
+import { formatPreco } from "../utils/preco"
 import { validarNumeroCartaoTeste, validarValidadeCartao, validarTelemovelPortugues, normalizarTelemovelPortugues } from "../context/checkoutValidation"
 import { getOrderHistoryStorageKey, isCheckoutDelivery, validarHistoricoEncomendas, MAX_HISTORICO_ENCOMENDAS, type EncomendaHistorico } from "../context/checkoutAccess"
 import { AuthContext } from "../context/AuthContextValue"
@@ -33,7 +34,8 @@ function CheckoutPagamento() {
   const [cvv, setCvv] = useState("")
 
   // Estado MBWay
-  const [telemovel, setTelemovel] = useState("")
+  // Pré-preenchido com o telemóvel já recolhido na etapa de entrega.
+  const [telemovel, setTelemovel] = useState(() => entrega?.telefone ?? "")
 
   // Bandeira do cartão detetada automaticamente
 
@@ -179,11 +181,13 @@ function CheckoutPagamento() {
   }
 
   // Finalizar pagamento
-  const handleFinalizar = () => {
+  const handleFinalizar = (e: React.FormEvent) => {
+    e.preventDefault()
     setErrors({})
 
     if (!metodo) {
       setErrors({ payment: "Escolhe um método de pagamento." })
+      document.querySelector<HTMLButtonElement>(".checkout-pagamento-metodos button")?.focus()
       return
     }
 
@@ -194,6 +198,8 @@ function CheckoutPagamento() {
       if (Object.keys(cardErrors).length > 0) {
         setErrors(cardErrors)
         hasError = true
+        const primeiroCampo = cardErrors.card ? "numero-cartao" : cardErrors.expiry ? "validade-cartao" : "cvv-cartao"
+        document.getElementById(primeiroCampo)?.focus()
       }
     }
 
@@ -202,6 +208,7 @@ function CheckoutPagamento() {
       if (Object.keys(mbwayErrors).length > 0) {
         setErrors(mbwayErrors)
         hasError = true
+        document.getElementById("telemovel-mbway")?.focus()
       }
     }
 
@@ -215,44 +222,45 @@ function CheckoutPagamento() {
     <div className="checkout-page">
 
       {/* Barra de progresso */}
-      <div className="checkout-progress" role="group" aria-label="Etapa 3 de 4: pagamento">
-        <div className="checkout-step ativo" aria-hidden="true"><FaUser /></div>
-        <div className="checkout-step ativo" aria-hidden="true"><FaHome /></div>
-        <div className="checkout-step ativo" aria-hidden="true"><FaCreditCard /></div>
-        <div className="checkout-step" aria-hidden="true"><FaCheckCircle /></div>
-      </div>
+      <ol className="checkout-progress" aria-label="Etapa 3 de 4: pagamento">
+        <li className="checkout-step ativo"><span className="sr-only">Sessão</span><FaUser aria-hidden="true" /></li>
+        <li className="checkout-step ativo"><span className="sr-only">Entrega</span><FaHome aria-hidden="true" /></li>
+        <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Pagamento</span><FaCreditCard aria-hidden="true" /></li>
+        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCheckCircle aria-hidden="true" /></li>
+      </ol>
 
       <div className="checkout-entrega-container">
 
         {/* Coluna esquerda */}
         <div className="checkout-form-left">
           <h1>Método de Pagamento — demonstração</h1>
-          <p role="note">Projeto académico: nenhum pagamento é processado. Não introduzas dados reais — no cartão usa apenas números de teste públicos, como 4111 1111 1111 1111.</p>
+          <p>Projeto académico: nenhum pagamento é processado. Não introduzas dados reais — no cartão usa apenas números de teste públicos, como 4111 1111 1111 1111.</p>
 
           {/* Botões dos métodos */}
+          <form onSubmit={handleFinalizar} noValidate>
           <div className="checkout-pagamento-metodos" role="group" aria-label="Método de pagamento">
             <button type="button" onClick={() => setMetodo("cartao")} className={metodo === "cartao" ? "ativo" : ""} aria-pressed={metodo === "cartao"}>
-              <FaCreditCard size={22} /> Cartão
+              <FaCreditCard size={22} aria-hidden="true" /> Cartão
             </button>
 
             <button type="button" onClick={() => setMetodo("mbway")} className={metodo === "mbway" ? "ativo" : ""} aria-pressed={metodo === "mbway"}>
-              <FaMobileAlt size={22} /> MB Way
+              <FaMobileAlt size={22} aria-hidden="true" /> MB Way
             </button>
 
             <button type="button" onClick={() => setMetodo("multibanco")} className={metodo === "multibanco" ? "ativo" : ""} aria-pressed={metodo === "multibanco"}>
-              <MdAtm size={22} /> Multibanco
+              <MdAtm size={22} aria-hidden="true" /> Multibanco
             </button>
 
             <button type="button" onClick={() => setMetodo("paypal")} className={metodo === "paypal" ? "ativo" : ""} aria-pressed={metodo === "paypal"}>
-              <FaPaypal size={22} /> PayPal
+              <FaPaypal size={22} aria-hidden="true" /> PayPal
             </button>
 
             <button type="button" onClick={() => setMetodo("apple")} className={metodo === "apple" ? "ativo" : ""} aria-pressed={metodo === "apple"}>
-              <FaApplePay size={26} /> Apple Pay
+              <FaApplePay size={26} aria-hidden="true" /> Apple Pay
             </button>
 
             <button type="button" onClick={() => setMetodo("google")} className={metodo === "google" ? "ativo" : ""} aria-pressed={metodo === "google"}>
-              <FaGooglePay size={26} /> Google Pay
+              <FaGooglePay size={26} aria-hidden="true" /> Google Pay
             </button>
           </div>
 
@@ -347,7 +355,7 @@ function CheckoutPagamento() {
           )}
 
           {metodo === "multibanco" && (
-            <p role="note">O Multibanco é apenas uma opção ilustrativa. Esta demonstração não emite referências nem recebe pagamentos.</p>
+            <p>O Multibanco é apenas uma opção ilustrativa. Esta demonstração não emite referências nem recebe pagamentos.</p>
           )}
 
           {/* Métodos externos */}
@@ -362,10 +370,12 @@ function CheckoutPagamento() {
             <button type="button" className="checkout-btn secondary" onClick={() => navigate("/checkout/entrega", { state: { entrega } })}>
               Voltar aos Dados de Entrega
             </button>
-            <button type="button" className="checkout-btn large" onClick={handleFinalizar} disabled={aSubmeter}>
+            <button type="submit" className="checkout-btn large" disabled={aSubmeter}>
               {aSubmeter ? "A concluir…" : "Concluir simulação"}
             </button>
           </div>
+
+          </form>
 
           {/* Botão final */}
         </div>
@@ -385,7 +395,7 @@ function CheckoutPagamento() {
                   </div>
                 </div>
                 <p className="resumo-preco">
-                  €{(item.preco * item.quantidade).toFixed(2)}
+                  {formatPreco((item.preco * item.quantidade))}
                 </p>
               </div>
             ))}
@@ -393,7 +403,7 @@ function CheckoutPagamento() {
 
           <div className="resumo-total">
             <span>Total da simulação</span>
-            <strong>€{total.toFixed(2)}</strong>
+            <strong>{formatPreco(total)}</strong>
           </div>
         </div>
       </div>

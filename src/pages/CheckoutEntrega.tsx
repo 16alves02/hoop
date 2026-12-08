@@ -8,6 +8,7 @@ import { FaUser, FaCreditCard } from "react-icons/fa6"
 import { FaHome, FaCheckCircle } from "react-icons/fa"
 import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Checkout.css"
+import { formatPreco } from "../utils/preco"
 
 interface FormErrors {
   nome?: string
@@ -156,6 +157,13 @@ function CheckoutEntrega() {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
 
+      const ordemCampos = ["nome", "email", "morada", "cidade", "codigoPostal", "telefone"] as const
+      const primeiroInvalido = ordemCampos.find(campo => validationErrors[campo])
+      if (primeiroInvalido) {
+        const idCampo = primeiroInvalido === "nome" ? "nome-entrega" : primeiroInvalido === "email" ? "email-entrega" : primeiroInvalido
+        document.getElementById(idCampo)?.focus()
+      }
+
       // Marco todos os campos como touched para mostrar os erros todos
       setTouched({
         nome: true,
@@ -190,25 +198,25 @@ function CheckoutEntrega() {
     <div className="checkout-page">
 
       {/* Barra de progresso do checkout */}
-      <div className="checkout-progress" role="group" aria-label="Etapa 2 de 4: dados de entrega">
-        <div className="checkout-step ativo" aria-hidden="true"><FaUser /></div>
-        <div className="checkout-step ativo" aria-hidden="true"><FaHome /></div>
-        <div className="checkout-step" aria-hidden="true"><FaCreditCard /></div>
-        <div className="checkout-step" aria-hidden="true"><FaCheckCircle /></div>
-      </div>
+      <ol className="checkout-progress" aria-label="Etapa 2 de 4: dados de entrega">
+        <li className="checkout-step ativo"><span className="sr-only">Sessão</span><FaUser aria-hidden="true" /></li>
+        <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Entrega</span><FaHome aria-hidden="true" /></li>
+        <li className="checkout-step"><span className="sr-only">Pagamento</span><FaCreditCard aria-hidden="true" /></li>
+        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCheckCircle aria-hidden="true" /></li>
+      </ol>
 
       <div className="checkout-entrega-container">
 
         {/* Coluna esquerda – formulário de entrega */}
         <div className="checkout-form-left">
           <h1>Dados de Entrega</h1>
-          <p role="note">Projeto académico: estes dados são usados apenas nesta simulação e não são enviados para um serviço de entrega. Um rascunho fica guardado apenas na sessão deste separador até concluíres ou fechares o separador.</p>
+          <p>Projeto académico: estes dados são usados apenas nesta simulação e não são enviados para um serviço de entrega. Um rascunho fica guardado apenas na sessão deste separador até concluíres ou fechares o separador.</p>
 
           <form className="checkout-form-content" onSubmit={handleSubmit} noValidate>
 
             {/* Identidade da sessão demonstrativa (só leitura) */}
             <div className="checkout-form-group">
-              <label htmlFor="nome-entrega">Nome</label>
+              <label htmlFor="nome-entrega">Nome *</label>
               <input
                 id="nome-entrega"
                 name="nome"
@@ -226,7 +234,7 @@ function CheckoutEntrega() {
             </div>
 
             <div className="checkout-form-group">
-              <label htmlFor="email-entrega">Email</label>
+              <label htmlFor="email-entrega">Email *</label>
               <input
                 id="email-entrega"
                 name="email"
@@ -245,7 +253,7 @@ function CheckoutEntrega() {
 
             {/* Morada */}
             <div className="checkout-form-group">
-              <label htmlFor="morada">Morada completa</label>
+              <label htmlFor="morada">Morada completa *</label>
               <input
                 id="morada"
                 name="morada"
@@ -266,7 +274,7 @@ function CheckoutEntrega() {
 
             {/* Cidade */}
             <div className="checkout-form-group">
-              <label htmlFor="cidade">Cidade</label>
+              <label htmlFor="cidade">Cidade *</label>
               <input
                 id="cidade"
                 name="cidade"
@@ -287,7 +295,7 @@ function CheckoutEntrega() {
 
             {/* Código Postal */}
             <div className="checkout-form-group">
-              <label htmlFor="codigoPostal">Código postal</label>
+              <label htmlFor="codigoPostal">Código postal *</label>
               <input
                 id="codigoPostal"
                 name="codigoPostal"
@@ -318,7 +326,7 @@ function CheckoutEntrega() {
 
             {/* Telefone */}
             <div className="checkout-form-group">
-              <label htmlFor="telefone">Telemóvel</label>
+              <label htmlFor="telefone">Telemóvel *</label>
               <input
                 id="telefone"
                 name="telefone"
@@ -379,7 +387,7 @@ function CheckoutEntrega() {
                   </div>
                 </div>
                 <p className="resumo-preco">
-                  €{(item.preco * item.quantidade).toFixed(2)}
+                  {formatPreco((item.preco * item.quantidade))}
                 </p>
               </div>
             ))}
@@ -387,7 +395,7 @@ function CheckoutEntrega() {
 
           <div className="resumo-total">
             <span>Total</span>
-            <strong>€{total.toFixed(2)}</strong>
+            <strong>{formatPreco(total)}</strong>
           </div>
         </div>
       </div>

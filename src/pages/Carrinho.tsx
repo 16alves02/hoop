@@ -4,6 +4,7 @@ import { CarrinhoContext } from "../context/CarrinhoContext"
 import { ToastContext } from "../context/ToastContext"
 import { AuthContext } from "../context/AuthContextValue"
 import OptimizedImage from "../components/OptimizedImage"
+import { formatPreco } from "../utils/preco"
 import "../styles/Carrinho.css"
 
 function Carrinho() {
@@ -25,7 +26,8 @@ function Carrinho() {
       return
     }
     alterarQuantidade(id, novaQuantidade, tamanho)
-    addToast("Quantidade atualizada", "success")
+    const item = itens.find(i => i.id === id && i.tamanho === tamanho)
+    addToast(`Quantidade de ${item?.nome ?? "produto"} atualizada para ${novaQuantidade}.`, "success")
   }
 
   // Com sessão ativa, o checkout salta o passo de login e mantém a identidade.
@@ -59,20 +61,20 @@ function Carrinho() {
               {item.jogador && <p className="carrinho-item-jogador">{item.jogador}</p>}
               {item.equipa && <p className="carrinho-item-equipa">{item.equipa}</p>}
               {item.tamanho && <p className="carrinho-item-tamanho">Tamanho: {item.tamanho}</p>}
-              <p className="carrinho-item-preco-unidade">€{item.preco.toFixed(2)}</p>
+              <p className="carrinho-item-preco-unidade">{formatPreco(item.preco)}</p>
               <div className="carrinho-quantidade">
-                <button type="button" onClick={() => handleAlterarQuantidade(item.id, item.quantidade - 1, item.tamanho)} disabled={item.quantidade === 1} aria-label={`Diminuir quantidade de ${item.nome}`}>−</button>
-                <span>{item.quantidade}</span>
-                <button type="button" onClick={() => handleAlterarQuantidade(item.id, item.quantidade + 1, item.tamanho)} disabled={item.quantidade >= 99} aria-label={`Aumentar quantidade de ${item.nome}`} aria-disabled={item.quantidade >= 99}>+</button>
+                <button type="button" onClick={() => handleAlterarQuantidade(item.id, item.quantidade - 1, item.tamanho)} disabled={item.quantidade === 1} aria-label={`− Diminuir quantidade de ${item.nome}`}>−</button>
+                <span aria-live="polite" aria-label={`Quantidade: ${item.quantidade}`}>{item.quantidade}</span>
+                <button type="button" onClick={() => handleAlterarQuantidade(item.id, item.quantidade + 1, item.tamanho)} disabled={item.quantidade >= 99} aria-label={`+ Aumentar quantidade de ${item.nome}`}>+</button>
               </div>
-              <p className="carrinho-item-subtotal">Subtotal: €{(item.preco * item.quantidade).toFixed(2)}</p>
+              <p className="carrinho-item-subtotal">Subtotal: {formatPreco(item.preco * item.quantidade)}</p>
               <button type="button" className="carrinho-remover" aria-label={`Remover ${item.nome} do carrinho`} onClick={() => handleRemover(item.id, item.tamanho)}>Remover</button>
             </div>
           </div>
         ))}
       </div>
       <div className="carrinho-resumo">
-        <div className="carrinho-total"><h2>Total: €{total.toFixed(2)}</h2></div>
+        <div className="carrinho-total"><h2>Total: {formatPreco(total)}</h2></div>
         <button type="button" className="carrinho-finalizar" onClick={handleFinalizarCompra}>Finalizar Compra</button>
         <Link to="/produtos" className="carrinho-continuar">← Continuar a comprar</Link>
       </div>

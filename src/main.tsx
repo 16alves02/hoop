@@ -1,7 +1,8 @@
-import { lazy, Suspense } from "react"
+import { lazy } from "react"
 import { createRoot } from "react-dom/client"
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import "./styles/index.css"
+import "./styles/feedback.css"
 
 // Páginas e Layout principal
 import Layout from "./Layout"
@@ -40,8 +41,7 @@ createRoot(document.getElementById("root")!).render(
       <AuthProvider>
         <CarrinhoProvider>
           <FavoritosProvider>
-            <Suspense fallback={<div className="route-loading" role="status" aria-live="polite">A carregar página…</div>}>
-              <Routes>
+            <Routes>
                 <Route path="/" element={<Layout />}>
                   <Route index element={<Home />} />
                   <Route path="produtos" element={<Produtos />} />
@@ -69,8 +69,7 @@ createRoot(document.getElementById("root")!).render(
                   </Route>
                   <Route path="*" element={<NotFound />} />
                 </Route>
-              </Routes>
-            </Suspense>
+            </Routes>
           </FavoritosProvider>
         </CarrinhoProvider>
       </AuthProvider>

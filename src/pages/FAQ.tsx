@@ -61,6 +61,7 @@ function FAQ() {
           <div key={index} className="faq-item">
 
             {/* Botão da pergunta */}
+            <h2 className="faq-pergunta-titulo">
             <button
               type="button"
               id={`faq-question-${index}`}
@@ -70,10 +71,11 @@ function FAQ() {
               onClick={() => togglePergunta(index)}
             >
               {item.pergunta}
-              <span className="faq-icon">
+              <span className="faq-icon" aria-hidden="true">
                 {ativa === index ? "-" : "+"}
               </span>
             </button>
+            </h2>
 
             {/* Resposta só aparece se a pergunta estiver ativa */}
             <div

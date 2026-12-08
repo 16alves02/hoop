@@ -1,5 +1,5 @@
-import { Link, Outlet, useNavigate } from "react-router-dom"
-import { useContext, useEffect, useRef, useState } from "react"
+import { Link, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom"
+import { Suspense, useContext, useEffect, useRef, useState } from "react"
 import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping } from "react-icons/fa6"
 import OptimizedImage from "./components/OptimizedImage"
 import { AuthContext } from "./context/AuthContextValue"
@@ -8,8 +8,55 @@ import { CarrinhoContext } from "./context/CarrinhoContext"
 import { FavoritosContext } from "./context/FavoritosContext"
 import "./styles/Layout.css"
 
+const TITULOS_ROTAS: Record<string, string> = {
+  "/": "HOOP Store | Basquetebol, Camisolas NBA e Sapatilhas",
+  "/produtos": "Coleção Completa | HOOP Store",
+  "/carrinho": "Carrinho | HOOP Store",
+  "/favoritos": "Favoritos | HOOP Store",
+  "/contacto": "Contacto | HOOP Store",
+  "/sobre": "Sobre | HOOP Store",
+  "/legal": "Informação Legal | HOOP Store",
+  "/guia-de-compra": "Guia de Compra | HOOP Store",
+  "/guia-de-tamanhos": "Guia de Tamanhos | HOOP Store",
+  "/faq": "Ajuda / FAQ | HOOP Store",
+  "/privacidade": "Política de Privacidade | HOOP Store",
+  "/termos": "Termos e Condições | HOOP Store",
+  "/perfil": "A Minha Conta | HOOP Store",
+  "/login": "Iniciar Sessão | HOOP Store",
+  "/signup": "Criar Conta | HOOP Store",
+  "/checkout/login": "Checkout — Sessão | HOOP Store",
+  "/checkout/entrega": "Checkout — Entrega | HOOP Store",
+  "/checkout/pagamento": "Checkout — Pagamento | HOOP Store",
+  "/checkout/sucesso": "Simulação Concluída | HOOP Store",
+}
+
 function Layout() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const mainRef = useRef<HTMLElement>(null)
+  const primeiraNavegacaoRef = useRef(true)
+
+  // Título por rota, scroll para o topo e foco no conteúdo em navegações
+  // novas (PUSH/REPLACE). Em Back/Forward (POP) mantém a posição do browser.
+  useEffect(() => {
+    const { pathname } = location
+    if (pathname.startsWith("/pesquisa/")) {
+      const termo = decodeURIComponent(pathname.slice("/pesquisa/".length))
+      document.title = `Pesquisa: ${termo} | HOOP Store`
+    } else if (!pathname.startsWith("/produto/")) {
+      document.title = TITULOS_ROTAS[pathname] ?? "Página não encontrada | HOOP Store"
+    }
+
+    if (primeiraNavegacaoRef.current) {
+      primeiraNavegacaoRef.current = false
+      return
+    }
+    if (navigationType === "POP" || location.hash) return
+
+    window.scrollTo({ top: 0, behavior: "auto" })
+    mainRef.current?.focus({ preventScroll: true })
+  }, [location, navigationType])
 
   // Quantidade de itens no carrinho
   const { carrinhoQtd } = useContext(CarrinhoContext)
@@ -64,6 +111,9 @@ function Layout() {
     if (termo !== "") {
       navigate(`/pesquisa/${encodeURIComponent(termo)}`)
       termoInput.value = "" // Limpa o campo depois da pesquisa
+    } else {
+      addToast("Escreve um termo para pesquisar.", "info")
+      termoInput.focus()
     }
   }
 
@@ -93,16 +143,17 @@ function Layout() {
 
             {/* Logo principal */}
             <Link to="/" className="header-logo" aria-label="HOOP Store — página inicial">
-              <OptimizedImage src="/img/Logo-HOOP2.png" alt="HOOP Store" width={180} height={52} widths={[96, 160, 240]} quality={68} sizes="(max-width: 768px) 52px, 180px" loading="eager" />
+              <OptimizedImage src="/img/Logo-HOOP2.png" alt="" width={180} height={52} widths={[96, 160, 240]} quality={68} sizes="(max-width: 768px) 52px, 180px" loading="eager" />
             </Link>
 
             {/* Barra de pesquisa (versão desktop) */}
-            <form className="header-search-desktop" onSubmit={handleSearch}>
+            <form className="header-search-desktop" role="search" onSubmit={handleSearch}>
+              <label className="sr-only" htmlFor="pesquisa-desktop">Pesquisar produtos</label>
               <input
-                type="text"
+                id="pesquisa-desktop"
+                type="search"
                 name="termo"
                 placeholder="Pesquisar jogador, equipa, produto..."
-                aria-label="Pesquisar produtos"
               />
               <button type="submit" aria-label="Pesquisar">
                 <FaMagnifyingGlass aria-hidden="true" />
@@ -113,12 +164,13 @@ function Layout() {
             <div className="header-icons">
 
               {/* Pesquisa mobile (aparece só em ecrãs pequenos) */}
-              <form className="header-search-mobile" onSubmit={handleSearch}>
+              <form className="header-search-mobile" role="search" onSubmit={handleSearch}>
+                <label className="sr-only" htmlFor="pesquisa-mobile">Pesquisar produtos</label>
                 <input
-                  type="text"
+                  id="pesquisa-mobile"
+                  type="search"
                   name="termo"
                   placeholder="Pesquisar..."
-                  aria-label="Pesquisar produtos"
                 />
                 <button type="submit" aria-label="Pesquisar">
                   <FaMagnifyingGlass aria-hidden="true" />
@@ -208,9 +260,12 @@ function Layout() {
       </header>
 
       {/* CONTEÚDO PRINCIPAL */}
-      <main id="main-content" className="main-content" tabIndex={-1}>
-        {/* Outlet = onde as páginas são renderizadas */}
-        <Outlet />
+      <main id="main-content" ref={mainRef} className="main-content" tabIndex={-1}>
+        {/* Outlet = onde as páginas são renderizadas; o Suspense aqui dentro
+            mantém header/footer visíveis durante o carregamento da rota */}
+        <Suspense fallback={<div className="route-loading" role="status" aria-live="polite">A carregar página…</div>}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* FOOTER */}
@@ -268,7 +323,7 @@ function Layout() {
             >
               Leonardo Alves
             </a>{" "}
-            • All Rights Reserved
+            • Todos os direitos reservados
           </div>
         </div>
       </footer>
