@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import OptimizedImage from "./OptimizedImage"
 
 interface ImageLoaderProps {
@@ -16,11 +16,9 @@ interface ImageLoaderProps {
 function ImageLoader({ src, alt, className = "", style, width = 600, height = 600 }: ImageLoaderProps) {
   // Estado para saber se a imagem já carregou ou não
   // Quando o onLoad dispara, passo isto para true e escondo o spinner
-  const [loaded, setLoaded] = useState(false)
-
-  useEffect(() => {
-    setLoaded(false)
-  }, [src])
+  const [loadState, setLoadState] = useState({ src, loaded: false })
+  const loaded = loadState.src === src && loadState.loaded
+  const markLoaded = () => setLoadState({ src, loaded: true })
 
   return (
     // Wrapper para controlar o posicionamento e meter um fundo escuro enquanto a imagem não aparece
@@ -47,8 +45,8 @@ function ImageLoader({ src, alt, className = "", style, width = 600, height = 60
         decoding="async"
         className={`${className} ${loaded ? "loaded" : "loading"}`}
         style={style}
-        onLoad={() => setLoaded(true)}
-        onError={() => setLoaded(true)}
+        onLoad={markLoaded}
+        onError={markLoaded}
         loading="lazy"
         sizes="(max-width: 480px) 46vw, (max-width: 768px) 45vw, (max-width: 1200px) 30vw, 22vw"
       />
