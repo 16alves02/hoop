@@ -9,8 +9,8 @@ function Contacto() {
   // Estado simples para guardar os valores do formulário
   const [formData, setFormData] = useState({ nome: "", email: "", mensagem: "" })
 
-  // Estado para mostrar a mensagem de sucesso depois de enviar
-  const [enviado, setEnviado] = useState(false)
+  // Estado para mostrar o resultado da simulação, sem alegar envio real
+  const [simulacaoConcluida, setEnviado] = useState(false)
 
   // Atualiza o estado sempre que o utilizador escreve num campo
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -30,13 +30,13 @@ function Contacto() {
     // Simulação de envio da mensagem
     addToast("Demonstração: a mensagem não foi enviada.", "info")
 
-    // Mostro a mensagem de sucesso
+    // Mostro um aviso explícito de que nada foi enviado
     setEnviado(true)
 
     // Limpo o formulário
     setFormData({ nome: "", email: "", mensagem: "" })
 
-    // Escondo a mensagem de sucesso passado uns segundos
+    // Escondo o aviso da simulação passado uns segundos
     setTimeout(() => setEnviado(false), 5000)
   }
 
@@ -45,8 +45,8 @@ function Contacto() {
       <h1 className="contacto-titulo">Contacto</h1>
 
       {/* Mensagem de sucesso depois do envio */}
-      {enviado && (
-        <p className="contacto-sucesso">
+      {simulacaoConcluida && (
+        <p className="contacto-sucesso" role="status" aria-live="polite">
           Demonstração: a mensagem não foi enviada nem será recebida pela equipa.
         </p>
       )}
@@ -107,7 +107,7 @@ function Contacto() {
 
         <div className="contacto-form-submit">
           <button type="submit" className="contacto-btn">
-            Pré-visualizar mensagem
+            Simular envio
           </button>
         </div>
 
