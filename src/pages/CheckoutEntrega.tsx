@@ -143,6 +143,7 @@ function CheckoutEntrega() {
         {/* Coluna esquerda – formulário de entrega */}
         <div className="checkout-form-left">
           <h1>Dados de Entrega</h1>
+          <p role="note">Projeto académico: estes dados são usados apenas nesta simulação, não são guardados e não são enviados para um serviço de entrega.</p>
 
           <form className="checkout-form-content" onSubmit={handleSubmit} noValidate>
 
