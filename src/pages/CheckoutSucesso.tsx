@@ -1,6 +1,8 @@
 import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import "../styles/Checkout.css"
-import { isCheckoutSuccessState } from "../context/checkoutAccess"
+import { formatPreco } from "../utils/preco"
+import { getOrderHistoryStorageKey, isCheckoutSuccessState, validarHistoricoEncomendas } from "../context/checkoutAccess"
+import { lerStorage } from "../context/storage"
 
 function CheckoutSucesso() {
   const location = useLocation()
@@ -12,7 +14,23 @@ function CheckoutSucesso() {
     return <Navigate to="/carrinho" replace />
   }
 
-  const { totalPago, entrega } = checkoutState
+  const { totalPago, entrega, encomendaId } = checkoutState
+
+  // Quando o histórico está legível, a confirmação tem de corresponder a um
+  // registo real da simulação; um state forjado não chega.
+  if (encomendaId) {
+    const leitura = lerStorage(getOrderHistoryStorageKey(entrega.email))
+    if (leitura.ok && leitura.value) {
+      let registada = false
+      try {
+        registada = validarHistoricoEncomendas(JSON.parse(leitura.value) as unknown)
+          .some(encomenda => encomenda.id === encomendaId)
+      } catch {
+        registada = false
+      }
+      if (!registada) return <Navigate to="/carrinho" replace />
+    }
+  }
 
   return (
     <div className="checkout-page checkout-sucesso">
@@ -23,16 +41,14 @@ function CheckoutSucesso() {
         <section aria-label="Dados introduzidos na demonstração" className="checkout-resumo">
           <h2>Dados de entrega introduzidos</h2>
           <p>{entrega.nome}</p>
-          <p>{entrega.email}</p>
-          <p>{entrega.morada}</p>
           <p>{entrega.codigoPostal} {entrega.cidade}</p>
-          <p>{entrega.telefone}</p>
-          <p>Estes dados foram apenas transportados durante a demonstração e não foram guardados nem enviados.</p>
+          <p>A morada completa, o email e o telemóvel não são mostrados aqui por privacidade.</p>
+          <p>Estes dados foram apenas transportados durante a demonstração: não foram escritos no armazenamento local nem enviados para qualquer servidor. Apenas o resumo da simulação (data, total e número de itens) ficou no histórico local da conta demonstrativa.</p>
         </section>
       )}
 
       <p style={{ fontSize: "1.2rem", margin: "1.5rem 0" }}>
-        Total apresentado na simulação: <strong>€{totalPago.toFixed(2)}</strong>
+        Total apresentado na simulação: <strong>{formatPreco(totalPago)}</strong>
       </p>
 
       <button

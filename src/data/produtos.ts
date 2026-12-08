@@ -1,4 +1,4 @@
-import produtosData from "./produtos.json"
+import produtosData from "./produtos.json" with { type: "json" }
 
 // Interface principal dos produtos da loja
 // Aqui defino tudo o que um produto pode ter, mas deixo várias props opcionais
@@ -20,6 +20,7 @@ export interface Produto {
   cores?: string[] // alguns produtos têm variações de cor
   novidade?: boolean // flag simples para destacar produtos novos
   promocao?: boolean // flag para mostrar badge de promoção
+  precoOriginal?: number // preço anterior, apenas em produtos em promoção
   reviews?: {
     nome: string
     data: string

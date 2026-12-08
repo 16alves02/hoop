@@ -21,9 +21,9 @@ The project was built to practise React architecture, reusable components, typed
 ## Features
 
 - **Homepage:** rotating hero slides, featured products, promotional content and responsive layout.
-- **Product discovery:** search by name, player or team, with filters for type, gender, size, price, brand, colour, new arrivals and promotions.
+- **Product discovery:** relevance-ranked, accent-insensitive search across name, player, team, brand, type, category, gender, colours and description, with filters for type, gender (including unisex), size, price, brand, colour, new arrivals and promotions. Filter options and counts derive from the catalogue data, and URL parameters are canonicalised so shared links stay stable.
 - **Sorting and pagination:** sort by price, name or newest items, with filter state reflected in the URL.
-- **Product details:** image gallery, descriptions, prices, available sizes, favourites, cart actions and a review area.
+- **Product details:** image gallery, product facts (brand, player, team, category, gender, colours), prices with promotion discounts, available sizes, favourites, cart actions, related products and a review area.
 - **Favourites:** save products locally for later.
 - **Shopping cart:** add and remove items, select sizes, change quantities, calculate totals and clear the cart.
 - **Account area:** simulated login, registration and profile, with the session persisted locally.
@@ -34,7 +34,7 @@ The project was built to practise React architecture, reusable components, typed
 
 ## Architecture
 
-The source code is organised into reusable components, pages, shared contexts, product data, styles and routing.
+The source code is organised into reusable components, pages, shared contexts, pure business-logic helpers, product data, styles and routing.
 
 ```text
 src/
@@ -43,8 +43,13 @@ src/
 │   ├── AuthContext
 │   ├── CarrinhoContext
 │   ├── carrinhoLogic
+│   ├── checkoutAccess
+│   ├── checkoutValidation
 │   ├── FavoritosContext
 │   ├── favoritosLogic
+│   ├── pagination
+│   ├── productFilters
+│   ├── storage
 │   └── ToastContext
 ├── data/
 │   ├── produtos.json
@@ -63,7 +68,21 @@ src/
 └── main.tsx
 ```
 
-React Context shares the cart, favourites, authentication and toast-notification state across the application. Cart and favourites operations are isolated as pure TypeScript functions and covered by unit tests. The simulated session, cart and favourites are saved in browser `localStorage` between visits. Cart variants are identified by product and size, so changing or removing one size does not affect another.
+React Context shares the cart, favourites, authentication and toast-notification state across the application. Cart, favourites, catalogue filters, search, pagination, checkout validation and storage operations are separated into reusable helpers and covered by automated tests. The simulated session, cart, favourites and order history are saved in browser `localStorage` between visits, storing only minimal references (product id, quantity, size) that are rebuilt against the catalogue on load. Cart, favourites and session stay in sync across open tabs, and logging out clears the cart, favourites and the delivery draft. Cart variants are identified by product and size, so changing or removing one size does not affect another.
+
+## SEO and prerendering
+
+Public routes (home, catalogue, institutional pages and every product) are prerendered at build time: `npm run build` type-checks, builds the client, builds a server entry (`src/entry-server.tsx`) and runs `scripts/prerender.mjs`, which writes static HTML with real content plus per-route metadata from a single source (`src/seo/routes.ts`): title, description, canonical, Open Graph/Twitter cards, LCP image preloads, route CSS and JSON-LD. The sitemap and robots.txt are generated from the same source. Private and search routes are served by a `noindex` SPA shell, reinforced by `X-Robots-Tag` headers in `public/_headers`, and unknown product ids return a real 404.
+
+Because HOOP is an academic demo, product JSON-LD deliberately omits `offers` and `aggregateRating`: there is nothing for sale and the catalogue reviews are illustrative, so the markup never claims real prices, availability or ratings to search engines.
+
+## Security and demo limits
+
+- **Payments are simulated.** The card form accepts only well-known test card numbers (for example `4111 1111 1111 1111`); real cards are rejected, nothing is transmitted or stored, and autocomplete is disabled on payment fields. PayPal, Apple Pay, Google Pay, MB WAY and Multibanco are visual simulations, not real payment methods.
+- **Authentication is simulated.** Login and registration never ask for or store passwords; the local session only gates the demo profile and checkout screens and is not a security boundary.
+- **Checkout data stays local.** Delivery details live in navigation state plus a tab-scoped `sessionStorage` draft (cleared on completion and logout); only a simulation summary (order id, items, total, date) is kept in `localStorage`, capped at the 50 most recent orders per account.
+- **Hosting headers** (`public/_headers`): a restrictive Content-Security-Policy (own resources plus the Spotify embed on the About page), `nosniff`, referrer and permissions policies, and cache rules (immutable hashed assets, 7-day images).
+- **Dependencies:** the CI workflow reports all advisories and fails on high or critical production advisories.
 
 ## Technology stack
 
@@ -101,10 +120,10 @@ npm run lint
 npm test
 ```
 
-- `npm run build` creates a production build.
+- `npm run build` type-checks, builds the client and server entries, and prerenders the public routes into `dist/`.
 - `npm run preview` serves the production build locally.
 - `npm run lint` runs ESLint.
-- `npm test` runs the cart and favourites business-logic unit tests using Node.js's built-in test runner.
+- `npm test` runs the Node.js built-in test runner. The suite covers cart and favourites logic, pagination, catalogue filters and canonical URL parameters, search, catalogue data integrity (ids, prices, promotions, image files), checkout validation and access rules, SEO metadata generators, and resilient browser storage.
 
 ## Screenshots
 
@@ -122,16 +141,17 @@ npm test
 
 ## Visual identity
 
-HOOP uses a premium basketball-store aesthetic with a near-black background, yellow accents, dark-grey cards, high-contrast typography and product imagery. Responsive styling is designed to keep the interface usable across screen sizes.
+HOOP uses a premium basketball-store aesthetic with a near-black background, yellow accents, dark-grey cards, high-contrast typography and product imagery. The hero layers court-line artwork and condensed sport typography over the photography, product cards carry seals, ratings, colour dots and quick-add actions, categories appear as campaign blocks, filters use pill controls, and the product page keeps a persistent buy bar on mobile. Responsive styling is designed to keep the interface usable across screen sizes, from 320px phones to large desktops.
 
 ## Future improvements
 
-- Add component and end-to-end tests for search, filters, cart and checkout.
-- Review accessibility, including keyboard navigation, focus states and screen-reader support.
-- Extract repeated logic into typed custom hooks and strengthen form validation.
+- Add component and end-to-end tests for rendered journeys, including search, filters, cart and checkout.
+- Complete manual accessibility testing with keyboard-only navigation, screen readers and browser zoom.
 - Consider a real backend and secure authentication only if the project moves beyond its academic simulation.
 - Test a payment-provider integration in a controlled environment before considering real transactions.
 - Review image loading, code splitting and route-level lazy loading for performance.
+- Decide the fate of catalogue-adjacent images that ship in `public/img` but are not referenced yet (extra colourways and FPB duplicates) and consider WebP/AVIF re-encoding for the largest PNG sets.
+- Add server-side validation and persistence if the project evolves beyond a client-side demonstration.
 
 ## Project history
 

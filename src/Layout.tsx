@@ -1,6 +1,8 @@
-import { Link, Outlet, useNavigate } from "react-router-dom"
-import { useContext, useEffect, useRef, useState } from "react"
-import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping, FaInstagram, FaFacebookF, FaXTwitter } from "react-icons/fa6"
+import { Link, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom"
+import { metaParaRota } from "./seo/routes"
+import { useSeo } from "./seo/useSeo"
+import { Suspense, useContext, useEffect, useMemo, useRef, useState } from "react"
+import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping } from "react-icons/fa6"
 import OptimizedImage from "./components/OptimizedImage"
 import { AuthContext } from "./context/AuthContextValue"
 import { ToastContext } from "./context/ToastContext"
@@ -8,8 +10,28 @@ import { CarrinhoContext } from "./context/CarrinhoContext"
 import { FavoritosContext } from "./context/FavoritosContext"
 import "./styles/Layout.css"
 
+
 function Layout() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const mainRef = useRef<HTMLElement>(null)
+  const primeiraNavegacaoRef = useRef(true)
+  const meta = useMemo(() => metaParaRota(location.pathname), [location.pathname])
+  useSeo(meta)
+
+  // Título por rota, scroll para o topo e foco no conteúdo em navegações
+  // novas (PUSH/REPLACE). Em Back/Forward (POP) mantém a posição do browser.
+  useEffect(() => {
+    if (primeiraNavegacaoRef.current) {
+      primeiraNavegacaoRef.current = false
+      return
+    }
+    if (navigationType === "POP" || location.hash) return
+
+    window.scrollTo({ top: 0, behavior: "auto" })
+    mainRef.current?.focus({ preventScroll: true })
+  }, [location, navigationType])
 
   // Quantidade de itens no carrinho
   const { carrinhoQtd } = useContext(CarrinhoContext)
@@ -26,9 +48,7 @@ function Layout() {
   // Estado do menu mobile e do breakpoint para remover links inativos da navegação.
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const mobileMenuToggleRef = useRef<HTMLButtonElement>(null)
-  const [isMobileViewport, setIsMobileViewport] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches
-  )
+  const [isMobileViewport, setIsMobileViewport] = useState(false)
 
   useEffect(() => {
     if (!mobileMenuOpen) return
@@ -64,6 +84,9 @@ function Layout() {
     if (termo !== "") {
       navigate(`/pesquisa/${encodeURIComponent(termo)}`)
       termoInput.value = "" // Limpa o campo depois da pesquisa
+    } else {
+      addToast("Escreve um termo para pesquisar.", "info")
+      termoInput.focus()
     }
   }
 
@@ -92,17 +115,18 @@ function Layout() {
           <div className="header-container">
 
             {/* Logo principal */}
-            <Link to="/" className="header-logo" aria-label="HOOP Store — página inicial">
-              <OptimizedImage src="/img/Logo-HOOP2.png" alt="HOOP Store" width={180} height={52} widths={[96, 160, 240]} quality={68} sizes="(max-width: 768px) 52px, 180px" loading="eager" />
+            <Link to="/" className="header-logo" aria-label="HOOP Store - página inicial">
+              <OptimizedImage src="/img/Logo-HOOP2.png" alt="" width={180} height={52} widths={[96, 160, 240]} quality={68} sizes="(max-width: 768px) 52px, 180px" loading="eager" />
             </Link>
 
             {/* Barra de pesquisa (versão desktop) */}
-            <form className="header-search-desktop" onSubmit={handleSearch}>
+            <form className="header-search-desktop" role="search" onSubmit={handleSearch}>
+              <label className="sr-only" htmlFor="pesquisa-desktop">Pesquisar produtos</label>
               <input
-                type="text"
+                id="pesquisa-desktop"
+                type="search"
                 name="termo"
                 placeholder="Pesquisar jogador, equipa, produto..."
-                aria-label="Pesquisar produtos"
               />
               <button type="submit" aria-label="Pesquisar">
                 <FaMagnifyingGlass aria-hidden="true" />
@@ -113,12 +137,13 @@ function Layout() {
             <div className="header-icons">
 
               {/* Pesquisa mobile (aparece só em ecrãs pequenos) */}
-              <form className="header-search-mobile" onSubmit={handleSearch}>
+              <form className="header-search-mobile" role="search" onSubmit={handleSearch}>
+                <label className="sr-only" htmlFor="pesquisa-mobile">Pesquisar produtos</label>
                 <input
-                  type="text"
+                  id="pesquisa-mobile"
+                  type="search"
                   name="termo"
                   placeholder="Pesquisar..."
-                  aria-label="Pesquisar produtos"
                 />
                 <button type="submit" aria-label="Pesquisar">
                   <FaMagnifyingGlass aria-hidden="true" />
@@ -208,9 +233,12 @@ function Layout() {
       </header>
 
       {/* CONTEÚDO PRINCIPAL */}
-      <main id="main-content" className="main-content" tabIndex={-1}>
-        {/* Outlet = onde as páginas são renderizadas */}
-        <Outlet />
+      <main id="main-content" ref={mainRef} className="main-content" tabIndex={-1}>
+        {/* Outlet = onde as páginas são renderizadas; o Suspense aqui dentro
+            mantém header/footer visíveis durante o carregamento da rota */}
+        <Suspense fallback={<div className="route-loading" role="status" aria-live="polite">A carregar página…</div>}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* FOOTER */}
@@ -251,20 +279,10 @@ function Layout() {
               </ul>
             </nav>
 
-            {/* Redes sociais */}
+            {/* Redes sociais: não apresentar destinos genéricos como perfis oficiais. */}
             <section className="footer-social" aria-labelledby="footer-social-title">
-              <h2 id="footer-social-title">Siga-nos</h2>
-              <div className="footer-socials">
-                <a href="https://instagram.com" aria-label="Instagram da HOOP" target="_blank" rel="noopener noreferrer">
-                  <FaInstagram aria-hidden="true" />
-                </a>
-                <a href="https://facebook.com" aria-label="Facebook da HOOP" target="_blank" rel="noopener noreferrer">
-                  <FaFacebookF aria-hidden="true" />
-                </a>
-                <a href="https://x.com" aria-label="X da HOOP" target="_blank" rel="noopener noreferrer">
-                  <FaXTwitter aria-hidden="true" />
-                </a>
-              </div>
+              <h2 id="footer-social-title">Redes sociais</h2>
+              <p>Os canais oficiais da HOOP serão anunciados em breve.</p>
             </section>
           </div>
 
@@ -278,7 +296,7 @@ function Layout() {
             >
               Leonardo Alves
             </a>{" "}
-            • All Rights Reserved
+            • Todos os direitos reservados
           </div>
         </div>
       </footer>

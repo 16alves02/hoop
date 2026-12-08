@@ -4,7 +4,7 @@
   padding: 4rem 2rem;
   background: var(--bg-1);
   color: var(--text-1);
-  font-family: "Inter", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   min-height: calc(100vh - 200px);
   display: flex;
   flex-direction: column;
@@ -32,11 +32,20 @@
   gap: 1.5rem;
 }
 
+.signup-form-content label {
+  display: block;
+  width: 100%;
+  margin-bottom: -1rem;
+  color: var(--text-1);
+  font-weight: 600;
+  text-align: left;
+}
+
 .signup-form-content input {
   width: 100%;
   padding: 1rem;
   background: var(--bg-3);
-  border: 2px solid var(--bg-3);
+  border: 2px solid #7a7a7a;
   border-radius: var(--radius-sm);
   color: var(--text-1);
   font-size: 1.1rem;
@@ -81,4 +90,15 @@
   .signup-page h1 {
     font-size: 2.2rem;
   }
+}
+
+.signup-form-content input.error {
+  border-color: #ff6b6b;
+}
+
+.signup-erro {
+  color: #ff6b6b;
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+  text-align: left;
 }

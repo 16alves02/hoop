@@ -16,21 +16,22 @@ function OptimizedImage({
   onError,
   ...imageProps
 }: OptimizedImageProps) {
-  const [useOriginal, setUseOriginal] = useState(false)
+  const [fallback, setFallback] = useState({ src, useOriginal: false })
+  const useOriginal = fallback.src === src && fallback.useOriginal
   const isLocalImage = src.startsWith("/") && !src.startsWith("//")
   const useCdn = isLocalImage && !useOriginal
   const fallbackWidth = widths[widths.length - 1] ?? 640
 
   const handleError = (event: SyntheticEvent<HTMLImageElement>) => {
     if (useCdn) {
-      setUseOriginal(true)
+      setFallback({ src, useOriginal: true })
       return
     }
 
     onError?.(event)
   }
 
-  return (
+  const imagem = (
     <img
       {...imageProps}
       src={useCdn ? optimizedImageUrl(src, fallbackWidth, quality) : src}
@@ -38,6 +39,16 @@ function OptimizedImage({
       sizes={useCdn ? sizes : undefined}
       onError={handleError}
     />
+  )
+
+  if (!useCdn) return imagem
+
+  // AVIF primeiro (mais leve); o <img> WebP é o fallback para browsers sem AVIF.
+  return (
+    <picture>
+      <source type="image/avif" srcSet={responsiveImageSrcSet(src, widths, quality, "avif")} sizes={sizes} />
+      {imagem}
+    </picture>
   )
 }
 

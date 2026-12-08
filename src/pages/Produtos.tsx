@@ -1,47 +1,107 @@
-import { useMemo, useState } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Link, useSearchParams } from "react-router-dom"
 import { produtos } from "../data/produtos"
 import ProdutoCard from "../components/ProdutoCard"
 import "../styles/Produtos.css"
 import { getPaginationItems } from "../context/pagination"
+import {
+  GENEROS_DISPONIVEIS,
+  INTERVALOS_PRECO,
+  contarFaceta,
+  corParaCss,
+  derivarTamanhos,
+  filtrarProdutos,
+  filtrosParaParams,
+  getAvailableProductTypes,
+  interpretarFiltros,
+  ordenarProdutos,
+  temFiltrosAtivos,
+  type FiltrosProdutos,
+  type ListasFiltros,
+} from "../context/productFilters"
 
 const ITENS_POR_PAGINA = 20
 
-const tiposDisponiveis = ["todos", "camisola", "sapatilha", "bola", "acessorio"]
-const generosDisponiveis = ["homem", "mulher", "criança"]
-const tamanhosDisponiveis = [
-  "S", "M", "L", "XL", "XXL", "XXXL",
-  "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47"
-]
-const intervalosPreco = [
-  { value: "0-50", label: "Até 50€" },
-  { value: "50-100", label: "50€ - 100€" },
-  { value: "100-200", label: "100€ - 200€" },
-  { value: "200+", label: "Mais de 200€" }
-]
+const nomesTipos: Record<string, string> = {
+  camisola: "Camisolas",
+  sapatilhas: "Sapatilhas",
+  equipamento: "Equipamento",
+  lifestyle: "Lifestyle",
+  acessorio: "Acessórios",
+}
+
+const tiposDisponiveis = getAvailableProductTypes(produtos)
+const tamanhosDerivados = derivarTamanhos(produtos)
+const marcasUnicas = ["todos", ...Array.from(new Set(produtos.map(p => p.marca).filter((m): m is string => !!m)))]
+const equipasUnicas = ["todos", ...Array.from(new Set(produtos.map(p => p.equipa).filter((e): e is string => !!e)))]
+const jogadoresUnicos = ["todos", ...Array.from(new Set(produtos.map(p => p.jogador).filter((j): j is string => !!j)))]
+const todasCores = Array.from(new Set(produtos.flatMap(p => p.cores?.map(c => c.toLowerCase()) ?? []))).sort()
+
+const listasFiltros: ListasFiltros = {
+  tipos: tiposDisponiveis,
+  marcas: marcasUnicas,
+  equipas: equipasUnicas,
+  jogadores: jogadoresUnicos,
+  tamanhos: tamanhosDerivados.todos,
+  cores: todasCores,
+}
+
+const GRUPOS_TAMANHO: Array<{ rotulo: string; valores: string[] }> = [
+  { rotulo: "Roupa", valores: tamanhosDerivados.roupa },
+  { rotulo: "Calçado", valores: tamanhosDerivados.calcado },
+  { rotulo: "Criança", valores: tamanhosDerivados.crianca },
+].filter(grupo => grupo.valores.length > 0)
 
 function Produtos() {
   // searchParams controla todos os filtros via URL
   const [searchParams, setSearchParams] = useSearchParams()
+  const paramsString = searchParams.toString()
 
-  /* PARÂMETROS DA URL (source of truth) */
+  /* FILTROS CANÓNICOS (source of truth interpretada) */
 
-  const tipoParam = searchParams.get("tipo") || "todos"
-  const generoParams = searchParams.getAll("genero")
-  const tamanhoParams = searchParams.getAll("tamanho")
-  const marcaParam = searchParams.get("marca") || "todos"
-  const equipaParam = searchParams.get("equipa") || "todos"
-  const corParams = searchParams.getAll("cor")
-  const precoParam = searchParams.get("preco") || null
-  const jogadorParam = searchParams.get("jogador") || "todos"
-  const novidadeParam = searchParams.get("novidade") || "todos"
-  const promocaoParam = searchParams.get("promocao") || "todos"
-  const ordenacaoParam = searchParams.get("ordenar") || "relevancia"
-  const paginaParam = Number(searchParams.get("pagina") ?? "1")
+  const filtros = useMemo(
+    () => interpretarFiltros(new URLSearchParams(paramsString), listasFiltros),
+    [paramsString],
+  )
 
-  /* UI STATE (não influencia filtros) */
+  /* FILTRAGEM + PAGINAÇÃO */
+
+  const produtosFiltrados = useMemo(
+    () => ordenarProdutos(filtrarProdutos(produtos, filtros), filtros.ordenar),
+    [filtros],
+  )
+
+  const totalPaginas = Math.ceil(produtosFiltrados.length / ITENS_POR_PAGINA)
+  const paginaAtual = Math.min(filtros.pagina, Math.max(totalPaginas, 1))
+
+  const produtosPaginados = produtosFiltrados.slice(
+    (paginaAtual - 1) * ITENS_POR_PAGINA,
+    paginaAtual * ITENS_POR_PAGINA,
+  )
+
+  /* CANONICALIZAÇÃO DA URL */
+
+  useEffect(() => {
+    const canonicos = filtrosParaParams({ ...filtros, pagina: paginaAtual })
+    if (canonicos.toString() !== paramsString) {
+      setSearchParams(canonicos, { replace: true })
+    }
+  }, [filtros, paginaAtual, paramsString, setSearchParams])
+
+  /* CONTAGENS CONTEXTUAIS */
+
+  const contagens = useMemo(() => ({
+    tipos: contarFaceta(produtos, filtros, "tipo", tiposDisponiveis.filter(t => t !== "todos")),
+    marcas: contarFaceta(produtos, filtros, "marca", marcasUnicas.filter(m => m !== "todos")),
+    equipas: contarFaceta(produtos, filtros, "equipa", equipasUnicas.filter(e => e !== "todos")),
+    jogadores: contarFaceta(produtos, filtros, "jogador", jogadoresUnicos.filter(j => j !== "todos")),
+  }), [filtros])
+
+  /* UI STATE */
 
   const [mobileFiltrosOpen, setMobileFiltrosOpen] = useState(false)
+  const toggleFiltrosRef = useRef<HTMLButtonElement>(null)
+  const resultadosRef = useRef<HTMLHeadingElement>(null)
 
   const [seccoesAbertas, setSeccoesAbertas] = useState<Set<string>>(
     new Set(["tipo", "genero", "tamanho", "preco", "marca", "jogador", "equipa", "cor", "ofertas"])
@@ -59,159 +119,76 @@ function Produtos() {
     })
   }
 
-  /* LISTAS DISPONÍVEIS */
-
-  const marcasUnicas = useMemo(
-    () => ["todos", ...Array.from(new Set(produtos.map(p => p.marca).filter((m): m is string => !!m)))],
-    []
-  )
-
-  const equipasUnicas = useMemo(
-    () => ["todos", ...Array.from(new Set(produtos.map(p => p.equipa).filter((e): e is string => !!e)))],
-    []
-  )
-
-  const jogadoresUnicos = useMemo(
-    () => ["todos", ...Array.from(new Set(produtos.map(p => p.jogador).filter((j): j is string => !!j)))],
-    []
-  )
-
-  const todasCores = useMemo(() => {
-    const cores = new Set<string>()
-    produtos.forEach(p => p.cores?.forEach(c => cores.add(c.toLowerCase())))
-    return Array.from(cores).sort()
-  }, [])
-
-  /* CONTAGENS PARA FILTROS */
-
-  const contagens = useMemo(() => {
-    const contar = (campo: "tipo" | "marca" | "equipa" | "jogador", valor: string) =>
-      produtos.filter(p => {
-        switch (campo) {
-          case "tipo": return p.tipo === valor
-          case "marca": return p.marca === valor
-          case "equipa": return p.equipa === valor
-          case "jogador": return p.jogador === valor
-        }
-      }).length
-
-    return {
-      tipos: Object.fromEntries(tiposDisponiveis.filter(t => t !== "todos").map(t => [t, contar("tipo", t)])),
-      marcas: Object.fromEntries(marcasUnicas.filter(m => m !== "todos").map(m => [m, contar("marca", m)])),
-      equipas: Object.fromEntries(equipasUnicas.filter(e => e !== "todos").map(e => [e, contar("equipa", e)])),
-      jogadores: Object.fromEntries(jogadoresUnicos.filter(j => j !== "todos").map(j => [j, contar("jogador", j)])),
+  // Escape fecha o painel de filtros mobile e devolve o foco ao botão.
+  useEffect(() => {
+    if (!mobileFiltrosOpen) return
+    const aoTeclar = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") {
+        setMobileFiltrosOpen(false)
+        toggleFiltrosRef.current?.focus()
+      }
     }
-  }, [marcasUnicas, equipasUnicas, jogadoresUnicos])
+    document.addEventListener("keydown", aoTeclar)
+    return () => document.removeEventListener("keydown", aoTeclar)
+  }, [mobileFiltrosOpen])
 
   /* HELPERS DE URL */
 
-  const atualizarFiltro = (chave: string, valor: string | string[] | null) => {
-    const params = new URLSearchParams(searchParams)
-    params.delete(chave)
-
-    if (Array.isArray(valor)) {
-      valor.forEach(v => params.append(chave, v))
-    } else if (valor && valor !== "todos" && valor !== "") {
-      params.set(chave, valor)
-    }
-
-    params.set("pagina", "1")
-    setSearchParams(params)
+  const aplicarFiltros = (novos: FiltrosProdutos) => {
+    setSearchParams(filtrosParaParams({ ...novos, pagina: 1 }))
   }
 
-  const toggleMultiFiltro = (chave: string, valor: string, atual: string[]) => {
-    const novo = atual.includes(valor)
-      ? atual.filter(v => v !== valor)
-      : [...atual, valor]
-
-    atualizarFiltro(chave, novo.length ? novo : [])
+  const atualizarFiltro = (chave: "tipo" | "marca" | "equipa" | "jogador" | "preco" | "ordenar", valor: string | null) => {
+    aplicarFiltros({ ...filtros, [chave]: valor ?? (chave === "preco" ? null : "todos") })
   }
 
-  /* FILTRAGEM PRINCIPAL */
-
-  const produtosFiltrados = useMemo(() => {
-    let lista = [...produtos]
-
-    if (tipoParam !== "todos") lista = lista.filter(p => p.tipo === tipoParam)
-    if (marcaParam !== "todos") lista = lista.filter(p => p.marca === marcaParam)
-    if (equipaParam !== "todos") lista = lista.filter(p => p.equipa === equipaParam)
-    if (jogadorParam !== "todos") lista = lista.filter(p => p.jogador === jogadorParam)
-
-    if (generoParams.length) {
-      lista = lista.filter(p => {
-        if (!p.genero) return false
-        if (p.genero === "unisex") return generoParams.includes("homem") || generoParams.includes("mulher")
-        return generoParams.includes(p.genero)
-      })
-    }
-
-    if (tamanhoParams.length) {
-      lista = lista.filter(p => p.tamanhos?.some(t => tamanhoParams.includes(t)))
-    }
-
-    if (corParams.length) {
-      lista = lista.filter(p => p.cores?.some(c => corParams.includes(c.toLowerCase())))
-    }
-
-    if (precoParam) {
-      const [minStr, maxStr] = precoParam.split("-")
-      const min = Number(minStr)
-      const max = maxStr === "+" ? Infinity : Number(maxStr)
-      lista = lista.filter(p => p.preco >= min && (max === Infinity || p.preco <= max))
-    }
-
-    if (novidadeParam === "sim") {
-      lista = lista.filter(p => /protro|2025|novo/i.test(p.nome))
-    }
-
-    if (promocaoParam === "sim") {
-      lista = lista.filter(p => p.preco < 120)
-    }
-
-    const ordenados = [...lista]
-    switch (ordenacaoParam) {
-      case "preco-asc":
-        ordenados.sort((a, b) => a.preco - b.preco)
-        break
-      case "preco-desc":
-        ordenados.sort((a, b) => b.preco - a.preco)
-        break
-      case "nome":
-        ordenados.sort((a, b) => a.nome.localeCompare(b.nome))
-        break
-      case "novos":
-        ordenados.sort((a, b) => b.id - a.id)
-        break
-    }
-
-    return ordenados
-  }, [
-    tipoParam, generoParams, tamanhoParams, marcaParam, equipaParam,
-    corParams, precoParam, jogadorParam, novidadeParam, promocaoParam, ordenacaoParam
-  ])
-
-  /* PAGINAÇÃO */
-
-  const totalPaginas = Math.ceil(produtosFiltrados.length / ITENS_POR_PAGINA)
-  const paginaSolicitada = Number.isSafeInteger(paginaParam) && paginaParam > 0 ? paginaParam : 1
-  const paginaAtual = Math.min(paginaSolicitada, Math.max(totalPaginas, 1))
-
-  const produtosPaginados = produtosFiltrados.slice(
-    (paginaAtual - 1) * ITENS_POR_PAGINA,
-    paginaAtual * ITENS_POR_PAGINA
-  )
-
-  const mudarPagina = (p: number) => {
-    if (p < 1 || p > totalPaginas) return
-    const params = new URLSearchParams(searchParams)
-    params.set("pagina", String(p))
-    setSearchParams(params)
-    window.scrollTo({ top: 0, behavior: "smooth" })
+  const toggleMultiFiltro = (chave: "generos" | "tamanhos" | "cores", valor: string) => {
+    const atual = filtros[chave]
+    const novo = atual.includes(valor) ? atual.filter(v => v !== valor) : [...atual, valor]
+    aplicarFiltros({ ...filtros, [chave]: novo })
   }
 
   const resetFiltros = () => {
     setSearchParams({})
   }
+
+  const paginaHref = (p: number) => {
+    const params = filtrosParaParams({ ...filtros, pagina: p })
+    const query = params.toString()
+    return query ? `/produtos?${query}` : "/produtos"
+  }
+
+  const aoMudarPagina = () => {
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    window.scrollTo({ top: 0, behavior: reduzido ? "auto" : "smooth" })
+    window.setTimeout(() => resultadosRef.current?.focus({ preventScroll: true }), reduzido ? 0 : 350)
+  }
+
+  const seccaoToggle = (seccao: string, rotulo: string) => (
+    <h3>
+      <button
+        type="button"
+        className="filtro-toggle"
+        aria-expanded={seccoesAbertas.has(seccao)}
+        aria-controls={`filtro-painel-${seccao}`}
+        onClick={() => toggleSeccao(seccao)}
+      >
+        {rotulo} <span className="filtro-icon" aria-hidden="true">{seccoesAbertas.has(seccao) ? "-" : "+"}</span>
+      </button>
+    </h3>
+  )
+
+  const radioTodos = (nome: string, chave: "tipo" | "marca" | "equipa" | "jogador", atual: string, rotulo: string) => (
+    <label className="filtro-checkbox">
+      <input
+        type="radio"
+        name={nome}
+        checked={atual === "todos"}
+        onChange={() => atualizarFiltro(chave, "todos")}
+      />
+      <span>{rotulo}</span>
+    </label>
+  )
 
   /* RENDER */
 
@@ -219,24 +196,27 @@ function Produtos() {
     <div className="produtos-page">
       <h1 className="produtos-titulo">Coleção Completa</h1>
 
+      <a href="#resultados" className="skip-link">Saltar para os resultados</a>
+
       {/* Botão mobile para abrir filtros */}
       <button
+        ref={toggleFiltrosRef}
         className="mobile-filtros-toggle"
         type="button"
         aria-expanded={mobileFiltrosOpen}
-        aria-controls="product-filters"
+        aria-controls="filtros-sidebar"
         onClick={() => setMobileFiltrosOpen(!mobileFiltrosOpen)}
       >
         Filtros {mobileFiltrosOpen ? "-" : "+"}
       </button>
 
-      <div id="product-filters" className={`produtos-filtros-container ${mobileFiltrosOpen ? "open" : ""}`}>
-        <aside className="produtos-filtros-sidebar" aria-label="Filtros de produtos">
+      <div className={`produtos-filtros-container ${mobileFiltrosOpen ? "open" : ""}`}>
+        <aside id="filtros-sidebar" className="produtos-filtros-sidebar" aria-label="Filtros de produtos">
 
           {/* Header dos filtros */}
           <div className="filtros-header">
             <h2 className="filtros-titulo">Filtros</h2>
-            {searchParams.toString() && (
+            {temFiltrosAtivos(filtros) && (
               <button type="button" className="filtros-reset" onClick={resetFiltros}>
                 Limpar Tudo
               </button>
@@ -245,197 +225,204 @@ function Produtos() {
 
           {/* TIPO */}
           <div className="filtro-seccao expansivel">
-            <h3>
-              <button
-                type="button"
-                className="filtro-toggle"
-                aria-expanded={seccoesAbertas.has("tipo")}
-                onClick={() => toggleSeccao("tipo")}
-              >
-                Tipo <span className="filtro-icon" aria-hidden="true">{seccoesAbertas.has("tipo") ? "-" : "+"}</span>
-              </button>
-            </h3>
+            {seccaoToggle("tipo", "Tipo")}
 
             {seccoesAbertas.has("tipo") && (
-              <div className="filtro-conteudo">
+              <fieldset id="filtro-painel-tipo" className="filtro-conteudo">
+                <legend className="sr-only">Tipo de produto</legend>
+                {radioTodos("tipo", "tipo", filtros.tipo, "Todos os tipos")}
                 {tiposDisponiveis.filter(t => t !== "todos").map(tipo => (
                   <label key={tipo} className="filtro-checkbox">
                     <input
                       type="radio"
                       name="tipo"
-                      checked={tipoParam === tipo}
+                      checked={filtros.tipo === tipo}
                       onChange={() => atualizarFiltro("tipo", tipo)}
                     />
                     <span>
-                      {tipo.charAt(0).toUpperCase() + tipo.slice(1)}
+                      {nomesTipos[tipo] ?? tipo.charAt(0).toUpperCase() + tipo.slice(1)}
                       {" "}
                       ({contagens.tipos[tipo] ?? 0})
                     </span>
                   </label>
                 ))}
-              </div>
+              </fieldset>
             )}
           </div>
 
           {/* GÉNERO */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("genero")} onClick={() => toggleSeccao("genero")}>Género <span className="filtro-icon">{seccoesAbertas.has("genero") ? "-" : "+"}</span></button></h3>
+            {seccaoToggle("genero", "Género")}
 
             {seccoesAbertas.has("genero") && (
-              <div className="filtro-conteudo">
-                {generosDisponiveis.map(g => (
+              <fieldset id="filtro-painel-genero" className="filtro-conteudo">
+                <legend className="sr-only">Género</legend>
+                {GENEROS_DISPONIVEIS.map(g => (
                   <label key={g} className="filtro-checkbox">
                     <input
                       type="checkbox"
-                      checked={generoParams.includes(g)}
-                      onChange={() => toggleMultiFiltro("genero", g, generoParams)}
+                      checked={filtros.generos.includes(g)}
+                      onChange={() => toggleMultiFiltro("generos", g)}
                     />
                     <span>{g.charAt(0).toUpperCase() + g.slice(1)}</span>
                   </label>
                 ))}
-              </div>
+              </fieldset>
             )}
           </div>
 
           {/* TAMANHO */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("tamanho")} onClick={() => toggleSeccao("tamanho")}>Tamanho <span className="filtro-icon">{seccoesAbertas.has("tamanho") ? "-" : "+"}</span></button></h3>
+            {seccaoToggle("tamanho", "Tamanho")}
 
             {seccoesAbertas.has("tamanho") && (
-              <div className="filtro-conteudo">
-                <div className="filtro-tamanhos">
-                  {tamanhosDisponiveis.map(t => (
-                    <button
-                      type="button"
-                      key={t}
-                      className={`filtro-tamanho-btn ${tamanhoParams.includes(t) ? "ativo" : ""}`}
-                      aria-pressed={tamanhoParams.includes(t)}
-                      onClick={() => toggleMultiFiltro("tamanho", t, tamanhoParams)}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
+              <div id="filtro-painel-tamanho" className="filtro-conteudo">
+                {GRUPOS_TAMANHO.map(grupo => (
+                  <div key={grupo.rotulo} className="filtro-tamanho-grupo">
+                    <p className="filtro-tamanho-rotulo">{grupo.rotulo}</p>
+                    <div className="filtro-tamanhos">
+                      {grupo.valores.map(t => (
+                        <button
+                          type="button"
+                          key={t}
+                          className={`filtro-tamanho-btn ${filtros.tamanhos.includes(t) ? "ativo" : ""}`}
+                          aria-pressed={filtros.tamanhos.includes(t)}
+                          onClick={() => toggleMultiFiltro("tamanhos", t)}
+                        >
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
 
           {/* PREÇO */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("preco")} onClick={() => toggleSeccao("preco")}>Preço <span className="filtro-icon">{seccoesAbertas.has("preco") ? "-" : "+"}</span></button></h3>
+            {seccaoToggle("preco", "Preço")}
 
             {seccoesAbertas.has("preco") && (
-              <div className="filtro-conteudo">
-                {intervalosPreco.map(i => (
+              <fieldset id="filtro-painel-preco" className="filtro-conteudo">
+                <legend className="sr-only">Intervalo de preço</legend>
+                <label className="filtro-checkbox">
+                  <input
+                    type="radio"
+                    name="preco"
+                    checked={filtros.preco === null}
+                    onChange={() => atualizarFiltro("preco", null)}
+                  />
+                  <span>Todos os preços</span>
+                </label>
+
+                {INTERVALOS_PRECO.map(i => (
                   <label key={i.value} className="filtro-checkbox">
                     <input
                       type="radio"
                       name="preco"
-                      checked={precoParam === i.value}
+                      checked={filtros.preco === i.value}
                       onChange={() => atualizarFiltro("preco", i.value)}
                     />
                     <span>{i.label}</span>
                   </label>
                 ))}
-
-                <label className="filtro-checkbox">
-                  <input
-                    type="radio"
-                    name="preco"
-                    checked={precoParam === null}
-                    onChange={() => atualizarFiltro("preco", null)}
-                  />
-                  <span>Todos os preços</span>
-                </label>
-              </div>
+              </fieldset>
             )}
           </div>
 
           {/* MARCA */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("marca")} onClick={() => toggleSeccao("marca")}>Marca <span className="filtro-icon">{seccoesAbertas.has("marca") ? "-" : "+"}</span></button></h3>
+            {seccaoToggle("marca", "Marca")}
 
             {seccoesAbertas.has("marca") && (
-              <div className="filtro-conteudo">
+              <fieldset id="filtro-painel-marca" className="filtro-conteudo">
+                <legend className="sr-only">Marca</legend>
+                {radioTodos("marca", "marca", filtros.marca, "Todas as marcas")}
                 {marcasUnicas.filter(m => m !== "todos").map(m => (
                   <label key={m} className="filtro-checkbox">
                     <input
                       type="radio"
                       name="marca"
-                      checked={marcaParam === m}
+                      checked={filtros.marca === m}
                       onChange={() => atualizarFiltro("marca", m)}
                     />
                     <span>{m} ({contagens.marcas[m] ?? 0})</span>
                   </label>
                 ))}
-              </div>
+              </fieldset>
             )}
           </div>
 
           {/* JOGADOR */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("jogador")} onClick={() => toggleSeccao("jogador")}>Jogador <span className="filtro-icon">{seccoesAbertas.has("jogador") ? "-" : "+"}</span></button></h3>
+            {seccaoToggle("jogador", "Jogador")}
 
             {seccoesAbertas.has("jogador") && (
-              <div className="filtro-conteudo">
+              <fieldset id="filtro-painel-jogador" className="filtro-conteudo">
+                <legend className="sr-only">Jogador</legend>
+                {radioTodos("jogador", "jogador", filtros.jogador, "Todos os jogadores")}
                 {jogadoresUnicos.filter(j => j !== "todos").map(j => (
                   <label key={j} className="filtro-checkbox">
                     <input
                       type="radio"
                       name="jogador"
-                      checked={jogadorParam === j}
+                      checked={filtros.jogador === j}
                       onChange={() => atualizarFiltro("jogador", j)}
                     />
                     <span>{j} ({contagens.jogadores[j] ?? 0})</span>
                   </label>
                 ))}
-              </div>
+              </fieldset>
             )}
           </div>
 
           {/* EQUIPA */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("equipa")} onClick={() => toggleSeccao("equipa")}>Equipa <span className="filtro-icon">{seccoesAbertas.has("equipa") ? "-" : "+"}</span></button></h3>
+            {seccaoToggle("equipa", "Equipa")}
 
             {seccoesAbertas.has("equipa") && (
-              <div className="filtro-conteudo">
+              <fieldset id="filtro-painel-equipa" className="filtro-conteudo">
+                <legend className="sr-only">Equipa</legend>
+                {radioTodos("equipa", "equipa", filtros.equipa, "Todas as equipas")}
                 {equipasUnicas.filter(e => e !== "todos").map(e => (
                   <label key={e} className="filtro-checkbox">
                     <input
                       type="radio"
                       name="equipa"
-                      checked={equipaParam === e}
+                      checked={filtros.equipa === e}
                       onChange={() => atualizarFiltro("equipa", e)}
                     />
                     <span>{e} ({contagens.equipas[e] ?? 0})</span>
                   </label>
                 ))}
-              </div>
+              </fieldset>
             )}
           </div>
 
           {/* COR */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("cor")} onClick={() => toggleSeccao("cor")}>Cor <span className="filtro-icon">{seccoesAbertas.has("cor") ? "-" : "+"}</span></button></h3>
+            {seccaoToggle("cor", "Cor")}
 
             {seccoesAbertas.has("cor") && (
-              <div className="filtro-conteudo">
+              <div id="filtro-painel-cor" className="filtro-conteudo">
                 <div className="filtro-cores-grid">
                   {todasCores.map(cor => (
                     <button
                       type="button"
                       key={cor}
-                      className={`filtro-cor-btn ${corParams.includes(cor) ? "ativo" : ""}`}
-                      style={{
-                        backgroundColor: cor,
-                        border: ["branco", "white"].includes(cor.toLowerCase())
-                          ? "2px solid #ccc"
-                          : "none"
-                      }}
-                      onClick={() => toggleMultiFiltro("cor", cor, corParams)}
+                      className={`filtro-cor-btn ${filtros.cores.includes(cor) ? "ativo" : ""}`}
+                      onClick={() => toggleMultiFiltro("cores", cor)}
                       aria-label={`Filtrar por ${cor}`}
-                      aria-pressed={corParams.includes(cor)}
-                    />
+                      aria-pressed={filtros.cores.includes(cor)}
+                    >
+                      <span
+                        className="filtro-cor-amostra"
+                        style={{ backgroundColor: corParaCss(cor) }}
+                        aria-hidden="true"
+                      />
+                      <span className="filtro-cor-nome">{cor}</span>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -444,15 +431,16 @@ function Produtos() {
 
           {/* OFERTAS */}
           <div className="filtro-seccao expansivel">
-            <h3><button type="button" className="filtro-toggle" aria-expanded={seccoesAbertas.has("ofertas")} onClick={() => toggleSeccao("ofertas")}>Ofertas <span className="filtro-icon">{seccoesAbertas.has("ofertas") ? "-" : "+"}</span></button></h3>
+            {seccaoToggle("ofertas", "Ofertas")}
 
             {seccoesAbertas.has("ofertas") && (
-              <div className="filtro-conteudo">
+              <fieldset id="filtro-painel-ofertas" className="filtro-conteudo">
+                <legend className="sr-only">Ofertas</legend>
                 <label className="filtro-checkbox">
                   <input
                     type="checkbox"
-                    checked={novidadeParam === "sim"}
-                    onChange={e => atualizarFiltro("novidade", e.target.checked ? "sim" : "todos")}
+                    checked={filtros.novidade}
+                    onChange={e => aplicarFiltros({ ...filtros, novidade: e.target.checked })}
                   />
                   <span>Novidades</span>
                 </label>
@@ -460,12 +448,12 @@ function Produtos() {
                 <label className="filtro-checkbox">
                   <input
                     type="checkbox"
-                    checked={promocaoParam === "sim"}
-                    onChange={e => atualizarFiltro("promocao", e.target.checked ? "sim" : "todos")}
+                    checked={filtros.promocao}
+                    onChange={e => aplicarFiltros({ ...filtros, promocao: e.target.checked })}
                   />
                   <span>Em Promoção</span>
                 </label>
-              </div>
+              </fieldset>
             )}
           </div>
         </aside>
@@ -475,83 +463,94 @@ function Produtos() {
 
           {/* Header da grelha */}
           <div className="produtos-header">
-            <p className="produtos-count" aria-live="polite" aria-atomic="true">
-              {produtosFiltrados.length} produto
-              {produtosFiltrados.length !== 1 ? "s" : ""} — Página {paginaAtual} de {Math.max(totalPaginas, 1)}
-            </p>
+            <div>
+              <h2 id="resultados" ref={resultadosRef} tabIndex={-1} className="produtos-resultados-titulo">Resultados</h2>
+              <p className="produtos-count" aria-live="polite" aria-atomic="true">
+                {produtosFiltrados.length} produto
+                {produtosFiltrados.length !== 1 ? "s" : ""} - Página {paginaAtual} de {Math.max(totalPaginas, 1)}
+              </p>
+            </div>
 
-            <select
-              className="produtos-ordenar"
-              aria-label="Ordenar produtos"
-              value={ordenacaoParam}
-              onChange={e => atualizarFiltro("ordenar", e.target.value)}
-            >
-              <option value="relevancia">Mais relevantes</option>
-              <option value="novos">Mais recentes</option>
-              <option value="preco-asc">Preço: baixo → alto</option>
-              <option value="preco-desc">Preço: alto → baixo</option>
-              <option value="nome">Nome A-Z</option>
-            </select>
+            <div className="produtos-ordenar-grupo">
+              <label htmlFor="ordenar-produtos">Ordenar por</label>
+              <select
+                id="ordenar-produtos"
+                className="produtos-ordenar"
+                value={filtros.ordenar}
+                onChange={e => atualizarFiltro("ordenar", e.target.value)}
+              >
+                <option value="relevancia">Mais relevantes</option>
+                <option value="novos">Mais recentes</option>
+                <option value="preco-asc">Preço: baixo → alto</option>
+                <option value="preco-desc">Preço: alto → baixo</option>
+                <option value="nome">Nome A-Z</option>
+              </select>
+            </div>
           </div>
 
           {/* Caso não haja produtos */}
           {produtosPaginados.length === 0 ? (
-            <p className="produtos-vazio">
-              Nenhum produto encontrado com os filtros selecionados.
-            </p>
+            <div className="produtos-vazio">
+              <p>Nenhum produto encontrado com os filtros selecionados.</p>
+              <button type="button" className="filtros-reset" onClick={resetFiltros}>
+                Limpar filtros
+              </button>
+            </div>
           ) : (
             <>
               {/* Grelha de produtos */}
               <div className="produtos-grid card-grid">
-                {produtosPaginados.map(produto => (
-                  <ProdutoCard key={produto.id} produto={produto} />
+                {produtosPaginados.map((produto, indice) => (
+                  <ProdutoCard key={produto.id} produto={produto} prioridade={paginaAtual === 1 && indice < 4} />
                 ))}
               </div>
 
               {/* PAGINAÇÃO */}
               {totalPaginas > 1 && (
-                <div className="produtos-paginacao">
+                <nav className="produtos-paginacao" aria-label="Paginação">
+                  {paginaAtual > 1 ? (
+                    <Link
+                      className="paginacao-btn"
+                      aria-label="Página anterior"
+                      to={paginaHref(paginaAtual - 1)}
+                      onClick={aoMudarPagina}
+                    >
+                      ←
+                    </Link>
+                  ) : (
+                    <span className="paginacao-btn desativado" aria-hidden="true">←</span>
+                  )}
 
-                  {/* Botão anterior */}
-                  <button
-                    type="button"
-                    className="paginacao-btn"
-                    aria-label="Página anterior"
-                    onClick={() => mudarPagina(paginaAtual - 1)}
-                    disabled={paginaAtual === 1}
-                  >
-                    ←
-                  </button>
-
-                  {/* Números das páginas */}
                   {getPaginationItems(totalPaginas, paginaAtual).map((item, index) => (
                     item === "ellipsis" ? (
                       <span key={`ellipsis-${index}`} className="paginacao-ellipsis" aria-hidden="true">…</span>
                     ) : (
-                      <button
+                      <Link
                         key={item}
-                        type="button"
                         className={`paginacao-btn ${paginaAtual === item ? "ativo" : ""}`}
                         aria-label={`Página ${item}`}
                         aria-current={paginaAtual === item ? "page" : undefined}
-                        onClick={() => mudarPagina(item)}
+                        to={paginaHref(item)}
+                        onClick={aoMudarPagina}
                       >
                         {item}
-                      </button>
+                      </Link>
                     )
                   ))}
 
-                  {/* Botão seguinte */}
-                  <button
-                    type="button"
-                    className="paginacao-btn"
-                    aria-label="Página seguinte"
-                    onClick={() => mudarPagina(paginaAtual + 1)}
-                    disabled={paginaAtual === totalPaginas}
-                  >
-                    →
-                  </button>
-                </div>
+                  {paginaAtual < totalPaginas ? (
+                    <Link
+                      className="paginacao-btn"
+                      aria-label="Página seguinte"
+                      to={paginaHref(paginaAtual + 1)}
+                      onClick={aoMudarPagina}
+                    >
+                      →
+                    </Link>
+                  ) : (
+                    <span className="paginacao-btn desativado" aria-hidden="true">→</span>
+                  )}
+                </nav>
               )}
             </>
           )}

@@ -8,7 +8,7 @@ import {
   validarCarrinhoGuardado,
 } from "../src/context/carrinhoLogic.ts"
 
-const produto = { id: 7, nome: "Sapatilhas", preco: 80, tipo: "calçado", categoria: "sapatilhas", imagens: ["/shoe.webp"], descricao: "Teste" }
+const produto = { id: 7, nome: "Sapatilhas", preco: 80, tipo: "calçado", categoria: "sapatilhas", imagens: ["/shoe.webp"], descricao: "Teste", tamanhos: ["42", "43"] }
 
 test("adiciona um produto novo com quantidade um", () => {
   const result = adicionarItemCarrinho([], produto, "42")
@@ -47,7 +47,7 @@ test("conta unidades, não linhas", () => {
 test("normaliza registos guardados com base no catálogo e descarta dados inválidos", () => {
   const result = validarCarrinhoGuardado([
     produto,
-    { ...produto, nome: "Nome adulterado", preco: -1, quantidade: 2 },
+    { ...produto, nome: "Nome adulterado", preco: -1, quantidade: 2, tamanho: "42" },
     { ...produto, id: 9999, quantidade: 1 },
     { ...produto, quantidade: 0 },
     null,
@@ -65,8 +65,8 @@ test("rejeita tamanhos que não existem no produto", () => {
 })
 
 test("limita quantidades e impede ultrapassar o máximo ao adicionar", () => {
-  const inicial = [{ ...produto, quantidade: 99 }]
-  assert.equal(adicionarItemCarrinho(inicial, produto)[0].quantidade, 99)
-  assert.deepEqual(atualizarQuantidadeCarrinho(inicial, produto.id, 100), inicial)
+  const inicial = [{ ...produto, quantidade: 99, tamanho: "42" }]
+  assert.equal(adicionarItemCarrinho(inicial, produto, "42")[0].quantidade, 99)
+  assert.deepEqual(atualizarQuantidadeCarrinho(inicial, produto.id, 100, "42"), inicial)
 })
 

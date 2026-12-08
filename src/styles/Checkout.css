@@ -62,7 +62,7 @@
 
 .checkout-step.ativo {
   background: var(--primary);
-  color: rgba(255,255,255,0.85);
+  color: #111;
   box-shadow: 0 0 0 6px rgba(242, 176, 30, 0.25);
   transform: scale(1.15);
 }
@@ -126,7 +126,7 @@
   width: 100%;
   padding: 1.2rem 1.4rem;
   border-radius: var(--radius-sm);
-  border: 2px solid var(--bg-3);
+  border: 2px solid #7a7a7a;
   background: var(--bg-3);
   color: var(--text-1);
   font-size: 1.05rem;
@@ -146,7 +146,7 @@
 }
 
 .error-message {
-  color: #e53935;
+  color: #ff6b6b;
   font-size: 0.9rem;
   margin-top: 0.5rem;
 }
@@ -174,7 +174,7 @@
 .checkout-btn.secondary {
   background: var(--bg-3);
   color: var(--text-2);
-  border: 2px solid var(--bg-3);
+  border: 2px solid #7a7a7a;
 }
 
 .checkout-btn.large {
@@ -198,7 +198,7 @@
 .checkout-pagamento-metodos button {
   padding: 1.3rem 1.1rem;
   border-radius: var(--radius-sm);
-  border: 2px solid var(--bg-3);
+  border: 2px solid #7a7a7a;
   background: var(--bg-2);
   color: var(--text-1);
   font-weight: 700;
@@ -254,8 +254,8 @@
 }
 
 .card-brand.visa { background: linear-gradient(135deg, #1a1f71, #002b8c); }
-.card-brand.mastercard { background: linear-gradient(135deg, #eb001b, #f79e1b); }
-.card-brand.amex { background: linear-gradient(135deg, #0077cc, #009ee0); }
+.card-brand.mastercard { background: linear-gradient(135deg, #eb001b, #f79e1b); color: #111; }
+.card-brand.amex { background: linear-gradient(135deg, #0077cc, #009ee0); color: #111; }
 
 .card-row {
   display: grid;
@@ -364,7 +364,7 @@
   width: 100%;
   padding: 1.3rem 1.6rem;
   border-radius: 50px;
-  border: 2px solid var(--bg-3);
+  border: 2px solid #7a7a7a;
   background: var(--bg-3);
   color: var(--text-1);
   font-weight: 700;
@@ -442,14 +442,14 @@
   margin-top: 1rem;
 }
 
-.checkout-sucesso .checkout-btn:nth-child(2) {
-  background: #2196f3;
+.checkout-sucesso .checkout-btn + .checkout-btn {
+  background: #0056b3;
   color: #fff;
-  box-shadow: 0 8px 25px rgba(33, 150, 243, 0.25);
+  box-shadow: 0 8px 25px rgba(0, 86, 179, 0.3);
 }
 
-.checkout-sucesso .checkout-btn:nth-child(2):hover {
-  background: #42a5f5;
+.checkout-sucesso .checkout-btn + .checkout-btn:hover {
+  background: #004494;
   transform: translateY(-3px);
 }
 
@@ -513,4 +513,125 @@
 .checkout-signup-link-button:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 3px;
+}
+
+/* Perfil e login: classes antes indefinidas */
+.checkout-card {
+  background: var(--bg-2);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.checkout-card h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.encomendas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.encomenda-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--bg-3);
+  border-radius: var(--radius-sm);
+}
+
+.ver-encomenda-btn {
+  min-height: 48px;
+  padding: 0.5rem 1.2rem;
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.ver-encomenda-btn:hover {
+  background: var(--primary);
+  color: #111;
+}
+
+.checkout-login-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Progresso do checkout como lista ordenada */
+ol.checkout-progress {
+  list-style: none;
+  padding: 0;
+}
+
+.checkout-step[aria-current="step"] {
+  background: var(--primary);
+  color: #111;
+}
+
+/* Formulário de cartão utilizável a 320–360px */
+@media (max-width: 480px) {
+  .checkout-form-left,
+  .checkout-resumo {
+    padding: 1.2rem;
+  }
+
+  .card-form {
+    padding: 1rem;
+  }
+
+  .card-input-wrapper input {
+    padding-right: 1rem;
+    letter-spacing: 1px;
+  }
+
+  .card-brand {
+    position: static;
+    display: inline-block;
+    margin-top: 0.5rem;
+    transform: none;
+  }
+
+  .checkout-login,
+  .checkout-sucesso {
+    padding: 2rem 1.2rem;
+  }
+
+  .checkout-card {
+    padding: 1.2rem;
+  }
+
+  .encomenda-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkout-page,
+  .checkout-login,
+  .checkout-sucesso {
+    animation: none;
+  }
+
+  .checkout-sucesso h1 {
+    animation: none;
+  }
+
+  .checkout-form-left:hover,
+  .checkout-resumo:hover,
+  .checkout-btn:hover {
+    transform: none;
+  }
 }

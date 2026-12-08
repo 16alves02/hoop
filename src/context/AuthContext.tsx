@@ -1,39 +1,50 @@
-import { useState, useContext, type ReactNode } from "react"
-import { AuthContext, type User } from "./AuthContextValue"
+import { useState, useContext, useEffect, type ReactNode } from "react"
+import { AuthContext, validarUserGuardado, type User } from "./AuthContextValue"
 import { ToastContext } from "./ToastContext"
 import { lerJsonStorage, escreverStorage, removerStorage } from "./storage"
-
-function validarUserGuardado(value: unknown): User | null {
-  if (typeof value !== "object" || value === null) return null
-
-  const user = value as Record<string, unknown>
-  const providers = ["google", "apple", "email", "outlook"]
-  if (
-    typeof user.nome !== "string" || !user.nome.trim()
-    || typeof user.email !== "string" || !user.email.trim()
-    || typeof user.provider !== "string" || !providers.includes(user.provider)
-  ) return null
-
-  return {
-    nome: user.nome,
-    email: user.email,
-    provider: user.provider as User["provider"],
-  }
-}
 
 // Este provider gere uma sessão demonstrativa; não existe autenticação real.
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useContext(ToastContext)
-  const [user, setUser] = useState<User | null>(() => {
-    const resultado = lerJsonStorage("hoop_user", validarUserGuardado, null)
-    return resultado.ok ? resultado.value : null
-  })
+  const [user, setUser] = useState<User | null>(null)
 
-  const login = (novoUser: User) => {
+  useEffect(() => {
+    const leitura = lerJsonStorage("hoop_user", validarUserGuardado, null)
+    // Sincronização única com o armazenamento externo após a hidratação.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setUser(leitura.value)
+    if (!leitura.ok) {
+      addToast("Não foi possível ler a sessão guardada neste dispositivo. A sessão fica apenas enquanto a página estiver aberta.", "error")
+    }
+    // Leitura única na montagem.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Sincroniza a sessão entre separadores: terminar sessão num termina nos outros.
+  useEffect(() => {
+    const aoMudarStorage = (evento: StorageEvent) => {
+      if (evento.key !== "hoop_user") return
+      if (evento.newValue === null) {
+        setUser(null)
+        return
+      }
+      try {
+        setUser(validarUserGuardado(JSON.parse(evento.newValue) as unknown))
+      } catch {
+        setUser(null)
+      }
+    }
+    window.addEventListener("storage", aoMudarStorage)
+    return () => window.removeEventListener("storage", aoMudarStorage)
+  }, [])
+
+  const login = (novoUser: User): boolean => {
     setUser(novoUser)
-    if (!escreverStorage("hoop_user", JSON.stringify(novoUser))) {
+    const guardado = escreverStorage("hoop_user", JSON.stringify(novoUser))
+    if (!guardado) {
       addToast("A sessão está ativa apenas nesta página: não foi possível guardá-la neste dispositivo.", "error")
     }
+    return guardado
   }
 
   const logout = (): boolean => {

@@ -2,15 +2,44 @@ import { useContext, useState } from "react"
 import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { AuthContext } from "../context/AuthContextValue"
 import { CarrinhoContext } from "../context/CarrinhoContext"
+import { isValidCheckoutCity } from "../context/checkoutAccess"
+import { normalizarTelemovelPortugues, validarEmail } from "../context/checkoutValidation"
 import { FaUser, FaCreditCard } from "react-icons/fa6"
-import { FaHome, FaCheckCircle } from "react-icons/fa"
+import { FaHouse, FaCircleCheck } from "react-icons/fa6"
+import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Checkout.css"
+import { formatPreco } from "../utils/preco"
 
 interface FormErrors {
+  nome?: string
+  email?: string
   morada?: string
   cidade?: string
   codigoPostal?: string
   telefone?: string
+}
+
+// Rascunho da entrega guardado apenas na sessão deste separador, para o
+// Voltar do browser não apagar o formulário. É removido ao concluir.
+const CHAVE_RASCUNHO_ENTREGA = "hoop_checkout_entrega_rascunho"
+
+function lerRascunhoEntrega(): Partial<{ morada: string; cidade: string; codigoPostal: string; telefone: string }> {
+  try {
+    const bruto = window.sessionStorage.getItem(CHAVE_RASCUNHO_ENTREGA)
+    if (!bruto) return {}
+    const parsed = JSON.parse(bruto) as unknown
+    if (typeof parsed !== "object" || parsed === null) return {}
+    const dados = parsed as Record<string, unknown>
+    const texto = (valor: unknown) => (typeof valor === "string" ? valor : "")
+    return {
+      morada: texto(dados.morada),
+      cidade: texto(dados.cidade),
+      codigoPostal: texto(dados.codigoPostal),
+      telefone: texto(dados.telefone),
+    }
+  } catch {
+    return {}
+  }
 }
 
 function CheckoutEntrega() {
@@ -23,15 +52,19 @@ function CheckoutEntrega() {
   const auth = useContext(AuthContext)
   const carrinho = useContext(CarrinhoContext)
 
-  // Estado do formulário, já pré-preenchido com nome e email do user autenticado
-  const [form, setForm] = useState(() => ({
-    nome: auth?.user?.nome ?? "",
-    email: auth?.user?.email ?? "",
-    morada: entregaAnterior?.morada ?? "",
-    cidade: entregaAnterior?.cidade ?? "",
-    codigoPostal: entregaAnterior?.codigoPostal ?? "",
-    telefone: entregaAnterior?.telefone ?? ""
-  }))
+  // Estado do formulário, já pré-preenchido com nome e email do user autenticado.
+  // Sem state de navegação, recupera o rascunho desta sessão do separador.
+  const [form, setForm] = useState(() => {
+    const rascunho = entregaAnterior ? {} : lerRascunhoEntrega()
+    return {
+      nome: auth?.user?.nome ?? "",
+      email: auth?.user?.email ?? "",
+      morada: entregaAnterior?.morada ?? rascunho.morada ?? "",
+      cidade: entregaAnterior?.cidade ?? rascunho.cidade ?? "",
+      codigoPostal: entregaAnterior?.codigoPostal ?? rascunho.codigoPostal ?? "",
+      telefone: entregaAnterior?.telefone ?? rascunho.telefone ?? ""
+    }
+  })
 
   // Estados para erros e para saber se o utilizador já mexeu num campo
   const [errors, setErrors] = useState<FormErrors>({})
@@ -46,10 +79,27 @@ function CheckoutEntrega() {
 
   const total = itens.reduce((acc, item) => acc + item.preco * item.quantidade, 0)
 
+  const guardarRascunho = (dados: typeof form) => {
+    try {
+      window.sessionStorage.setItem(CHAVE_RASCUNHO_ENTREGA, JSON.stringify({
+        morada: dados.morada,
+        cidade: dados.cidade,
+        codigoPostal: dados.codigoPostal,
+        telefone: dados.telefone,
+      }))
+    } catch {
+      // Sem sessionStorage, o formulário continua a funcionar nesta página.
+    }
+  }
+
   // Atualiza o estado do formulário e marca o campo como touched
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
-    setForm(prev => ({ ...prev, [name]: value }))
+    setForm(prev => {
+      const seguinte = { ...prev, [name]: value }
+      guardarRascunho(seguinte)
+      return seguinte
+    })
     setTouched(prev => ({ ...prev, [name]: true }))
 
     // Se o campo tinha erro, limpo-o quando o utilizador começa a escrever
@@ -62,6 +112,14 @@ function CheckoutEntrega() {
   const validateForm = (): FormErrors => {
     const newErrors: FormErrors = {}
 
+    if (!form.nome.trim()) {
+      newErrors.nome = "O nome da sessão demonstrativa está em falta. Termina a sessão e volta a iniciar."
+    }
+
+    if (!validarEmail(form.email)) {
+      newErrors.email = "O email da sessão demonstrativa é inválido. Termina a sessão e volta a iniciar."
+    }
+
     if (!form.morada.trim()) {
       newErrors.morada = "A morada é obrigatória"
     } else if (form.morada.trim().length < 5) {
@@ -70,21 +128,20 @@ function CheckoutEntrega() {
 
     if (!form.cidade.trim()) {
       newErrors.cidade = "A cidade é obrigatória"
-    } else if (!/^[a-zA-ZÀ-ú\s-]+$/.test(form.cidade.trim())) {
-      newErrors.cidade = "Cidade inválida (apenas letras, espaços e hífenes)"
+    } else if (!isValidCheckoutCity(form.cidade)) {
+      newErrors.cidade = "Cidade inválida. Verifique os caracteres introduzidos"
     }
 
-    const cpRegex = /^\d{4}-\d{3}$/
+    const cpRegex = /^[1-9]\d{3}-\d{3}$/
     if (!form.codigoPostal.trim()) {
       newErrors.codigoPostal = "O código postal é obrigatório"
     } else if (!cpRegex.test(form.codigoPostal.trim())) {
       newErrors.codigoPostal = "Formato inválido. Use 0000-000"
     }
 
-    const phoneRegex = /^[9][0-9]{8}$/
     if (!form.telefone.trim()) {
       newErrors.telefone = "O telefone é obrigatório"
-    } else if (!phoneRegex.test(form.telefone.trim().replace(/\s/g, ""))) {
+    } else if (!/^9\d{8}$/.test(normalizarTelemovelPortugues(form.telefone))) {
       newErrors.telefone = "Telemóvel inválido. Deve começar por 9 e ter 9 dígitos"
     }
 
@@ -100,8 +157,17 @@ function CheckoutEntrega() {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
 
+      const ordemCampos = ["nome", "email", "morada", "cidade", "codigoPostal", "telefone"] as const
+      const primeiroInvalido = ordemCampos.find(campo => validationErrors[campo])
+      if (primeiroInvalido) {
+        const idCampo = primeiroInvalido === "nome" ? "nome-entrega" : primeiroInvalido === "email" ? "email-entrega" : primeiroInvalido
+        document.getElementById(idCampo)?.focus()
+      }
+
       // Marco todos os campos como touched para mostrar os erros todos
       setTouched({
+        nome: true,
+        email: true,
         morada: true,
         cidade: true,
         codigoPostal: true,
@@ -110,8 +176,10 @@ function CheckoutEntrega() {
       return
     }
 
-    // Transporta os dados apenas durante este checkout; não os guarda no localStorage.
-    navigate("/checkout/pagamento", { state: { entrega: form } })
+    // Transporta os dados apenas durante este checkout; o rascunho fica
+    // apenas na sessão deste separador e é removido ao concluir.
+    guardarRascunho(form)
+    navigate("/checkout/pagamento", { state: { entrega: { ...form, telefone: normalizarTelemovelPortugues(form.telefone) } } })
   }
 
   // Formata automaticamente o código postal enquanto o utilizador escreve
@@ -124,34 +192,68 @@ function CheckoutEntrega() {
   }
 
   // Garante que o telefone só tem números e no máximo 9 dígitos
-  const formatTelefone = (value: string) => {
-    const digits = value.replace(/\D/g, "")
-    return digits.slice(0, 9)
-  }
+  const formatTelefone = (value: string) => normalizarTelemovelPortugues(value).slice(0, 9)
 
   return (
     <div className="checkout-page">
 
       {/* Barra de progresso do checkout */}
-      <div className="checkout-progress" role="group" aria-label="Etapa 2 de 4: dados de entrega">
-        <div className="checkout-step ativo" aria-hidden="true"><FaUser /></div>
-        <div className="checkout-step ativo" aria-hidden="true"><FaHome /></div>
-        <div className="checkout-step" aria-hidden="true"><FaCreditCard /></div>
-        <div className="checkout-step" aria-hidden="true"><FaCheckCircle /></div>
-      </div>
+      <ol className="checkout-progress" aria-label="Etapa 2 de 4: dados de entrega">
+        <li className="checkout-step ativo"><span className="sr-only">Sessão</span><FaUser aria-hidden="true" /></li>
+        <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Entrega</span><FaHouse aria-hidden="true" /></li>
+        <li className="checkout-step"><span className="sr-only">Pagamento</span><FaCreditCard aria-hidden="true" /></li>
+        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCircleCheck aria-hidden="true" /></li>
+      </ol>
 
       <div className="checkout-entrega-container">
 
         {/* Coluna esquerda – formulário de entrega */}
         <div className="checkout-form-left">
           <h1>Dados de Entrega</h1>
-          <p role="note">Projeto académico: estes dados são usados apenas nesta simulação, não são guardados e não são enviados para um serviço de entrega.</p>
+          <p>Projeto académico: estes dados são usados apenas nesta simulação e não são enviados para um serviço de entrega. Um rascunho fica guardado apenas na sessão deste separador até concluíres ou fechares o separador.</p>
 
           <form className="checkout-form-content" onSubmit={handleSubmit} noValidate>
 
+            {/* Identidade da sessão demonstrativa (só leitura) */}
+            <div className="checkout-form-group">
+              <label htmlFor="nome-entrega">Nome *</label>
+              <input
+                id="nome-entrega"
+                name="nome"
+                type="text"
+                autoComplete="name"
+                value={form.nome}
+                readOnly
+                aria-invalid={Boolean(touched.nome && errors.nome)}
+                aria-describedby={touched.nome && errors.nome ? "erro-nome" : undefined}
+                className={touched.nome && errors.nome ? "error" : ""}
+              />
+              {touched.nome && errors.nome && (
+                <span id="erro-nome" className="error-message" role="alert">{errors.nome}</span>
+              )}
+            </div>
+
+            <div className="checkout-form-group">
+              <label htmlFor="email-entrega">Email *</label>
+              <input
+                id="email-entrega"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={form.email}
+                readOnly
+                aria-invalid={Boolean(touched.email && errors.email)}
+                aria-describedby={touched.email && errors.email ? "erro-email" : undefined}
+                className={touched.email && errors.email ? "error" : ""}
+              />
+              {touched.email && errors.email && (
+                <span id="erro-email" className="error-message" role="alert">{errors.email}</span>
+              )}
+            </div>
+
             {/* Morada */}
             <div className="checkout-form-group">
-              <label htmlFor="morada">Morada completa</label>
+              <label htmlFor="morada">Morada completa *</label>
               <input
                 id="morada"
                 name="morada"
@@ -172,7 +274,7 @@ function CheckoutEntrega() {
 
             {/* Cidade */}
             <div className="checkout-form-group">
-              <label htmlFor="cidade">Cidade</label>
+              <label htmlFor="cidade">Cidade *</label>
               <input
                 id="cidade"
                 name="cidade"
@@ -193,7 +295,7 @@ function CheckoutEntrega() {
 
             {/* Código Postal */}
             <div className="checkout-form-group">
-              <label htmlFor="codigoPostal">Código postal</label>
+              <label htmlFor="codigoPostal">Código postal *</label>
               <input
                 id="codigoPostal"
                 name="codigoPostal"
@@ -205,7 +307,11 @@ function CheckoutEntrega() {
                 value={formatCodigoPostal(form.codigoPostal)}
                 onChange={(e) => {
                   const formatted = formatCodigoPostal(e.target.value)
-                  setForm(prev => ({ ...prev, codigoPostal: formatted }))
+                  setForm(prev => {
+                    const seguinte = { ...prev, codigoPostal: formatted }
+                    guardarRascunho(seguinte)
+                    return seguinte
+                  })
                   setTouched(prev => ({ ...prev, codigoPostal: true }))
                   setErrors(prev => ({ ...prev, codigoPostal: undefined }))
                 }}
@@ -220,7 +326,7 @@ function CheckoutEntrega() {
 
             {/* Telefone */}
             <div className="checkout-form-group">
-              <label htmlFor="telefone">Telemóvel</label>
+              <label htmlFor="telefone">Telemóvel *</label>
               <input
                 id="telefone"
                 name="telefone"
@@ -232,12 +338,16 @@ function CheckoutEntrega() {
                 value={formatTelefone(form.telefone)}
                 onChange={(e) => {
                   const formatted = formatTelefone(e.target.value)
-                  setForm(prev => ({ ...prev, telefone: formatted }))
+                  setForm(prev => {
+                    const seguinte = { ...prev, telefone: formatted }
+                    guardarRascunho(seguinte)
+                    return seguinte
+                  })
                   setTouched(prev => ({ ...prev, telefone: true }))
                   setErrors(prev => ({ ...prev, telefone: undefined }))
                 }}
                 required
-                maxLength={9}
+                maxLength={16}
                 className={touched.telefone && errors.telefone ? "error" : ""}
               />
               {touched.telefone && errors.telefone && (
@@ -270,14 +380,14 @@ function CheckoutEntrega() {
             {itens.map(item => (
               <div key={`${item.id}-${item.tamanho ?? "sem-tamanho"}`} className="resumo-item">
                 <div className="resumo-item-info">
-                  <img src={item.imagens[0]} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" />
+                  <OptimizedImage src={item.imagens[0] ?? ""} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" sizes="80px" />
                   <div>
                     <p className="resumo-nome">{item.nome}</p>
                     <p className="resumo-quantidade">Qty: {item.quantidade}</p>
                   </div>
                 </div>
                 <p className="resumo-preco">
-                  €{(item.preco * item.quantidade).toFixed(2)}
+                  {formatPreco((item.preco * item.quantidade))}
                 </p>
               </div>
             ))}
@@ -285,7 +395,7 @@ function CheckoutEntrega() {
 
           <div className="resumo-total">
             <span>Total</span>
-            <strong>€{total.toFixed(2)}</strong>
+            <strong>{formatPreco(total)}</strong>
           </div>
         </div>
       </div>
