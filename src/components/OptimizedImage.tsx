@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { ImgHTMLAttributes, SyntheticEvent } from "react"
 import { DEFAULT_RESPONSIVE_WIDTHS, optimizedImageUrl, responsiveImageSrcSet } from "../utils/imageCdn"
 
@@ -17,6 +17,10 @@ function OptimizedImage({
   ...imageProps
 }: OptimizedImageProps) {
   const [useOriginal, setUseOriginal] = useState(false)
+
+  useEffect(() => {
+    setUseOriginal(false)
+  }, [src])
   const isLocalImage = src.startsWith("/") && !src.startsWith("//")
   const useCdn = isLocalImage && !useOriginal
   const fallbackWidth = widths[widths.length - 1] ?? 640
