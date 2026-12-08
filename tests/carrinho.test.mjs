@@ -44,7 +44,29 @@ test("conta unidades, não linhas", () => {
   assert.equal(contarItensCarrinho(itens), 2)
 })
 
-test("descarta registos inválidos do armazenamento", () => {
-  assert.deepEqual(validarCarrinhoGuardado([produto, { ...produto, quantidade: 2 }, null]), [{ ...produto, quantidade: 2 }])
+test("normaliza registos guardados com base no catálogo e descarta dados inválidos", () => {
+  const result = validarCarrinhoGuardado([
+    produto,
+    { ...produto, nome: "Nome adulterado", preco: -1, quantidade: 2 },
+    { ...produto, id: 9999, quantidade: 1 },
+    { ...produto, quantidade: 0 },
+    null,
+  ])
+
+  assert.equal(result.length, 1)
+  assert.equal(result[0].id, produto.id)
+  assert.equal(result[0].quantidade, 2)
+  assert.notEqual(result[0].nome, "Nome adulterado")
+})
+
+test("rejeita tamanhos que não existem no produto", () => {
+  const result = validarCarrinhoGuardado([{ ...produto, quantidade: 1, tamanho: "tamanho-inválido" }])
+  assert.deepEqual(result, [])
+})
+
+test("limita quantidades e impede ultrapassar o máximo ao adicionar", () => {
+  const inicial = [{ ...produto, quantidade: 99 }]
+  assert.equal(adicionarItemCarrinho(inicial, produto)[0].quantidade, 99)
+  assert.deepEqual(atualizarQuantidadeCarrinho(inicial, produto.id, 100), inicial)
 })
 
