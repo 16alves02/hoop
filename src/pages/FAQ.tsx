@@ -7,9 +7,9 @@ interface Pergunta {
 }
 const perguntas: Pergunta[] = [
   {
-    pergunta: "Os produtos da HOOP são mesmo originais?",
+    pergunta: "Os produtos apresentados são exemplos reais?",
     resposta:
-      "Sim. Todo o catálogo da HOOP é composto por produtos 100% originais. Apesar de ser um projeto académico, o objetivo é recriar a experiência de uma loja real com artigos autênticos de basquetebol."
+      "O catálogo apresenta artigos e marcas de basquetebol para demonstrar uma experiência de e-commerce. A HOOP é um projeto académico: não vende produtos, não confirma autenticidade nem garante disponibilidade."
   },
   {
     pergunta: "A HOOP envia encomendas reais?",
@@ -19,7 +19,7 @@ const perguntas: Pergunta[] = [
   {
     pergunta: "Como é que o carrinho de compras funciona?",
     resposta:
-      "O carrinho usa o localStorage do teu navegador para guardar os produtos. Mesmo que feches o site ou atualizes a página, os itens continuam lá até os removeres manualmente."
+      "Quando o armazenamento local do navegador está disponível, o carrinho é guardado neste dispositivo e pode manter-se após fechares ou atualizares o site. Se o armazenamento estiver bloqueado ou for limpo, os itens podem não persistir; nesse caso, a app avisa-te e mantém o carrinho apenas enquanto a página estiver aberta."
   },
   {
     pergunta: "Posso mesmo finalizar uma compra?",
@@ -29,7 +29,7 @@ const perguntas: Pergunta[] = [
   {
     pergunta: "Consigo alterar quantidades ou remover produtos?",
     resposta:
-      "Sim. No carrinho podes aumentar, diminuir ou remover produtos sempre que quiseres. Tudo funciona como numa loja real, só não há transações verdadeiras."
+      "Sim. Podes aumentar, diminuir ou remover produtos no carrinho. A persistência das alterações depende de o navegador permitir o armazenamento local. O processo continua a ser apenas uma simulação, sem transações reais."
   },
   {
     pergunta: "A HOOP é uma loja oficial?",
