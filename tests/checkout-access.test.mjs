@@ -41,6 +41,19 @@ test("rejeita acesso direto, totais inválidos e dados de entrega incompletos", 
   assert.equal(isCheckoutSuccessState({ totalPago: 42.5, entrega: {} }), false)
 })
 
+test("filtra o histórico para manter apenas registos válidos", () => {
+  const valid = { id: "ORD-1", data: "08/12/2026", total: 25.5, itens: 2, status: "simulada" }
+  const result = validarHistoricoEncomendas([
+    valid,
+    { ...valid, total: Number.NaN },
+    { ...valid, itens: -1 },
+    { ...valid, status: "inventado" },
+    null,
+  ])
+
+  assert.deepEqual(result, [valid])
+})
+
 test("isola o histórico por conta e normaliza o email", () => {
   assert.equal(
     getOrderHistoryStorageKey(" Pessoa@Example.com "),
