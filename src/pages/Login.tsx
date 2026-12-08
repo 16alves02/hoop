@@ -32,11 +32,9 @@ function Login() {
       provider,
     }
 
-    // Atualiza o contexto com o user
-    login(fakeUser)
-
-    // Mostra mensagem de boas-vindas
-    addToast(`Bem-vindo de volta, ${fakeUser.nome}!`, "success")
+    // Atualiza o contexto e confirma sucesso apenas se a sessão ficou guardada.
+    const guardado = login(fakeUser)
+    if (guardado) addToast(`Bem-vindo de volta, ${fakeUser.nome}!`, "success")
 
     // Volta para a página anterior (ex: perfil, home)
     navigate(-1)
