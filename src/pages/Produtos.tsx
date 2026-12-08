@@ -4,10 +4,11 @@ import { produtos } from "../data/produtos"
 import ProdutoCard from "../components/ProdutoCard"
 import "../styles/Produtos.css"
 import { getPaginationItems } from "../context/pagination"
+import { getAvailableProductTypes, isNewProduct, isPromotionalProduct, matchesProductType } from "../context/productFilters"
 
 const ITENS_POR_PAGINA = 20
 
-const tiposDisponiveis = ["todos", "camisola", "sapatilha", "bola", "acessorio"]
+const tiposDisponiveis = getAvailableProductTypes(produtos)
 const generosDisponiveis = ["homem", "mulher", "criança"]
 const tamanhosDisponiveis = [
   "S", "M", "L", "XL", "XXL", "XXXL",
@@ -132,7 +133,7 @@ function Produtos() {
   const produtosFiltrados = useMemo(() => {
     let lista = [...produtos]
 
-    if (tipoParam !== "todos") lista = lista.filter(p => p.tipo === tipoParam)
+    if (tipoParam !== "todos") lista = lista.filter(p => matchesProductType(p, tipoParam))
     if (marcaParam !== "todos") lista = lista.filter(p => p.marca === marcaParam)
     if (equipaParam !== "todos") lista = lista.filter(p => p.equipa === equipaParam)
     if (jogadorParam !== "todos") lista = lista.filter(p => p.jogador === jogadorParam)
@@ -161,11 +162,11 @@ function Produtos() {
     }
 
     if (novidadeParam === "sim") {
-      lista = lista.filter(p => /protro|2025|novo/i.test(p.nome))
+      lista = lista.filter(isNewProduct)
     }
 
     if (promocaoParam === "sim") {
-      lista = lista.filter(p => p.preco < 120)
+      lista = lista.filter(isPromotionalProduct)
     }
 
     const ordenados = [...lista]
@@ -267,7 +268,7 @@ function Produtos() {
                       onChange={() => atualizarFiltro("tipo", tipo)}
                     />
                     <span>
-                      {tipo.charAt(0).toUpperCase() + tipo.slice(1)}
+                      {{ camisola: "Camisolas", sapatilhas: "Sapatilhas", equipamento: "Equipamento", lifestyle: "Lifestyle", acessorio: "Acessórios" }[tipo] ?? tipo.charAt(0).toUpperCase() + tipo.slice(1)}
                       {" "}
                       ({contagens.tipos[tipo] ?? 0})
                     </span>
