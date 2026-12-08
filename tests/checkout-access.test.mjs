@@ -30,7 +30,7 @@ test("rejeita dados de entrega ausentes ou incompletos", () => {
   assert.equal(isCheckoutDelivery({ ...entrega, email: "email-invalido" }), false)
 })
 
-test("aceita apenas estado de sucesso com total finito e entrega completa", () => {
+test("aceita localidades com acentos, apóstrofos, pontos e números", () => {\n  assert.equal(isCheckoutDelivery({ ...entrega, cidade: "L'Água" }), true)\n  assert.equal(isCheckoutDelivery({ ...entrega, cidade: "São João 2" }), true)\n})\n\ntest("rejeita localidades demasiado curtas ou com símbolos inválidos", () => {\n  assert.equal(isCheckoutDelivery({ ...entrega, cidade: "A" }), false)\n  assert.equal(isCheckoutDelivery({ ...entrega, cidade: "Coimbra!" }), false)\n})\n\ntest("aceita apenas estado de sucesso com total finito e entrega completa", () => {
   assert.equal(isCheckoutSuccessState({ totalPago: 42.5, entrega }), true)
   assert.equal(isCheckoutSuccessState({ totalPago: 0, entrega }), true)
 })
