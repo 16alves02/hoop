@@ -2,7 +2,7 @@ import "../styles/Privacidade.css"
 
 function Privacidade() {
   return (
-    // Serve para deixar claro que a HOOP é um projeto académico e não recolhe dados reais
+    // Explica os dados usados localmente e as limitações da demonstração.
     <div className="privacidade-page">
       <h1 className="privacidade-titulo">Política de Privacidade</h1>
 
