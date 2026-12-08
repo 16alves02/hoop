@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useState, useEffect, type ReactNode } from "react"
+import { createContext, useState, useEffect, useContext, useRef, type ReactNode } from "react"
 import type { Produto } from "../data/produtos"
+import { ToastContext } from "./ToastContext"
+import { lerJsonStorage, escreverStorage } from "./storage"
 import {
   adicionarAosFavoritos,
   removerDosFavoritos,
@@ -24,19 +26,22 @@ export const FavoritosContext = createContext<FavoritosContextType>({
 })
 
 export const FavoritosProvider = ({ children }: { children: ReactNode }) => {
+  const { addToast } = useContext(ToastContext)
+  const avisoStorageRef = useRef(false)
   const [favoritos, setFavoritos] = useState<Produto[]>(() => {
-    try {
-      const guardado = localStorage.getItem("hoop_favoritos")
-      return guardado ? validarFavoritosGuardados(JSON.parse(guardado)) : []
-    } catch {
-      localStorage.removeItem("hoop_favoritos")
-      return []
-    }
+    const resultado = lerJsonStorage("hoop_favoritos", validarFavoritosGuardados, [])
+    return resultado.ok ? resultado.value : []
   })
 
   useEffect(() => {
-    localStorage.setItem("hoop_favoritos", JSON.stringify(favoritos))
-  }, [favoritos])
+    const guardado = escreverStorage("hoop_favoritos", JSON.stringify(favoritos))
+    if (!guardado && !avisoStorageRef.current) {
+      avisoStorageRef.current = true
+      addToast("Não foi possível guardar os favoritos neste dispositivo. As alterações mantêm-se apenas enquanto a página estiver aberta.", "error")
+    } else if (guardado) {
+      avisoStorageRef.current = false
+    }
+  }, [favoritos, addToast])
 
   const adicionarFavorito = (produto: Produto) => {
     setFavoritos(prev => adicionarAosFavoritos(prev, produto))
