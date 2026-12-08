@@ -1,38 +1,48 @@
-import { useState, type ReactNode } from "react"
+import { useState, useContext, type ReactNode } from "react"
 import { AuthContext, type User } from "./AuthContextValue"
+import { ToastContext } from "./ToastContext"
+import { lerJsonStorage, escreverStorage, removerStorage } from "./storage"
 
-// Provider responsável por gerir a autenticação em toda a app
-// Basicamente guarda o user no estado e no localStorage para não desaparecer quando o utilizador fecha o site
+function validarUserGuardado(value: unknown): User | null {
+  if (typeof value !== "object" || value === null) return null
+
+  const user = value as Record<string, unknown>
+  const providers = ["google", "apple", "email", "outlook"]
+  if (
+    typeof user.nome !== "string" || !user.nome.trim()
+    || typeof user.email !== "string" || !user.email.trim()
+    || typeof user.provider !== "string" || !providers.includes(user.provider)
+  ) return null
+
+  return {
+    nome: user.nome,
+    email: user.email,
+    provider: user.provider as User["provider"],
+  }
+}
+
+// Este provider gere uma sessão demonstrativa; não existe autenticação real.
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-
-  // Estado do user, inicializado logo a partir do localStorage
-  // Uso a função dentro do useState para só correr isto uma vez no arranque
+  const { addToast } = useContext(ToastContext)
   const [user, setUser] = useState<User | null>(() => {
-    try {
-      const stored = localStorage.getItem("hoop_user")
-      return stored ? JSON.parse(stored) : null
-    } catch (error) {
-      // Se der erro a ler o JSON, limpo o localStorage para evitar cenas estranhas
-      console.error("Erro ao ler user do localStorage", error)
-      localStorage.removeItem("hoop_user")
-      return null
-    }
+    const resultado = lerJsonStorage("hoop_user", validarUserGuardado, null)
+    return resultado.ok ? resultado.value : null
   })
 
-  // Função de login, guarda o user no estado e no localStorage
-  // Aqui não há autenticação real, é só simulação para o projeto
-  const login = (user: User) => {
-    setUser(user)
-    localStorage.setItem("hoop_user", JSON.stringify(user))
+  const login = (novoUser: User) => {
+    setUser(novoUser)
+    if (!escreverStorage("hoop_user", JSON.stringify(novoUser))) {
+      addToast("A sessão está ativa apenas nesta página: não foi possível guardá-la neste dispositivo.", "error")
+    }
   }
 
-  // Função de logout, limpa tudo e volta ao estado inicial
   const logout = () => {
     setUser(null)
-    localStorage.removeItem("hoop_user")
+    if (!removerStorage("hoop_user")) {
+      addToast("A sessão terminou nesta página, mas o dispositivo não permitiu limpar os dados guardados.", "error")
+    }
   }
 
-  // O provider expõe o user, as funções e um booleano simples para saber se está autenticado
   return (
     <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>
       {children}
