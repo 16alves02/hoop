@@ -7,6 +7,7 @@
     "equipa": "Philadelphia 76ers",
     "marca": "Mitchell & Ness",
     "preco": 319.99,
+    "precoOriginal": 399.99,
     "categoria": "NBA Vintage Jerseys",
     "imagens": [
       "/img/mitchell-and-ness/camisolas/ai/Allen Iverson Philadelphia 76ers White 2000 NBA All-Star Game Authentic Jersey - 1.avif",
@@ -177,6 +178,7 @@
     "equipa": "Los Angeles Lakers",
     "marca": "Nike",
     "preco": 249.99,
+    "precoOriginal": 312.49,
     "categoria": "NBA Jerseys",
     "imagens": [
       "/img/nike/camisolas/lakers/kobe-bryant/camisola-nike-los-angeles-lakers-authentic-icon-edition-kobe-bryant-amarelo-0.webp",
@@ -300,6 +302,7 @@
     "jogador": "LeBron James",
     "marca": "Nike",
     "preco": 119.99,
+    "precoOriginal": 149.99,
     "categoria": "Performance Basketball",
     "imagens": [
       "/img/nike/sapatilhas/lebron/sapatilhas-nike-lebron-nxxt-genisus-qs-branco-0.webp",

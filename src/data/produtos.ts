@@ -20,6 +20,7 @@ export interface Produto {
   cores?: string[] // alguns produtos têm variações de cor
   novidade?: boolean // flag simples para destacar produtos novos
   promocao?: boolean // flag para mostrar badge de promoção
+  precoOriginal?: number // preço anterior, apenas em produtos em promoção
   reviews?: {
     nome: string
     data: string
