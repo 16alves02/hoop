@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useState, useEffect, useContext, useRef, type ReactNode } from "react"
-import type { Produto } from "../data/produtos"
+import { produtos, type Produto } from "../data/produtos"
 import { ToastContext } from "./ToastContext"
 import { lerJsonStorage, escreverStorage } from "./storage"
 import {
@@ -29,7 +29,7 @@ export const FavoritosProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useContext(ToastContext)
   const avisoStorageRef = useRef(false)
   const [favoritos, setFavoritos] = useState<Produto[]>(() => {
-    const resultado = lerJsonStorage("hoop_favoritos", validarFavoritosGuardados, [])
+    const resultado = lerJsonStorage("hoop_favoritos", value => validarFavoritosGuardados(value, produtos), [])
     return resultado.ok ? resultado.value : []
   })
 
