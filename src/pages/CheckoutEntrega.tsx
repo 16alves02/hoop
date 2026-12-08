@@ -71,8 +71,8 @@ function CheckoutEntrega() {
 
     if (!form.cidade.trim()) {
       newErrors.cidade = "A cidade é obrigatória"
-    } else if (!/^[a-zA-ZÀ-ú\s-]+$/.test(form.cidade.trim())) {
-      newErrors.cidade = "Cidade inválida (apenas letras, espaços e hífenes)"
+    } else if (!isValidCheckoutCity(form.cidade)) {
+      newErrors.cidade = "Cidade inválida. Verifique os caracteres introduzidos"
     }
 
     const cpRegex = /^\d{4}-\d{3}$/
