@@ -305,6 +305,7 @@ function Produtos() {
                 <div className="filtro-tamanhos">
                   {tamanhosDisponiveis.map(t => (
                     <button
+                      type="button"
                       key={t}
                       className={`filtro-tamanho-btn ${tamanhoParams.includes(t) ? "ativo" : ""}`}
                       onClick={() => toggleMultiFiltro("tamanho", t, tamanhoParams)}
@@ -420,6 +421,7 @@ function Produtos() {
                 <div className="filtro-cores-grid">
                   {todasCores.map(cor => (
                     <button
+                      type="button"
                       key={cor}
                       className={`filtro-cor-btn ${corParams.includes(cor) ? "ativo" : ""}`}
                       style={{
