@@ -114,7 +114,7 @@ function CheckoutPagamento() {
     const chaveHistorico = getOrderHistoryStorageKey(entrega.email)
     const leitura = lerStorage(chaveHistorico)
     if (!leitura.ok) {
-      addToast("A simulação terminou, mas o dispositivo não permitiu guardar o histórico de encomendas.", "error")
+      addToast("Não foi possível guardar o histórico. A simulação não foi concluída e o carrinho foi mantido.", "error")
       return false
     }
 
@@ -140,17 +140,14 @@ function CheckoutPagamento() {
       JSON.stringify([novaEncomenda, ...historicoAtual].slice(0, 10)),
     )
     if (!guardado) {
-      addToast("A simulação terminou, mas não foi possível guardar o histórico neste dispositivo.", "error")
+      addToast("Não foi possível guardar o histórico. A simulação não foi concluída e o carrinho foi mantido.", "error")
     }
     return guardado
   }
 
   const concluirCompra = () => {
     const historicoGuardado = registarEncomenda()
-    if (!historicoGuardado) {
-      addToast("O carrinho foi mantido. Permite o armazenamento local no navegador e tenta concluir a simulação novamente.", "error")
-      return
-    }
+    if (!historicoGuardado) return
 
     limparCarrinho()
     navigate("/checkout/sucesso", { state: { totalPago: total, entrega } })
