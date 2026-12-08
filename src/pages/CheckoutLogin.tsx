@@ -56,17 +56,17 @@ function CheckoutLogin() {
         </button>
 
         {/* Login rápido com Apple */}
-        <button className="checkout-login-btn" onClick={() => handleLogin("apple")}>
+        <button type="button" className="checkout-login-btn" onClick={() => handleLogin("apple")}>
           <FaApple size={22} /> Continuar com Apple
         </button>
 
         {/* Login rápido com Outlook */}
-        <button className="checkout-login-btn" onClick={() => handleLogin("outlook")}>
+        <button type="button" className="checkout-login-btn" onClick={() => handleLogin("outlook")}>
           <FaMicrosoft size={22} /> Continuar com Outlook
         </button>
 
         {/* Login rápido com Email */}
-        <button className="checkout-login-btn" onClick={() => handleLogin("email")}>
+        <button type="button" className="checkout-login-btn" onClick={() => handleLogin("email")}>
           <MdEmail size={22} /> Continuar com Email
         </button>
 
