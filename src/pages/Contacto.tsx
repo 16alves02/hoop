@@ -15,15 +15,25 @@ function Contacto() {
   // Atualiza o estado sempre que o utilizador escreve num campo
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
+    setSimulacaoConcluida(false)
   }
 
   // Quando o utilizador pede para simular a submissão
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Validação básica: todos os campos obrigatórios
-    if (!formData.nome || !formData.email || !formData.mensagem) {
-      addToast("Preenche todos os campos!", "error")
+    // Validar valores normalizados, não apenas strings que podem conter espaços.
+    const nome = formData.nome.trim()
+    const email = formData.email.trim()
+    const mensagem = formData.mensagem.trim()
+
+    if (!nome || !email || !mensagem) {
+      addToast("Preenche todos os campos com valores válidos.", "error")
+      return
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      addToast("Introduz um endereço de email válido.", "error")
       return
     }
 
@@ -36,8 +46,6 @@ function Contacto() {
     // Limpo o formulário
     setFormData({ nome: "", email: "", mensagem: "" })
 
-    // Escondo o aviso da simulação passado uns segundos
-    setTimeout(() => setSimulacaoConcluida(false), 5000)
   }
 
   return (
