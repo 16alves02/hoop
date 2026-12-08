@@ -31,7 +31,7 @@ function CheckoutLogin() {
 
   // Caso o utilizador queira criar conta em vez de login rápido
   const handleSignup = () => {
-    navigate("/signup")
+    navigate("/signup", { state: { returnTo: "/checkout/entrega" } })
   }
 
   return (
@@ -46,11 +46,12 @@ function CheckoutLogin() {
       </div>
 
       <h1 className="checkout-titulo">Inicia Sessão ou Regista-te</h1>
+      <p role="note">Projeto académico: estas opções criam apenas uma sessão fictícia. Não existe autenticação com Google, Apple, Outlook ou email.</p>
 
       <div className="checkout-login-content">
 
         {/* Login rápido com Google */}
-        <button className="checkout-login-btn" onClick={() => handleLogin("google")}>
+        <button type="button" className="checkout-login-btn" onClick={() => handleLogin("google")}>
           <FcGoogle size={22} /> Continuar com Google
         </button>
 
