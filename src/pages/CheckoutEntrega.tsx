@@ -5,6 +5,7 @@ import { CarrinhoContext } from "../context/CarrinhoContext"
 import { isValidCheckoutCity } from "../context/checkoutAccess"
 import { FaUser, FaCreditCard } from "react-icons/fa6"
 import { FaHome, FaCheckCircle } from "react-icons/fa"
+import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Checkout.css"
 
 interface FormErrors {
@@ -271,7 +272,7 @@ function CheckoutEntrega() {
             {itens.map(item => (
               <div key={`${item.id}-${item.tamanho ?? "sem-tamanho"}`} className="resumo-item">
                 <div className="resumo-item-info">
-                  <img src={item.imagens[0]} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" />
+                  <OptimizedImage src={item.imagens[0]} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" sizes="80px" />
                   <div>
                     <p className="resumo-nome">{item.nome}</p>
                     <p className="resumo-quantidade">Qty: {item.quantidade}</p>
