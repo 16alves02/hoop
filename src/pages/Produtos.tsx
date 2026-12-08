@@ -36,11 +36,10 @@ function Produtos() {
   const novidadeParam = searchParams.get("novidade") || "todos"
   const promocaoParam = searchParams.get("promocao") || "todos"
   const ordenacaoParam = searchParams.get("ordenar") || "relevancia"
-  const paginaParam = parseInt(searchParams.get("pagina") || "1", 10)
+  const paginaParam = Number(searchParams.get("pagina") ?? "1")
 
   /* UI STATE (não influencia filtros) */
 
-  const [paginaAtual, setPaginaAtual] = useState(paginaParam)
   const [mobileFiltrosOpen, setMobileFiltrosOpen] = useState(false)
 
   const [seccoesAbertas, setSeccoesAbertas] = useState<Set<string>>(
@@ -116,7 +115,6 @@ function Produtos() {
     }
 
     params.set("pagina", "1")
-    setPaginaAtual(1)
     setSearchParams(params)
   }
 
@@ -194,6 +192,8 @@ function Produtos() {
   /* PAGINAÇÃO */
 
   const totalPaginas = Math.ceil(produtosFiltrados.length / ITENS_POR_PAGINA)
+  const paginaSolicitada = Number.isSafeInteger(paginaParam) && paginaParam > 0 ? paginaParam : 1
+  const paginaAtual = Math.min(paginaSolicitada, Math.max(totalPaginas, 1))
 
   const produtosPaginados = produtosFiltrados.slice(
     (paginaAtual - 1) * ITENS_POR_PAGINA,
@@ -202,7 +202,6 @@ function Produtos() {
 
   const mudarPagina = (p: number) => {
     if (p < 1 || p > totalPaginas) return
-    setPaginaAtual(p)
     const params = new URLSearchParams(searchParams)
     params.set("pagina", String(p))
     setSearchParams(params)
@@ -211,7 +210,6 @@ function Produtos() {
 
   const resetFiltros = () => {
     setSearchParams({})
-    setPaginaAtual(1)
   }
 
   /* RENDER */
