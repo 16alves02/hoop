@@ -48,7 +48,7 @@ function Perfil() {
 
   return (
     <div className="checkout-page" style={{ maxWidth: "900px", margin: "0 auto" }}>
-      <h1 className="checkout-titulo">A Minha Conta</h1>
+      <h1 className="checkout-titulo">A Minha Conta — demonstração</h1>
 
       {/* INFORMAÇÕES DO UTILIZADOR */}
       <div className="checkout-card">
@@ -58,12 +58,13 @@ function Perfil() {
           <p><strong>Nome:</strong> {user.nome}</p>
           <p><strong>Email:</strong> {user.email}</p>
           <p>
-            <strong>Autenticado via:</strong>{" "}
+            <strong>Método de sessão simulada:</strong>{" "}
             {user.provider.charAt(0).toUpperCase() + user.provider.slice(1)}
           </p>
         </div>
 
         <button
+          type="button"
           onClick={handleLogout}
           className="checkout-btn"
           style={{ background: "#e53935" }}
@@ -122,6 +123,7 @@ function Perfil() {
 
                 {/* Botão de detalhes (simulado) */}
                 <button
+                  type="button"
                   className="ver-encomenda-btn"
                   onClick={() => addToast("Detalhes da encomenda: " + enc.id, "info")}
                 >
