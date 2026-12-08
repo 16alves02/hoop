@@ -467,7 +467,7 @@ function Produtos() {
               <h2 id="resultados" ref={resultadosRef} tabIndex={-1} className="produtos-resultados-titulo">Resultados</h2>
               <p className="produtos-count" aria-live="polite" aria-atomic="true">
                 {produtosFiltrados.length} produto
-                {produtosFiltrados.length !== 1 ? "s" : ""} — Página {paginaAtual} de {Math.max(totalPaginas, 1)}
+                {produtosFiltrados.length !== 1 ? "s" : ""} - Página {paginaAtual} de {Math.max(totalPaginas, 1)}
               </p>
             </div>
 

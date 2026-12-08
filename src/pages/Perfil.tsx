@@ -57,7 +57,7 @@ function Perfil() {
 
   return (
     <div className="checkout-page" style={{ maxWidth: "900px", margin: "0 auto" }}>
-      <h1 className="checkout-titulo">A Minha Conta — demonstração</h1>
+      <h1 className="checkout-titulo">A Minha Conta - demonstração</h1>
 
       {/* INFORMAÇÕES DO UTILIZADOR */}
       <div className="checkout-card">

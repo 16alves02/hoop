@@ -233,8 +233,8 @@ function CheckoutPagamento() {
 
         {/* Coluna esquerda */}
         <div className="checkout-form-left">
-          <h1>Método de Pagamento — demonstração</h1>
-          <p>Projeto académico: nenhum pagamento é processado. Não introduzas dados reais — no cartão usa apenas números de teste públicos, como 4111 1111 1111 1111.</p>
+          <h1>Método de Pagamento - demonstração</h1>
+          <p>Projeto académico: nenhum pagamento é processado. Não introduzas dados reais - no cartão usa apenas números de teste públicos, como 4111 1111 1111 1111.</p>
 
           {/* Botões dos métodos */}
           <form onSubmit={handleFinalizar} noValidate>

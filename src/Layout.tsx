@@ -24,9 +24,9 @@ const TITULOS_ROTAS: Record<string, string> = {
   "/perfil": "A Minha Conta | HOOP Store",
   "/login": "Iniciar Sessão | HOOP Store",
   "/signup": "Criar Conta | HOOP Store",
-  "/checkout/login": "Checkout — Sessão | HOOP Store",
-  "/checkout/entrega": "Checkout — Entrega | HOOP Store",
-  "/checkout/pagamento": "Checkout — Pagamento | HOOP Store",
+  "/checkout/login": "Checkout - Sessão | HOOP Store",
+  "/checkout/entrega": "Checkout - Entrega | HOOP Store",
+  "/checkout/pagamento": "Checkout - Pagamento | HOOP Store",
   "/checkout/sucesso": "Simulação Concluída | HOOP Store",
 }
 
@@ -142,7 +142,7 @@ function Layout() {
           <div className="header-container">
 
             {/* Logo principal */}
-            <Link to="/" className="header-logo" aria-label="HOOP Store — página inicial">
+            <Link to="/" className="header-logo" aria-label="HOOP Store - página inicial">
               <OptimizedImage src="/img/Logo-HOOP2.png" alt="" width={180} height={52} widths={[96, 160, 240]} quality={68} sizes="(max-width: 768px) 52px, 180px" loading="eager" />
             </Link>
 

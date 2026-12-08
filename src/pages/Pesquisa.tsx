@@ -43,7 +43,7 @@ function Pesquisa() {
       <p className="pesquisa-count" aria-live="polite" aria-atomic="true">
         {resultados.length !== 1 ? "Encontrados" : "Encontrado"} {resultados.length}{" "}
         {resultados.length !== 1 ? "produtos" : "produto"}
-        {totalPaginas > 1 ? ` — Página ${paginaAtual} de ${totalPaginas}` : ""}
+        {totalPaginas > 1 ? ` - Página ${paginaAtual} de ${totalPaginas}` : ""}
       </p>
 
       {/* Caso não haja resultados */}

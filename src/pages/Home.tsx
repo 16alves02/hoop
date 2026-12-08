@@ -114,7 +114,7 @@ function Home() {
           <path d="M840 150 A 220 220 0 0 0 840 450" fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="3" />
         </svg>
 
-        <h1 className="sr-only">HOOP Store — basquetebol, camisolas NBA e sapatilhas</h1>
+        <h1 className="sr-only">HOOP Store - basquetebol, camisolas NBA e sapatilhas</h1>
 
         {heroSlides.map((slide, index) => (
           <div
