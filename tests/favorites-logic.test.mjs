@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import {
   adicionarAosFavoritos,
   removerDosFavoritos,
+  serializarFavoritos,
   validarFavoritosGuardados,
 } from "../src/context/favoritosLogic.ts"
 
@@ -40,4 +41,12 @@ test("restaura IDs válidos usando os dados canónicos do catálogo", () => {
 test("usa lista vazia quando o valor guardado não é um array", () => {
   assert.deepEqual(validarFavoritosGuardados(null, catalogue), [])
   assert.deepEqual(validarFavoritosGuardados({}, catalogue), [])
+})
+
+test("serializa os favoritos apenas com ids e reconstrói do catálogo", () => {
+  assert.equal(serializarFavoritos([first, second]), JSON.stringify([{ id: 1 }, { id: 2 }]))
+  assert.deepEqual(
+    validarFavoritosGuardados(JSON.parse(serializarFavoritos([second])), catalogue),
+    [second],
+  )
 })

@@ -2,6 +2,9 @@ import { useContext, useMemo } from "react"
 import { Navigate, useNavigate } from "react-router-dom"
 import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
+import { CarrinhoContext } from "../context/CarrinhoContext"
+import { FavoritosContext } from "../context/FavoritosContext"
+import { MAX_HISTORICO_ENCOMENDAS } from "../context/checkoutAccess"
 import { getOrderHistoryStorageKey, validarHistoricoEncomendas } from "../context/checkoutAccess"
 import { lerJsonStorage } from "../context/storage"
 import "../styles/Checkout.css"
@@ -14,6 +17,8 @@ function Perfil() {
 
   // Toasts para feedback rápido
   const { addToast } = useContext(ToastContext)
+  const { limparCarrinho } = useContext(CarrinhoContext)
+  const { limparFavoritos } = useContext(FavoritosContext)
 
   const emailAtual = auth?.user?.email ?? ""
   const resultadoHistorico = useMemo(
@@ -29,8 +34,17 @@ function Perfil() {
   const { user, logout } = auth
   const historico = resultadoHistorico.ok ? resultadoHistorico.value : null
 
-  // Terminar sessão
+  // Terminar sessão: o carrinho, os favoritos e o rascunho de entrega são
+  // limpos para a próxima sessão demonstrativa não os herdar. O histórico
+  // de simulações fica associado ao email e reaparece ao voltar a entrar.
   const handleLogout = () => {
+    limparCarrinho()
+    limparFavoritos()
+    try {
+      window.sessionStorage.removeItem("hoop_checkout_entrega_rascunho")
+    } catch {
+      // O rascunho desaparece ao fechar o separador.
+    }
     const dadosRemovidos = logout()
     if (dadosRemovidos) {
       addToast("Sessão terminada com sucesso", "info")
@@ -38,15 +52,7 @@ function Perfil() {
     navigate("/")
   }
 
-  // Cores para o estado da encomenda
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "confirmada": return "#f2b01e"
-      case "enviada": return "#2196f3"
-      case "entregue": return "#4caf50"
-      default: return "#666"
-    }
-  }
+  // A app só cria registos "simulada"; não há estados de envio reais.
 
   return (
     <div className="checkout-page" style={{ maxWidth: "900px", margin: "0 auto" }}>
@@ -111,7 +117,7 @@ function Perfil() {
                 <div style={{ textAlign: "center" }}>
                   <span
                     style={{
-                      background: getStatusColor(enc.status),
+                      background: "#666",
                       color: "white",
                       padding: "0.4rem 0.8rem",
                       borderRadius: "20px",
@@ -127,7 +133,7 @@ function Perfil() {
                 <button
                   type="button"
                   className="ver-encomenda-btn"
-                  onClick={() => addToast("Detalhes da encomenda: " + enc.id, "info")}
+                  onClick={() => addToast(`Simulação ${enc.id}: ${enc.itens} item(ns), €${enc.total.toFixed(2)}, em ${enc.data}.`, "info")}
                 >
                   Ver Encomenda
                 </button>
@@ -136,6 +142,9 @@ function Perfil() {
             ))}
           </div>
         )}
+        <p style={{ color: "#888", fontSize: "0.85rem", marginTop: "1rem" }}>
+          São guardadas as {MAX_HISTORICO_ENCOMENDAS} simulações mais recentes desta sessão demonstrativa.
+        </p>
       </div>
     </div>
   )

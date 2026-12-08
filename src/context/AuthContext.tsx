@@ -1,4 +1,4 @@
-import { useState, useContext, type ReactNode } from "react"
+import { useState, useContext, useEffect, type ReactNode } from "react"
 import { AuthContext, validarUserGuardado, type User } from "./AuthContextValue"
 import { ToastContext } from "./ToastContext"
 import { lerJsonStorage, escreverStorage, removerStorage } from "./storage"
@@ -6,10 +6,32 @@ import { lerJsonStorage, escreverStorage, removerStorage } from "./storage"
 // Este provider gere uma sessão demonstrativa; não existe autenticação real.
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useContext(ToastContext)
-  const [user, setUser] = useState<User | null>(() => {
-    const resultado = lerJsonStorage("hoop_user", validarUserGuardado, null)
-    return resultado.ok ? resultado.value : null
-  })
+  const [leituraInicial] = useState(() => lerJsonStorage("hoop_user", validarUserGuardado, null))
+  const [user, setUser] = useState<User | null>(leituraInicial.ok ? leituraInicial.value : null)
+
+  useEffect(() => {
+    if (!leituraInicial.ok) {
+      addToast("Não foi possível ler a sessão guardada neste dispositivo. A sessão fica apenas enquanto a página estiver aberta.", "error")
+    }
+  }, [leituraInicial.ok, addToast])
+
+  // Sincroniza a sessão entre separadores: terminar sessão num termina nos outros.
+  useEffect(() => {
+    const aoMudarStorage = (evento: StorageEvent) => {
+      if (evento.key !== "hoop_user") return
+      if (evento.newValue === null) {
+        setUser(null)
+        return
+      }
+      try {
+        setUser(validarUserGuardado(JSON.parse(evento.newValue) as unknown))
+      } catch {
+        setUser(null)
+      }
+    }
+    window.addEventListener("storage", aoMudarStorage)
+    return () => window.removeEventListener("storage", aoMudarStorage)
+  }, [])
 
   const login = (novoUser: User): boolean => {
     setUser(novoUser)

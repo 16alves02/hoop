@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 
 interface ToastProps {
   message: string
@@ -11,15 +11,21 @@ interface ToastProps {
 // Uso isto para feedback rápido quando o utilizador faz alguma ação (ex: adicionar ao carrinho)
 export default function Toast({ message, type, onClose }: ToastProps) {
 
-  // Quando o toast aparece, começo logo um timer para o fechar automaticamente
-  // O useEffect garante que o timer é limpo se o componente for desmontado antes do tempo
+  // Quando o toast aparece, começo logo um timer para o fechar automaticamente.
+  // A referência evita reiniciar o timer quando o pai volta a renderizar.
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
   useEffect(() => {
     const timer = setTimeout(() => {
-      onClose()
+      onCloseRef.current()
     }, 3000)
 
     return () => clearTimeout(timer)
-  }, [onClose])
+  }, [])
 
   return (
     // A classe muda conforme o tipo de toast, para aplicar cores diferentes

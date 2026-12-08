@@ -44,8 +44,11 @@ function ProdutoCard({ produto }: ProdutoCardProps) {
 
   // Função simples para adicionar o produto ao carrinho
   const handleAdicionarCarrinho = () => {
-    adicionarProduto(produto)
-    addToast("Produto adicionado ao carrinho!", "success")
+    if (adicionarProduto(produto)) {
+      addToast("Produto adicionado ao carrinho!", "success")
+    } else {
+      addToast("Limite de 99 unidades deste produto atingido.", "error")
+    }
   }
 
   return (

@@ -84,9 +84,14 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
         addToast("Por favor, seleciona um tamanho.", "error")
         return
       }
-      adicionarProduto(produto, tamanhoSelecionado)
-    } else {
-      adicionarProduto(produto)
+      const adicionado = adicionarProduto(produto, tamanhoSelecionado)
+      if (!adicionado) {
+        addToast("Limite de 99 unidades deste tamanho atingido.", "error")
+        return
+      }
+    } else if (!adicionarProduto(produto)) {
+      addToast("Limite de 99 unidades deste produto atingido.", "error")
+      return
     }
 
     addToast("Produto adicionado ao carrinho!", "success")

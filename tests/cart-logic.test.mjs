@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import {
   adicionarItemCarrinho,
   atualizarQuantidadeCarrinho,
+  serializarCarrinho,
   validarCarrinhoGuardado,
 } from "../src/context/carrinhoLogic.ts"
 
@@ -65,4 +66,28 @@ test("não adiciona variantes sem tamanho ou com tamanho incompatível", () => {
   assert.equal(adicionarItemCarrinho(empty, ball, "M"), empty)
   assert.equal(adicionarItemCarrinho(empty, jersey, "M").length, 1)
   assert.equal(adicionarItemCarrinho(empty, ball).length, 1)
+})
+
+test("não altera o carrinho quando a variante já está no limite de 99", () => {
+  const cheio = [{ ...jersey, quantidade: 99, tamanho: "M" }]
+  assert.equal(adicionarItemCarrinho(cheio, jersey, "M"), cheio)
+  assert.notEqual(adicionarItemCarrinho(cheio, jersey, "L"), cheio)
+})
+
+test("serializa o carrinho apenas com id, quantidade e tamanho", () => {
+  const itens = [
+    { ...jersey, quantidade: 2, tamanho: "M" },
+    { ...ball, quantidade: 1 },
+  ]
+  assert.equal(
+    serializarCarrinho(itens),
+    JSON.stringify([
+      { id: 1, quantidade: 2, tamanho: "M" },
+      { id: 2, quantidade: 1 },
+    ]),
+  )
+  // A forma mínima é aceite pela validação e reconstruída do catálogo.
+  const restaurado = validarCarrinhoGuardado(JSON.parse(serializarCarrinho(itens)), catalogue)
+  assert.equal(restaurado.length, 2)
+  assert.equal(restaurado[0].preco, jersey.preco)
 })

@@ -17,6 +17,7 @@ export function adicionarItemCarrinho(
   const existente = itens.find(item => item.id === produto.id && item.tamanho === tamanho)
 
   if (existente) {
+    if (existente.quantidade >= 99) return itens
     return itens.map(item =>
       item.id === produto.id && item.tamanho === tamanho
         ? { ...item, quantidade: Math.min(item.quantidade + 1, 99) }
@@ -83,4 +84,13 @@ export function validarCarrinhoGuardado(value: unknown, produtosDisponiveis: rea
   }
 
   return itensValidados
+}
+
+// Forma mínima guardada no armazenamento: o resto é reconstruído do catálogo.
+export function serializarCarrinho(itens: ItemCarrinho[]): string {
+  return JSON.stringify(itens.map(item =>
+    item.tamanho === undefined
+      ? { id: item.id, quantidade: item.quantidade }
+      : { id: item.id, quantidade: item.quantidade, tamanho: item.tamanho },
+  ))
 }

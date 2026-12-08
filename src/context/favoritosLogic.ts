@@ -24,3 +24,8 @@ export function validarFavoritosGuardados(value: unknown, produtosDisponiveis: r
 
   return produtosDisponiveis.filter(produto => ids.has(produto.id))
 }
+
+// Forma mínima guardada no armazenamento: só os ids, reconstruídos do catálogo.
+export function serializarFavoritos(favoritos: Produto[]): string {
+  return JSON.stringify(favoritos.map(produto => ({ id: produto.id })))
+}

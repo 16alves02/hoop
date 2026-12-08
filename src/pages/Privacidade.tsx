@@ -32,14 +32,16 @@ function Privacidade() {
       <section className="privacidade-section">
         <h2>3. Utilização do localStorage</h2>
         <p>
-          O armazenamento local pode conter produtos e quantidades do carrinho, IDs e dados
-          de catálogo dos favoritos, nome/email/provedor da sessão simulada e registos de
-          encomendas simuladas (identificador, data, total, número de itens e estado). O email
-          normalizado também faz parte da chave usada para separar o histórico de cada sessão.
-          A morada, cidade, código postal e telefone introduzidos no checkout não são escritos
-          no localStorage. A persistência depende das definições do navegador; se o armazenamento
-          estiver bloqueado, algumas alterações ficam apenas em memória durante a página aberta.
-          Podes limpar estes dados nas definições do navegador.
+          O armazenamento local pode conter apenas o identificador, a quantidade e o tamanho
+          dos produtos do carrinho, os identificadores dos favoritos, nome/email/provedor da
+          sessão simulada e registos de encomendas simuladas (identificador, data, total,
+          número de itens e estado). O email normalizado também faz parte da chave usada para
+          separar o histórico de cada sessão. A morada, cidade, código postal e telefone
+          introduzidos no checkout não são escritos no localStorage. Ao terminar a sessão, o
+          carrinho e os favoritos são limpos; o histórico de simulações permanece associado
+          ao email da sessão. A persistência depende das definições do navegador; se o
+          armazenamento estiver bloqueado, algumas alterações ficam apenas em memória durante
+          a página aberta. Podes limpar estes dados nas definições do navegador.
         </p>
       </section>
 
@@ -70,8 +72,11 @@ function Privacidade() {
         <h2>6. Dados introduzidos no checkout</h2>
         <p>
           A morada, cidade, código postal e telefone são mantidos temporariamente no estado
-          da aplicação e no estado de navegação entre as etapas do checkout, para permitir
-          regressar ao formulário. Não são escritos no localStorage nem enviados para serviços
+          da aplicação, no estado de navegação entre as etapas do checkout e num rascunho na
+          sessão deste separador (sessionStorage), para permitir regressar ao formulário com
+          o botão Voltar do navegador. Esse rascunho é removido ao concluir a simulação, ao
+          terminar a sessão ou ao fechar o separador. Não são escritos no localStorage nem
+          enviados para serviços
           de entrega ou pagamento. Os campos de cartão, validade, CVV e MB WAY são apenas
           demonstrativos e não devem receber dados reais; a aplicação não os envia a um
           processador de pagamentos. O email da sessão continua a ser guardado conforme
