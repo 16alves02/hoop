@@ -24,6 +24,11 @@ export function getOrderHistoryStorageKey(email: string): string {
   return `hoop_encomendas:${email.trim().toLowerCase()}`
 }
 
+export function isValidCheckoutCity(value: string): boolean {
+  const cidade = value.trim()
+  return cidade.length >= 2 && /^[\\p{L}\\p{M}][\\p{L}\\p{M}\\s.'’\\-0-9]*$/u.test(cidade)
+}
+
 export function isCheckoutDelivery(value: unknown): value is CheckoutDelivery {
   if (typeof value !== "object" || value === null) return false
 
