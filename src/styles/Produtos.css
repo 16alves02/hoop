@@ -360,8 +360,10 @@
 
 .produtos-paginacao {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
+  max-width: 100%;
   margin: 2rem 0;
   gap: 8px;
 }
