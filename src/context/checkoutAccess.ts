@@ -37,13 +37,13 @@ export function isCheckoutDelivery(value: unknown): value is CheckoutDelivery {
   const morada = (delivery.morada as string).trim()
   const cidade = (delivery.cidade as string).trim()
   const codigoPostal = (delivery.codigoPostal as string).trim()
-  const telefone = (delivery.telefone as string).replace(/\\s/g, "")
+  const telefone = (delivery.telefone as string).replace(/\s/g, "")
 
-  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+  return /^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)
     && morada.length >= 5
-    && /^[a-zA-ZÀ-ú\\s-]+$/.test(cidade)
-    && /^\\d{4}-\\d{3}$/.test(codigoPostal)
-    && /^9\\d{8}$/.test(telefone)
+    && /^[a-zA-ZÀ-ú\s-]+$/.test(cidade)
+    && /^\d{4}-\d{3}$/.test(codigoPostal)
+    && /^9\d{8}$/.test(telefone)
 }
 
 export function isCheckoutSuccessState(value: unknown): value is CheckoutSuccessState {
