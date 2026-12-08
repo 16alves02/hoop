@@ -34,6 +34,23 @@
   100% { opacity: 0; }
 }
 
+
+.contacto-nota {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--primary);
+  background: var(--bg-2);
+  color: var(--text-1);
+  line-height: 1.5;
+}
+
+.contacto-form-group > label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-1);
+  font-weight: 600;
+}
+
 .contacto-form {
   background: var(--bg-2);
   padding: 2.5rem;
