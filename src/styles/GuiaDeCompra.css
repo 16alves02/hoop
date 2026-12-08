@@ -4,7 +4,7 @@
   padding: 4rem 2rem;
   background: var(--bg-1);
   color: var(--text-1);
-  font-family: "Inter", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 .guia-titulo {

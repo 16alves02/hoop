@@ -77,7 +77,7 @@ export function metaProduto(produto: Produto): RouteMeta {
   const partes = [produto.marca, produto.jogador, produto.equipa].filter(Boolean).join(", ")
   let description = `${produto.nome}${partes ? ` (${partes})` : ""} por ${preco} na HOOP Store. ${produto.descricao}`
   if (description.length > 155) description = `${description.slice(0, 152).trimEnd()}...`
-  const imagemPrincipal = produto.imagens[0]
+  const imagemPrincipal = produto.imagens[0] ?? ""
   return {
     path: `/produto/${produto.id}`,
     title: `${produto.nome} | ${SITE_NOME}`,
