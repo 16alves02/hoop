@@ -401,6 +401,13 @@
   position: static;
 }
 
+.produto-preco {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+}
+
 .produto-preco .produto-card-preco-original {
   font-size: 1.4rem;
 }
