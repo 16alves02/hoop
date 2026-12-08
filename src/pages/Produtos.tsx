@@ -308,6 +308,7 @@ function Produtos() {
                       type="button"
                       key={t}
                       className={`filtro-tamanho-btn ${tamanhoParams.includes(t) ? "ativo" : ""}`}
+                      aria-pressed={tamanhoParams.includes(t)}
                       onClick={() => toggleMultiFiltro("tamanho", t, tamanhoParams)}
                     >
                       {t}
@@ -432,6 +433,7 @@ function Produtos() {
                       }}
                       onClick={() => toggleMultiFiltro("cor", cor, corParams)}
                       aria-label={`Filtrar por ${cor}`}
+                      aria-pressed={corParams.includes(cor)}
                     />
                   ))}
                 </div>
