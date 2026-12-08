@@ -52,7 +52,7 @@ function Carrinho() {
               <div className="carrinho-quantidade">
                 <button type="button" onClick={() => handleAlterarQuantidade(item.id, item.quantidade - 1, item.tamanho)} disabled={item.quantidade === 1} aria-label={`Diminuir quantidade de ${item.nome}`}>−</button>
                 <span>{item.quantidade}</span>
-                <button type="button" onClick={() => handleAlterarQuantidade(item.id, item.quantidade + 1, item.tamanho)} aria-label={`Aumentar quantidade de ${item.nome}`}>+</button>
+                <button type="button" onClick={() => handleAlterarQuantidade(item.id, item.quantidade + 1, item.tamanho)} disabled={item.quantidade >= 99} aria-label={`Aumentar quantidade de ${item.nome}`} aria-disabled={item.quantidade >= 99}>+</button>
               </div>
               <p className="carrinho-item-subtotal">Subtotal: €{(item.preco * item.quantidade).toFixed(2)}</p>
               <button type="button" className="carrinho-remover" aria-label={`Remover ${item.nome} do carrinho`} onClick={() => handleRemover(item.id, item.tamanho)}>Remover</button>
