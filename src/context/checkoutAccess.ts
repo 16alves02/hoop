@@ -27,6 +27,21 @@ export interface EncomendaHistorico {
 
 export const MAX_HISTORICO_ENCOMENDAS = 50
 
+export function gerarIdEncomenda(agora: number = Date.now()): string {
+  // Timestamp em base36 + 6 caracteres aleatórios: o prefixo sozinho repete-se
+  // dentro do mesmo dia, por isso a unicidade vem do sufixo aleatório.
+  const alfabeto = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  let sufixo = ""
+  const aleatorios = new Uint32Array(6)
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(aleatorios)
+  } else {
+    for (let i = 0; i < aleatorios.length; i++) aleatorios[i] = Math.floor(Math.random() * 0xffffffff)
+  }
+  for (const valor of aleatorios) sufixo += alfabeto[valor % alfabeto.length]
+  return "ORD-" + agora.toString(36).toUpperCase() + "-" + sufixo
+}
+
 export function getOrderHistoryStorageKey(email: string): string {
   return `hoop_encomendas:${email.trim().toLowerCase()}`
 }

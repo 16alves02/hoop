@@ -1,6 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {
+  gerarIdEncomenda,
   getOrderHistoryStorageKey,
   isCheckoutDelivery,
   isValidCheckoutCity,
@@ -104,4 +105,11 @@ test("partilha a validação de localidades com o formulário de entrega", () =>
   for (const cidade of ["A", "Coimbra!", "123", ""]) {
     assert.equal(isValidCheckoutCity(cidade), false, cidade)
   }
+})
+
+test("gera ids de encomenda únicos e bem formados", () => {
+  const agora = Date.UTC(2026, 11, 8, 20, 0, 0)
+  const ids = new Set(Array.from({ length: 200 }, () => gerarIdEncomenda(agora)))
+  assert.equal(ids.size, 200)
+  for (const id of ids) assert.match(id, /^ORD-[0-9A-Z]+-[0-9A-Z]{6}$/)
 })
