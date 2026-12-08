@@ -38,11 +38,11 @@ function CheckoutLogin() {
     <div className="checkout-page checkout-login">
 
       {/* Barra de progresso do checkout */}
-      <div className="checkout-progress" aria-hidden="true">
-        <div className="checkout-step ativo"><FaUser /></div>
-        <div className="checkout-step"><FaHome /></div>
-        <div className="checkout-step"><FaCreditCard /></div>
-        <div className="checkout-step"><FaCheckCircle /></div>
+      <div className="checkout-progress" role="group" aria-label="Etapa 1 de 4: iniciar sessão">
+        <div className="checkout-step ativo" aria-hidden="true"><FaUser /></div>
+        <div className="checkout-step" aria-hidden="true"><FaHome /></div>
+        <div className="checkout-step" aria-hidden="true"><FaCreditCard /></div>
+        <div className="checkout-step" aria-hidden="true"><FaCheckCircle /></div>
       </div>
 
       <h1 className="checkout-titulo">Inicia Sessão ou Regista-te</h1>
