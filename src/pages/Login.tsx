@@ -49,7 +49,7 @@ function Login() {
     <div className="checkout-page" style={{ maxWidth: "500px", margin: "4rem auto" }}>
       <div className="checkout-card">
         <h1 className="checkout-titulo">Iniciar Sessão de Demonstração</h1>
-        <p role="note">Este projeto não autentica contas reais. Os botões criam um utilizador fictício guardado localmente; não introduzas credenciais reais.</p>
+        <p role="note">Este projeto não autentica contas reais. Os botões criam uma sessão fictícia e tentam guardá-la neste navegador. Se o armazenamento estiver bloqueado, a sessão mantém-se apenas enquanto a página estiver aberta.</p>
 
         {/* Botões de login rápido com diferentes providers */}
         <div className="checkout-login-options">
