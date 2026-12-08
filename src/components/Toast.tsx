@@ -53,10 +53,13 @@ export default function Toast({ message, type, onClose }: ToastProps) {
     }
   }, [type])
 
+  const icone = type === "success" ? "✓" : type === "error" ? "!" : "i"
+
   return (
     // A classe muda conforme o tipo de toast, para aplicar cores diferentes
     <div ref={toastRef} className={`toast toast-${type}`} role={type === "error" ? "alert" : "status"}>
-      <span>{message}</span>
+      <span className="toast-icon" aria-hidden="true">{icone}</span>
+      <span className="toast-message">{message}</span>
 
       {/* Botão para fechar o toast manualmente */}
       <button type="button" onClick={onClose} className="toast-close" aria-label="Fechar notificação">×</button>

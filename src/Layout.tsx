@@ -183,7 +183,7 @@ function Layout() {
               <Link to="/carrinho" className="header-icon" aria-label={`Carrinho${carrinhoQtd > 0 ? `, ${carrinhoQtd} artigos` : ""}`}>
                 <FaBagShopping aria-hidden="true" />
                 {carrinhoQtd > 0 && (
-                  <span className="header-badge">{carrinhoQtd}</span>
+                  <span className="header-badge header-badge-cart">{carrinhoQtd}</span>
                 )}
               </Link>
 
@@ -245,6 +245,29 @@ function Layout() {
       <footer className="footer">
         <div className="footer-container">
 
+          <div className="footer-top">
+            <div className="footer-brand">
+              <p className="footer-brand-name" aria-hidden="true">HOOP<span>.</span></p>
+              <p className="footer-brand-text">
+                Basquetebol com identidade: camisolas icónicas, sapatilhas de
+                performance e equipamento para quem vive o jogo dentro e fora do campo.
+              </p>
+            </div>
+
+            {/* Bloco de novidades sem submissao ficticia: o contacto e o canal real */}
+            <section className="footer-newsletter" aria-labelledby="footer-newsletter-title">
+              <h2 id="footer-newsletter-title">Novidades HOOP</h2>
+              <p>
+                Esta loja demonstrativa não envia newsletters. Para perguntas
+                sobre produtos, encomendas de teste ou o projeto, fala connosco
+                na página de contacto.
+              </p>
+              <Link to="/contacto" className="footer-newsletter-cta">
+                Ir para Contacto <span className="footer-newsletter-arrow" aria-hidden="true">→</span>
+              </Link>
+            </section>
+          </div>
+
           <div className="footer-main">
 
             {/* Secção de navegação */}
@@ -285,6 +308,14 @@ function Layout() {
               <p>Os canais oficiais da HOOP serão anunciados em breve.</p>
             </section>
           </div>
+
+          <p className="footer-demo-note">
+            <strong>Loja demonstrativa</strong>
+            <span>
+              Projeto académico: os pagamentos funcionam apenas com cartões de
+              teste e nenhuma encomenda real é processada ou enviada.
+            </span>
+          </p>
 
           {/* Rodapé final */}
           <div className="footer-bottom">
