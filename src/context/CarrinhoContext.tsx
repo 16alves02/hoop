@@ -33,12 +33,18 @@ export const CarrinhoContext = createContext<CarrinhoContextType>({
 export const CarrinhoProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useContext(ToastContext)
   const avisoStorageRef = useRef(false)
+  const primeiraPersistenciaRef = useRef(true)
   const [itens, setItens] = useState<ItemCarrinho[]>(() => {
     const resultado = lerJsonStorage("carrinho", value => validarCarrinhoGuardado(value, produtos), [])
     return resultado.ok ? resultado.value : []
   })
 
   useEffect(() => {
+    if (primeiraPersistenciaRef.current) {
+      primeiraPersistenciaRef.current = false
+      return
+    }
+
     const guardado = escreverStorage("carrinho", JSON.stringify(itens))
     if (!guardado && !avisoStorageRef.current) {
       avisoStorageRef.current = true
