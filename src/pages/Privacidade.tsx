@@ -20,10 +20,11 @@ function Privacidade() {
       <section className="privacidade-section">
         <h2>2. Dados Recolhidos</h2>
         <p>
-          A HOOP não recolhe dados pessoais sensíveis nem armazena informação em servidores.
-          As únicas informações utilizadas dizem respeito às ações realizadas no site,
-          como produtos adicionados ao carrinho ou favoritos, guardados apenas no teu
-          navegador através do <strong>localStorage</strong>.
+          A HOOP é um projeto académico sem backend próprio para gerir contas ou encomendas reais.
+          Para manter funcionalidades demonstrativas, o navegador pode guardar o carrinho,
+          os favoritos, uma sessão fictícia (nome, email e método de entrada) e o histórico de
+          simulações de encomenda através do <strong>localStorage</strong>. Estes dados não são
+          sincronizados entre dispositivos.
         </p>
       </section>
 
@@ -31,9 +32,12 @@ function Privacidade() {
       <section className="privacidade-section">
         <h2>3. Utilização do localStorage</h2>
         <p>
-          O localStorage é usado apenas para simular funcionalidades como carrinho,
-          favoritos e histórico de encomendas. Estes dados ficam guardados no teu
-          dispositivo e podes apagá-los a qualquer momento nas definições do navegador.
+          O armazenamento local pode conter produtos e quantidades do carrinho, IDs e dados
+          de catálogo dos favoritos, nome/email/provedor da sessão simulada e registos de
+          encomendas simuladas (identificador, data, total, número de itens e estado). A
+          persistência depende das definições do navegador; se o armazenamento estiver
+          bloqueado, algumas alterações ficam apenas em memória durante a página aberta.
+          Podes limpar estes dados nas definições do navegador.
         </p>
       </section>
 
@@ -55,9 +59,19 @@ function Privacidade() {
         </p>
       </section>
 
-      {/* Secção 6 - Alterações futuras */}
+      {/* Secção 6 - Dados de checkout */}
       <section className="privacidade-section">
-        <h2>6. Alterações a esta Política</h2>
+        <h2>6. Dados introduzidos no checkout</h2>
+        <p>
+          Os dados de entrega introduzidos no checkout são usados apenas durante a navegação
+          da demonstração e não são guardados no localStorage nem enviados para um serviço
+          de pagamento. Não introduzas dados reais de cartão ou de pagamento.
+        </p>
+      </section>
+
+      {/* Secção 7 - Alterações futuras */}
+      <section className="privacidade-section">
+        <h2>7. Alterações a esta Política</h2>
         <p>
           Esta Política de Privacidade pode ser atualizada a qualquer momento para melhorar
           o projeto ou ajustar funcionalidades, sem aviso prévio.
