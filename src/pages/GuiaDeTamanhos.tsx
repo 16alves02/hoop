@@ -22,14 +22,14 @@ function GuiaDeTamanhos() {
           e mede a distância entre os dois pontos
         </p>
 
-        <div className="tabela-scroll">
+        <div className="tabela-scroll" tabIndex={0} role="region" aria-label="Tabela: Sapatilhas (Adulto)">
           <table className="tamanhos-tabela">
             <thead>
               <tr>
-                <th>EU</th>
-                <th>US</th>
-                <th>UK</th>
-                <th>CM</th>
+                <th scope="col">EU</th>
+                <th scope="col">US</th>
+                <th scope="col">UK</th>
+                <th scope="col">CM</th>
               </tr>
             </thead>
             <tbody>
@@ -48,14 +48,14 @@ function GuiaDeTamanhos() {
       <div className="tamanhos-bloco">
         <h2 className="tamanhos-subtitulo">Sapatilhas (Criança)</h2>
 
-        <div className="tabela-scroll">
+        <div className="tabela-scroll" tabIndex={0} role="region" aria-label="Tabela: Sapatilhas (Criança)">
           <table className="tamanhos-tabela">
             <thead>
               <tr>
-                <th>EU</th>
-                <th>US</th>
-                <th>UK</th>
-                <th>CM</th>
+                <th scope="col">EU</th>
+                <th scope="col">US</th>
+                <th scope="col">UK</th>
+                <th scope="col">CM</th>
               </tr>
             </thead>
             <tbody>
@@ -73,14 +73,14 @@ function GuiaDeTamanhos() {
       <div className="tamanhos-bloco">
         <h2 className="tamanhos-subtitulo">Roupa (Homem)</h2>
 
-        <div className="tabela-scroll">
+        <div className="tabela-scroll" tabIndex={0} role="region" aria-label="Tabela: Roupa (Homem)">
           <table className="tamanhos-tabela">
             <thead>
               <tr>
-                <th>Tamanho</th>
-                <th>Peito (cm)</th>
-                <th>Cintura (cm)</th>
-                <th>Altura (cm)</th>
+                <th scope="col">Tamanho</th>
+                <th scope="col">Peito (cm)</th>
+                <th scope="col">Cintura (cm)</th>
+                <th scope="col">Altura (cm)</th>
               </tr>
             </thead>
             <tbody>
@@ -97,14 +97,14 @@ function GuiaDeTamanhos() {
       <div className="tamanhos-bloco">
         <h2 className="tamanhos-subtitulo">Roupa (Mulher)</h2>
 
-        <div className="tabela-scroll">
+        <div className="tabela-scroll" tabIndex={0} role="region" aria-label="Tabela: Roupa (Mulher)">
           <table className="tamanhos-tabela">
             <thead>
               <tr>
-                <th>Tamanho</th>
-                <th>Busto (cm)</th>
-                <th>Cintura (cm)</th>
-                <th>Quadril (cm)</th>
+                <th scope="col">Tamanho</th>
+                <th scope="col">Busto (cm)</th>
+                <th scope="col">Cintura (cm)</th>
+                <th scope="col">Quadril (cm)</th>
               </tr>
             </thead>
             <tbody>
@@ -121,13 +121,13 @@ function GuiaDeTamanhos() {
       <div className="tamanhos-bloco">
         <h2 className="tamanhos-subtitulo">Roupa (Criança)</h2>
 
-        <div className="tabela-scroll">
+        <div className="tabela-scroll" tabIndex={0} role="region" aria-label="Tabela: Roupa (Criança)">
           <table className="tamanhos-tabela">
             <thead>
               <tr>
-                <th>Idade</th>
-                <th>Altura (cm)</th>
-                <th>Peito (cm)</th>
+                <th scope="col">Idade</th>
+                <th scope="col">Altura (cm)</th>
+                <th scope="col">Peito (cm)</th>
               </tr>
             </thead>
             <tbody>
@@ -149,13 +149,13 @@ function GuiaDeTamanhos() {
           Se preferires um fit mais justo, recomendamos escolher um tamanho abaixo
         </p>
 
-        <div className="tabela-scroll">
+        <div className="tabela-scroll" tabIndex={0} role="region" aria-label="Tabela: NBA Jerseys (Adulto)">
           <table className="tamanhos-tabela">
             <thead>
               <tr>
-                <th>Tamanho</th>
-                <th>Peito (cm)</th>
-                <th>Comprimento (cm)</th>
+                <th scope="col">Tamanho</th>
+                <th scope="col">Peito (cm)</th>
+                <th scope="col">Comprimento (cm)</th>
               </tr>
             </thead>
             <tbody>
@@ -172,13 +172,13 @@ function GuiaDeTamanhos() {
       <div className="tamanhos-bloco">
         <h2 className="tamanhos-subtitulo">NBA Jerseys (Criança)</h2>
 
-        <div className="tabela-scroll">
+        <div className="tabela-scroll" tabIndex={0} role="region" aria-label="Tabela: NBA Jerseys (Criança)">
           <table className="tamanhos-tabela">
             <thead>
               <tr>
-                <th>Idade</th>
-                <th>Peito (cm)</th>
-                <th>Comprimento (cm)</th>
+                <th scope="col">Idade</th>
+                <th scope="col">Peito (cm)</th>
+                <th scope="col">Comprimento (cm)</th>
               </tr>
             </thead>
             <tbody>

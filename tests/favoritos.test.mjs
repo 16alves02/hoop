@@ -18,6 +18,15 @@ test("remove apenas o favorito pedido", () => {
   assert.deepEqual(removerDosFavoritos([produto, outro], 3), [outro])
 })
 
-test("valida dados recuperados do armazenamento", () => {
-  assert.deepEqual(validarFavoritosGuardados([produto, null, { id: "x" }]), [produto])
+test("normaliza favoritos guardados com base no catálogo e descarta IDs inválidos", () => {
+  const result = validarFavoritosGuardados([
+    produto,
+    { ...produto, nome: "Nome adulterado", preco: -10 },
+    { ...produto, id: 9999 },
+    null,
+    { id: "x" },
+  ], [produto])
+
+  assert.deepEqual(result.map(item => item.id), [produto.id])
+  assert.notEqual(result[0].nome, "Nome adulterado")
 })

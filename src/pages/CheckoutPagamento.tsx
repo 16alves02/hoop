@@ -1,12 +1,17 @@
-import { useState, useContext } from "react"
+import { useState, useContext, useRef } from "react"
 import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { CarrinhoContext } from "../context/CarrinhoContext"
 import { FaPaypal, FaApplePay, FaGooglePay, FaUser, FaCreditCard } from "react-icons/fa6"
-import { FaMobileAlt, FaHome, FaCheckCircle } from "react-icons/fa"
+import { FaMobileScreenButton, FaHouse, FaCircleCheck } from "react-icons/fa6"
 import { MdAtm } from "react-icons/md"
+import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Checkout.css"
-import { validarNumeroCartaoLuhn, validarValidadeCartao, validarTelemovelPortugues } from "../context/checkoutValidation"
-import { getOrderHistoryStorageKey, isCheckoutDelivery } from "../context/checkoutAccess"
+import { formatPreco } from "../utils/preco"
+import { validarNumeroCartaoTeste, validarValidadeCartao, validarTelemovelPortugues, normalizarTelemovelPortugues } from "../context/checkoutValidation"
+import { getOrderHistoryStorageKey, gerarIdEncomenda, isCheckoutDelivery, validarHistoricoEncomendas, MAX_HISTORICO_ENCOMENDAS, type EncomendaHistorico } from "../context/checkoutAccess"
+import { AuthContext } from "../context/AuthContextValue"
+import { ToastContext } from "../context/ToastContext"
+import { lerStorage, escreverStorage } from "../context/storage"
 
 function CheckoutPagamento() {
   const navigate = useNavigate()
@@ -15,9 +20,14 @@ function CheckoutPagamento() {
 
   // Puxo o carrinho para saber os itens e limpar no final
   const carrinho = useContext(CarrinhoContext)
+  const auth = useContext(AuthContext)
+  const { addToast } = useContext(ToastContext)
+  const submissaoRef = useRef(false)
+  const [aSubmeter, setASubmeter] = useState(false)
 
   // Estado do método de pagamento escolhido
-  const [metodo, setMetodo] = useState<string | null>(null)
+  type MetodoPagamento = "cartao" | "mbway" | "multibanco" | "paypal" | "apple" | "google"
+  const [metodo, setMetodo] = useState<MetodoPagamento | null>(null)
 
   // Estados do cartão
   const [cardNumber, setCardNumber] = useState("")
@@ -25,7 +35,8 @@ function CheckoutPagamento() {
   const [cvv, setCvv] = useState("")
 
   // Estado MBWay
-  const [telemovel, setTelemovel] = useState("")
+  // Pré-preenchido com o telemóvel já recolhido na etapa de entrega.
+  const [telemovel, setTelemovel] = useState(() => entrega?.telefone ?? "")
 
   // Bandeira do cartão detetada automaticamente
 
@@ -34,9 +45,20 @@ function CheckoutPagamento() {
 
   const { itens, limparCarrinho } = carrinho
 
-  // O pagamento só pode ser aberto depois de validar os dados de entrega.
-  if (itens.length === 0) return <Navigate to="/carrinho" replace />
+  // Depois de concluir, o carrinho é limpo antes da navegação para a página
+  // de sucesso; sem esta guarda, o redirect de carrinho vazio abaixo ganhava
+  // a corrida e o utilizador caía em /carrinho sem ver a confirmação.
+  const [concluido, setConcluido] = useState(false)
+
+  // O pagamento só pode ser aberto depois de validar os dados de entrega,
+  // com sessão ativa e com o email da entrega vinculado a essa sessão.
+  if (itens.length === 0 && !concluido) return <Navigate to="/carrinho" replace />
+  if (!auth?.user) return <Navigate to="/checkout/login" replace />
   if (!isCheckoutDelivery(entrega)) return <Navigate to="/checkout/entrega" replace />
+  if (entrega.email.trim().toLowerCase() !== auth.user.email.trim().toLowerCase()) {
+    return <Navigate to="/checkout/entrega" replace />
+  }
+  const emailSessao = auth.user.email
 
   // Total da compra
   const total = itens.reduce((acc, item) => acc + item.preco * item.quantidade, 0)
@@ -45,7 +67,7 @@ function CheckoutPagamento() {
   const detectBrand = (number: string): "visa" | "mastercard" | "amex" | null => {
     const cleaned = number.replace(/\s/g, "")
     if (/^4/.test(cleaned)) return "visa"
-    if (/^5[1-5]/.test(cleaned)) return "mastercard"
+    if (/^5[1-5]/.test(cleaned) || /^2(22[1-9]|2[3-9]\d|[3-6]\d{2}|7[01]\d|720)/.test(cleaned)) return "mastercard"
     if (/^3[47]/.test(cleaned)) return "amex"
     return null
   }
@@ -71,7 +93,7 @@ function CheckoutPagamento() {
   }
 
   // Máscara MBWay
-  const formatTelemovel = (value: string) => value.replace(/\D/g, "").slice(0, 9)
+  const formatTelemovel = (value: string) => normalizarTelemovelPortugues(value).slice(0, 9)
 
   // Validação do cartão
   const validateCard = (): Record<string, string> => {
@@ -80,8 +102,8 @@ function CheckoutPagamento() {
     const cleanedNumber = cardNumber.replace(/\s/g, "")
     if (cleanedNumber.length < 15) {
       newErrors.card = "Número de cartão incompleto"
-    } else if (!validarNumeroCartaoLuhn(cleanedNumber)) {
-      newErrors.card = "Número de cartão inválido"
+    } else if (!validarNumeroCartaoTeste(cleanedNumber)) {
+      newErrors.card = "Usa um número de cartão de teste (ex.: 4111 1111 1111 1111). Cartões reais não são aceites nesta demonstração."
     }
 
     if (!validarValidadeCartao(expiry)) {
@@ -104,43 +126,75 @@ function CheckoutPagamento() {
     return {}
   }
 
-  // Regista a encomenda simulada antes de limpar o carrinho.
-  const registarEncomenda = () => {
-    if (itens.length === 0) return
+  // Regista a encomenda simulada sem assumir que o armazenamento está disponível.
+  const registarEncomenda = (): string | null => {
+    if (itens.length === 0) return null
+
+    const chaveHistorico = getOrderHistoryStorageKey(emailSessao)
+    const leitura = lerStorage(chaveHistorico)
+    if (!leitura.ok) {
+      addToast("Não foi possível guardar o histórico. A simulação não foi concluída e o carrinho foi mantido.", "error")
+      return null
+    }
+
+    let historicoAtual: EncomendaHistorico[] = []
+    if (leitura.value) {
+      try {
+        historicoAtual = validarHistoricoEncomendas(JSON.parse(leitura.value) as unknown)
+      } catch {
+        addToast("O histórico anterior estava inválido e foi recuperado antes de guardar esta simulação.", "info")
+      }
+    }
 
     const novaEncomenda = {
-      id: "ORD-" + Date.now().toString(36).toUpperCase(),
+      id: gerarIdEncomenda(),
       data: new Date().toLocaleDateString("pt-PT"),
-      total,
+      total: Math.round(total * 100) / 100,
       itens: itens.reduce((acc, item) => acc + item.quantidade, 0),
       status: "simulada" as const,
     }
 
-    try {
-      const stored = localStorage.getItem(getOrderHistoryStorageKey(entrega.email))
-      const parsed: unknown = stored ? JSON.parse(stored) : []
-      const historicoAtual = Array.isArray(parsed) ? parsed : []
-      localStorage.setItem(
-        getOrderHistoryStorageKey(entrega.email),
-        JSON.stringify([novaEncomenda, ...historicoAtual].slice(0, 10))
-      )
-    } catch (error) {
-      console.error("Não foi possível guardar o histórico de encomendas.", error)
+    const guardado = escreverStorage(
+      chaveHistorico,
+      JSON.stringify([novaEncomenda, ...historicoAtual].slice(0, MAX_HISTORICO_ENCOMENDAS)),
+    )
+    if (!guardado) {
+      addToast("Não foi possível guardar o histórico. A simulação não foi concluída e o carrinho foi mantido.", "error")
+      return null
     }
+    return novaEncomenda.id
   }
 
   const concluirCompra = () => {
-    registarEncomenda()
+    if (submissaoRef.current) return
+    submissaoRef.current = true
+    setASubmeter(true)
+
+    const encomendaId = registarEncomenda()
+    if (!encomendaId) {
+      submissaoRef.current = false
+      setASubmeter(false)
+      return
+    }
+
+    try {
+      window.sessionStorage.removeItem("hoop_checkout_entrega_rascunho")
+    } catch {
+      // O rascunho desaparece ao fechar o separador.
+    }
+    setConcluido(true)
     limparCarrinho()
-    navigate("/checkout/sucesso", { state: { totalPago: total, entrega } })
+    navigate("/checkout/sucesso", { state: { totalPago: Math.round(total * 100) / 100, entrega, encomendaId } })
   }
 
   // Finalizar pagamento
-  const handleFinalizar = () => {
+  const handleFinalizar = (e: React.FormEvent) => {
+    e.preventDefault()
     setErrors({})
 
     if (!metodo) {
-      alert("Escolhe um método de pagamento")
+      setErrors({ payment: "Escolhe um método de pagamento." })
+      document.querySelector<HTMLButtonElement>(".checkout-pagamento-metodos button")?.focus()
       return
     }
 
@@ -151,6 +205,8 @@ function CheckoutPagamento() {
       if (Object.keys(cardErrors).length > 0) {
         setErrors(cardErrors)
         hasError = true
+        const primeiroCampo = cardErrors.card ? "numero-cartao" : cardErrors.expiry ? "validade-cartao" : "cvv-cartao"
+        document.getElementById(primeiroCampo)?.focus()
       }
     }
 
@@ -159,6 +215,7 @@ function CheckoutPagamento() {
       if (Object.keys(mbwayErrors).length > 0) {
         setErrors(mbwayErrors)
         hasError = true
+        document.getElementById("telemovel-mbway")?.focus()
       }
     }
 
@@ -172,59 +229,67 @@ function CheckoutPagamento() {
     <div className="checkout-page">
 
       {/* Barra de progresso */}
-      <div className="checkout-progress">
-        <div className="checkout-step ativo" aria-hidden="true"><FaUser /></div>
-        <div className="checkout-step ativo" aria-hidden="true"><FaHome /></div>
-        <div className="checkout-step ativo" aria-hidden="true"><FaCreditCard /></div>
-        <div className="checkout-step" aria-hidden="true"><FaCheckCircle /></div>
-      </div>
+      <ol className="checkout-progress" aria-label="Etapa 3 de 4: pagamento">
+        <li className="checkout-step ativo"><span className="sr-only">Sessão</span><FaUser aria-hidden="true" /></li>
+        <li className="checkout-step ativo"><span className="sr-only">Entrega</span><FaHouse aria-hidden="true" /></li>
+        <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Pagamento</span><FaCreditCard aria-hidden="true" /></li>
+        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCircleCheck aria-hidden="true" /></li>
+      </ol>
 
       <div className="checkout-entrega-container">
 
         {/* Coluna esquerda */}
         <div className="checkout-form-left">
-          <h1>Método de Pagamento — demonstração</h1>
-          <p role="note">Projeto académico: nenhum pagamento é processado. Não introduzas dados reais de cartão ou de pagamento.</p>
+          <h1>Método de Pagamento - demonstração</h1>
+          <p>Projeto académico: nenhum pagamento é processado. Não introduzas dados reais - no cartão usa apenas números de teste públicos, como 4111 1111 1111 1111.</p>
 
           {/* Botões dos métodos */}
-          <div className="checkout-pagamento-metodos">
-            <button onClick={() => setMetodo("cartao")} className={metodo === "cartao" ? "ativo" : ""}>
-              <FaCreditCard size={22} /> Cartão
+          <form onSubmit={handleFinalizar} noValidate>
+          <div className="checkout-pagamento-metodos" role="group" aria-label="Método de pagamento">
+            <button type="button" onClick={() => setMetodo("cartao")} className={metodo === "cartao" ? "ativo" : ""} aria-pressed={metodo === "cartao"}>
+              <FaCreditCard size={22} aria-hidden="true" /> Cartão
             </button>
 
-            <button onClick={() => setMetodo("mbway")} className={metodo === "mbway" ? "ativo" : ""}>
-              <FaMobileAlt size={22} /> MB Way
+            <button type="button" onClick={() => setMetodo("mbway")} className={metodo === "mbway" ? "ativo" : ""} aria-pressed={metodo === "mbway"}>
+              <FaMobileScreenButton size={22} aria-hidden="true" /> MB Way
             </button>
 
-            <button onClick={() => setMetodo("multibanco")} className={metodo === "multibanco" ? "ativo" : ""}>
-              <MdAtm size={22} /> Multibanco
+            <button type="button" onClick={() => setMetodo("multibanco")} className={metodo === "multibanco" ? "ativo" : ""} aria-pressed={metodo === "multibanco"}>
+              <MdAtm size={22} aria-hidden="true" /> Multibanco
             </button>
 
-            <button onClick={() => setMetodo("paypal")} className={metodo === "paypal" ? "ativo" : ""}>
-              <FaPaypal size={22} /> PayPal
+            <button type="button" onClick={() => setMetodo("paypal")} className={metodo === "paypal" ? "ativo" : ""} aria-pressed={metodo === "paypal"}>
+              <FaPaypal size={22} aria-hidden="true" /> PayPal
             </button>
 
-            <button onClick={() => setMetodo("apple")} className={metodo === "apple" ? "ativo" : ""}>
-              <FaApplePay size={26} /> Apple Pay
+            <button type="button" onClick={() => setMetodo("apple")} className={metodo === "apple" ? "ativo" : ""} aria-pressed={metodo === "apple"}>
+              <FaApplePay size={26} aria-hidden="true" /> Apple Pay
             </button>
 
-            <button onClick={() => setMetodo("google")} className={metodo === "google" ? "ativo" : ""}>
-              <FaGooglePay size={26} /> Google Pay
+            <button type="button" onClick={() => setMetodo("google")} className={metodo === "google" ? "ativo" : ""} aria-pressed={metodo === "google"}>
+              <FaGooglePay size={26} aria-hidden="true" /> Google Pay
             </button>
           </div>
+
+          {errors.payment && <p className="error-message" role="alert">{errors.payment}</p>}
 
           {/* Formulário cartão */}
           {metodo === "cartao" && (
             <div className="checkout-form-group card-form">
 
               <div className="card-input-wrapper">
+                <label htmlFor="numero-cartao">Número do cartão (demonstração)</label>
                 <input
-                  aria-label="Número do cartão de demonstração"
-                  placeholder="Número do Cartão"
+                  id="numero-cartao"
+                  placeholder="4111 1111 1111 1111"
                   value={formatCardNumber(cardNumber)}
                   onChange={(e) => setCardNumber(e.target.value)}
-                  maxLength={19}
+                  maxLength={23}
+                  autoComplete="off"
+                  inputMode="numeric"
                   className={errors.card ? "error" : ""}
+                  aria-invalid={Boolean(errors.card)}
+                  aria-describedby={errors.card ? "erro-cartao" : undefined}
                 />
 
                 {cardBrand && (
@@ -233,33 +298,43 @@ function CheckoutPagamento() {
                   </div>
                 )}
 
-                {errors.card && <span className="error-message">{errors.card}</span>}
+                {errors.card && <span id="erro-cartao" className="error-message" role="alert">{errors.card}</span>}
               </div>
 
               <div className="card-row">
 
                 <div className="card-input-wrapper">
+                  <label htmlFor="validade-cartao">Validade (MM/AA)</label>
                   <input
-                    aria-label="Validade do cartão, mês e ano"
+                    id="validade-cartao"
                     placeholder="MM/AA"
                     value={formatExpiry(expiry)}
                     onChange={(e) => setExpiry(e.target.value)}
                     maxLength={5}
+                    autoComplete="off"
+                    inputMode="numeric"
                     className={errors.expiry ? "error" : ""}
+                    aria-invalid={Boolean(errors.expiry)}
+                    aria-describedby={errors.expiry ? "erro-validade" : undefined}
                   />
-                  {errors.expiry && <span className="error-message">{errors.expiry}</span>}
+                  {errors.expiry && <span id="erro-validade" className="error-message" role="alert">{errors.expiry}</span>}
                 </div>
 
                 <div className="card-input-wrapper">
+                  <label htmlFor="cvv-cartao">Código de segurança (CVV)</label>
                   <input
-                    aria-label="Código de segurança do cartão de demonstração"
+                    id="cvv-cartao"
                     placeholder="CVV"
                     value={cvv}
                     onChange={(e) => setCvv(e.target.value.replace(/\D/g, ""))}
                     maxLength={4}
+                    autoComplete="off"
+                    inputMode="numeric"
                     className={errors.cvv ? "error" : ""}
+                    aria-invalid={Boolean(errors.cvv)}
+                    aria-describedby={errors.cvv ? "erro-cvv" : undefined}
                   />
-                  {errors.cvv && <span className="error-message">{errors.cvv}</span>}
+                  {errors.cvv && <span id="erro-cvv" className="error-message" role="alert">{errors.cvv}</span>}
                 </div>
 
               </div>
@@ -269,20 +344,25 @@ function CheckoutPagamento() {
           {/* MBWay */}
           {metodo === "mbway" && (
             <div className="checkout-form-group">
+              <label htmlFor="telemovel-mbway">Telemóvel para MB Way (demonstração)</label>
               <input
-                aria-label="Telemóvel para MB Way"
+                id="telemovel-mbway"
                 placeholder="Telemóvel (9xxxxxxxx)"
                 value={formatTelemovel(telemovel)}
                 onChange={(e) => setTelemovel(e.target.value)}
-                maxLength={9}
+                maxLength={16}
+                autoComplete="tel"
+                inputMode="tel"
                 className={errors.telemovel ? "error" : ""}
+                aria-invalid={Boolean(errors.telemovel)}
+                aria-describedby={errors.telemovel ? "erro-telemovel" : undefined}
               />
-              {errors.telemovel && <span className="error-message">{errors.telemovel}</span>}
+              {errors.telemovel && <span id="erro-telemovel" className="error-message" role="alert">{errors.telemovel}</span>}
             </div>
           )}
 
           {metodo === "multibanco" && (
-            <p role="note">O Multibanco é apenas uma opção ilustrativa. Esta demonstração não emite referências nem recebe pagamentos.</p>
+            <p>O Multibanco é apenas uma opção ilustrativa. Esta demonstração não emite referências nem recebe pagamentos.</p>
           )}
 
           {/* Métodos externos */}
@@ -292,10 +372,19 @@ function CheckoutPagamento() {
             </p>
           )}
 
+          {/* A navegação de regresso preserva os dados de entrega desta simulação. */}
+          <div className="checkout-actions">
+            <button type="button" className="checkout-btn secondary" onClick={() => navigate("/checkout/entrega", { state: { entrega } })}>
+              Voltar aos Dados de Entrega
+            </button>
+            <button type="submit" className="checkout-btn large" disabled={aSubmeter}>
+              {aSubmeter ? "A concluir…" : "Concluir simulação"}
+            </button>
+          </div>
+
+          </form>
+
           {/* Botão final */}
-          <button className="checkout-btn large" onClick={handleFinalizar}>
-            Concluir simulação
-          </button>
         </div>
 
         {/* Coluna direita - resumo */}
@@ -306,14 +395,14 @@ function CheckoutPagamento() {
             {itens.map(item => (
               <div key={`${item.id}-${item.tamanho ?? "sem-tamanho"}`} className="resumo-item">
                 <div className="resumo-item-info">
-                  <img src={item.imagens[0]} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" />
+                  <OptimizedImage src={item.imagens[0] ?? ""} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" sizes="80px" />
                   <div>
                     <p className="resumo-nome">{item.nome}</p>
                     <p className="resumo-quantidade">Quantidade: {item.quantidade}</p>
                   </div>
                 </div>
                 <p className="resumo-preco">
-                  €{(item.preco * item.quantidade).toFixed(2)}
+                  {formatPreco((item.preco * item.quantidade))}
                 </p>
               </div>
             ))}
@@ -321,7 +410,7 @@ function CheckoutPagamento() {
 
           <div className="resumo-total">
             <span>Total da simulação</span>
-            <strong>€{total.toFixed(2)}</strong>
+            <strong>{formatPreco(total)}</strong>
           </div>
         </div>
       </div>

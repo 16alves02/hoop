@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { FavoritosContext } from "../context/FavoritosContext"
 import ProdutoCard from "../components/ProdutoCard"
 import "../styles/Produtos.css"
+import "../styles/Carrinho.css"
 
 function Favoritos() {
   // Puxo a lista de favoritos e a quantidade total

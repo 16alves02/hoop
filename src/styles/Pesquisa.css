@@ -1,0 +1,93 @@
+/* Página de pesquisa (reutiliza ProdutoCard e a paginação de Produtos.css) */
+
+.pesquisa-page {
+  padding: 3rem 2rem 5rem;
+  background: var(--bg-1);
+  color: var(--text-1);
+  min-height: 100vh;
+}
+
+.pesquisa-title {
+  font-size: 2.4rem;
+  font-weight: 900;
+  color: var(--primary);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.pesquisa-term {
+  color: var(--text-1);
+}
+
+.pesquisa-count {
+  color: var(--text-2);
+  text-align: center;
+  margin: 1rem 0 2rem;
+}
+
+.pesquisa-empty {
+  margin-top: 3rem;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.pesquisa-empty-text {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-1);
+  margin-bottom: 1rem;
+}
+
+.pesquisa-sugestoes-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin: 1rem 0 2rem;
+}
+
+.pesquisa-sugestao {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid #7a7a7a;
+  border-radius: 999px;
+  color: var(--text-1);
+  text-decoration: none;
+  font-weight: 700;
+  transition: var(--transition);
+}
+
+.pesquisa-sugestao:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.pesquisa-ver-colecao {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.pesquisa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+@media (max-width: 480px) {
+  .pesquisa-page {
+    padding: 2rem 1rem 4rem;
+  }
+
+  .pesquisa-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .pesquisa-title {
+    font-size: 1.8rem;
+  }
+}

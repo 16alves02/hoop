@@ -1,0 +1,39 @@
+# Cache: assets com hash são imutáveis; imagens têm nomes estáveis.
+  /assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/img/*
+  Cache-Control: public, max-age=604800
+
+# Rotas privadas e de pesquisa fora do índice (o shell SPA também traz
+# meta noindex; este cabeçalho reforça para qualquer cliente).
+/carrinho
+  X-Robots-Tag: noindex, follow
+
+/favoritos
+  X-Robots-Tag: noindex, follow
+
+/perfil
+  X-Robots-Tag: noindex, follow
+
+/login
+  X-Robots-Tag: noindex, follow
+
+/signup
+  X-Robots-Tag: noindex, follow
+
+/checkout/*
+  X-Robots-Tag: noindex, follow
+
+/pesquisa/*
+  X-Robots-Tag: noindex, follow
+
+# Cabeçalhos de segurança. O CSP permite apenas recursos próprios e o
+# embed do Spotify usado na página Sobre; style-src mantém
+# 'unsafe-inline' por causa dos estilos inline e do <style> do 404.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://open.spotify.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: DENY

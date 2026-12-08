@@ -4,7 +4,7 @@
   padding: 4rem 2rem;
   background: var(--bg-1);
   color: var(--text-1);
-  font-family: "Inter", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 .tamanhos-titulo {
@@ -51,6 +51,19 @@
   overflow-x: auto;
   margin-top: 1rem;
   border-radius: var(--radius);
+}
+
+.tabela-scroll:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.tamanhos-tabela caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  color: var(--text-2);
+  padding: 0.6rem 0;
 }
 
 .tamanhos-tabela {

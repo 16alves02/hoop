@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import "../styles/Home.css"
 import { produtos } from "../data/produtos"
-import OptimizedImage from "../components/OptimizedImage"
+import ProdutoCard from "../components/ProdutoCard"
+import { optimizedImageUrl } from "../utils/imageCdn"
 
 // Slides principais do hero; mantidos fora do componente para estabilidade.
-const optimizeHeroImage = (src: string, width: number, quality: number) => `/.netlify/images?url=${encodeURIComponent(src)}&w=${width}&q=${quality}&fm=webp`
+const optimizeHeroImage = (src: string, width: number, quality: number) => optimizedImageUrl(src, width, quality)
 
 const heroSlides = [
     {
@@ -19,7 +20,7 @@ const heroSlides = [
       titulo: "Sapatilhas de Performance",
       subtitulo: "Mamba mentality, Jordan legacy e mais",
       cta: "Explorar Sapatilhas",
-      link: "/produtos?tipo=sapatilha",
+      link: "/produtos?tipo=sapatilhas",
       imagem: "/img/hero-sapatilhas.png"
     },
     {
@@ -31,33 +32,97 @@ const heroSlides = [
     }
   ]
 
+const categoriasCampanha = [
+  {
+    titulo: "Camisolas",
+    texto: "Lendas da NBA e clássicos vintage",
+    link: "/produtos?tipo=camisola",
+    imagem: "/img/hero-camisolas.png",
+    classe: "campanha-camisolas",
+  },
+  {
+    titulo: "Sapatilhas",
+    texto: "Performance dentro e fora do campo",
+    link: "/produtos?tipo=sapatilhas",
+    imagem: "/img/hero-sapatilhas.png",
+    classe: "campanha-sapatilhas",
+  },
+  {
+    titulo: "Equipamento",
+    texto: "Seleção Portugal e treino diário",
+    link: "/produtos?tipo=equipamento",
+    imagem: "/img/hero-geral.png",
+    classe: "campanha-equipamento",
+  },
+]
+
 function Home() {
   // Índice do slide atual do hero
   const [heroIndex, setHeroIndex] = useState(0)
+  const [heroPaused, setHeroPaused] = useState(false)
+  const [heroHovered, setHeroHovered] = useState(false)
+  const [heroFocused, setHeroFocused] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
 
-  // Slider automático - troca de slide a cada 10s
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const updateMotionPreference = () => setReducedMotion(mediaQuery.matches)
+    updateMotionPreference()
+    mediaQuery.addEventListener("change", updateMotionPreference)
+    return () => mediaQuery.removeEventListener("change", updateMotionPreference)
+  }, [])
+
+  // Pausa a rotação quando o utilizador interage ou prefere movimento reduzido.
+  useEffect(() => {
+    if (reducedMotion || heroPaused || heroHovered || heroFocused) return
     const interval = setInterval(() => {
       setHeroIndex(prev => (prev + 1) % heroSlides.length)
     }, 10000)
     return () => clearInterval(interval)
-  }, [])
+  }, [heroIndex, reducedMotion, heroPaused, heroHovered, heroFocused])
 
   // Produtos em destaque - escolho os mais caros para dar um ar premium
-  const destaqueProdutos = [...produtos]
-    .sort((a, b) => b.preco - a.preco)
-    .slice(0, 6)
+  const destaqueProdutos = useMemo(
+    () => [...produtos].sort((a, b) => b.preco - a.preco || a.id - b.id).slice(0, 6),
+    [],
+  )
 
   return (
     <div className="home-page">
 
       {/* HERO SLIDER */}
-      <section className="home-hero" aria-label="Coleções em destaque">
+      <section
+        className="home-hero"
+        aria-label="Coleções em destaque"
+        aria-roledescription="carrossel"
+        onMouseEnter={() => setHeroHovered(true)}
+        onMouseLeave={() => setHeroHovered(false)}
+        onFocusCapture={() => setHeroFocused(true)}
+        onBlurCapture={event => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setHeroFocused(false)
+          }
+        }}
+      >
+        {/* Linhas do campo em SVG próprio, para profundidade sem assets novos */}
+        <svg className="home-hero-court" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <circle cx="600" cy="300" r="180" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="3" />
+          <line x1="600" y1="0" x2="600" y2="600" stroke="rgba(255,255,255,0.10)" strokeWidth="3" />
+          <rect x="60" y="150" width="300" height="300" fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="3" />
+          <rect x="840" y="150" width="300" height="300" fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="3" />
+          <path d="M360 150 A 220 220 0 0 1 360 450" fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="3" />
+          <path d="M840 150 A 220 220 0 0 0 840 450" fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="3" />
+        </svg>
+
+        <h1 className="sr-only">HOOP Store - basquetebol, camisolas NBA e sapatilhas</h1>
+
         {heroSlides.map((slide, index) => (
           <div
             key={index}
             className={`home-hero-slide ${index === heroIndex ? "active" : ""}`}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} de ${heroSlides.length}: ${slide.titulo}`}
             aria-hidden={index !== heroIndex}
             inert={index !== heroIndex}
           >
@@ -74,7 +139,7 @@ function Home() {
                   sizes="100vw"
                 />
                 <img
-                  src={slide.imagem}
+                  src={optimizeHeroImage(slide.imagem, 1280, 72)}
                   alt=""
                   width={1600}
                   height={900}
@@ -92,14 +157,11 @@ function Home() {
             )}
             <div className="home-hero-overlay">
               <div className="home-container">
-                {index === heroIndex ? (
-                  <h1 className="home-titulo">{slide.titulo}</h1>
-                ) : (
-                  <div className="home-titulo" aria-hidden="true">{slide.titulo}</div>
-                )}
+                <p className="home-hero-kicker" aria-hidden="true">HOOP Store</p>
+                <h2 className="home-titulo">{slide.titulo}</h2>
                 <p className="home-subtitulo">{slide.subtitulo}</p>
                 <Link to={slide.link} className="home-btn">
-                  {slide.cta}
+                  {slide.cta} <span className="home-btn-seta" aria-hidden="true">→</span>
                 </Link>
               </div>
             </div>
@@ -108,16 +170,55 @@ function Home() {
 
         {/* Pontinhos do slider */}
         <div className="hero-dots">
-          {heroSlides.map((_, index) => (
+          {heroSlides.map((slide, index) => (
             <button
               key={index}
               type="button"
               className={`hero-dot ${index === heroIndex ? "active" : ""}`}
               onClick={() => setHeroIndex(index)}
-              aria-label={`Ir para slide ${index + 1}`}
+              aria-label={`Ir para slide ${index + 1}: ${slide.titulo}`}
               aria-current={index === heroIndex ? "true" : undefined}
             />
           ))}
+          <button
+            type="button"
+            className="hero-pause"
+            onClick={() => setHeroPaused(prev => !prev)}
+            aria-pressed={heroPaused}
+            aria-label={heroPaused ? "Retomar rotação automática" : "Pausar rotação automática"}
+            disabled={reducedMotion}
+          >
+            {heroPaused ? "Retomar" : "Pausar"}
+          </button>
+        </div>
+      </section>
+
+      {/* CATEGORIAS COMO CAMPANHA */}
+      <section className="home-categorias" aria-labelledby="categorias-titulo">
+        <div className="home-container">
+          <h2 id="categorias-titulo" className="destaques-titulo">Compra por categoria</h2>
+          <div className="categorias-grid">
+            {categoriasCampanha.map(categoria => (
+              <Link key={categoria.titulo} to={categoria.link} className={`categoria-bloco ${categoria.classe}`}>
+                <img
+                  src={optimizeHeroImage(categoria.imagem, 800, 70)}
+                  alt=""
+                  width={800}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
+                  className="categoria-bloco-img"
+                />
+                <span className="categoria-bloco-texto">
+                  <span className="categoria-bloco-titulo">{categoria.titulo}</span>
+                  <span className="categoria-bloco-desc">{categoria.texto}</span>
+                  <span className="categoria-bloco-cta">
+                    Explorar <span className="home-btn-seta" aria-hidden="true">→</span>
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -128,34 +229,13 @@ function Home() {
 
           <div className="destaques-grid">
             {destaqueProdutos.map(produto => (
-              <Link
-                to={`/produto/${produto.id}`}
-                key={produto.id}
-                className="destaque-card"
-              >
-                <OptimizedImage
-                  src={produto.imagens[0]}
-                  alt={produto.nome}
-                  width={600}
-                  height={600}
-                  loading="lazy"
-                  decoding="async"
-                  className="destaque-img"
-                  sizes="(max-width: 768px) 76vw, (max-width: 1200px) 45vw, 30vw"
-                />
-
-                <div className="destaque-info">
-                  <h3>{produto.jogador || produto.nome}</h3>
-                  {produto.equipa && <p>{produto.equipa}</p>}
-                  <p className="destaque-preco">€{produto.preco.toFixed(2)}</p>
-                </div>
-              </Link>
+              <ProdutoCard key={produto.id} produto={produto} />
             ))}
           </div>
 
           <div className="destaques-cta">
             <Link to="/produtos" className="home-btn secondary">
-              Ver Todos os Produtos
+              Ver Todos os Produtos <span className="home-btn-seta" aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
@@ -167,7 +247,7 @@ function Home() {
           <h2>Coleção Exclusiva 2026</h2>
           <p>Camisolas vintage, edições limitadas e o melhor do basquetebol</p>
           <Link to="/produtos" className="home-btn">
-            Comprar Agora
+            Comprar Agora <span className="home-btn-seta" aria-hidden="true">→</span>
           </Link>
         </div>
       </section>

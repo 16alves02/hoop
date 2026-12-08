@@ -1,38 +1,61 @@
-import { useState, type ReactNode } from "react"
-import { AuthContext, type User } from "./AuthContextValue"
+import { useState, useContext, useEffect, type ReactNode } from "react"
+import { AuthContext, validarUserGuardado, type User } from "./AuthContextValue"
+import { ToastContext } from "./ToastContext"
+import { lerJsonStorage, escreverStorage, removerStorage } from "./storage"
 
-// Provider responsável por gerir a autenticação em toda a app
-// Basicamente guarda o user no estado e no localStorage para não desaparecer quando o utilizador fecha o site
+// Este provider gere uma sessão demonstrativa; não existe autenticação real.
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const { addToast } = useContext(ToastContext)
+  const [user, setUser] = useState<User | null>(null)
 
-  // Estado do user, inicializado logo a partir do localStorage
-  // Uso a função dentro do useState para só correr isto uma vez no arranque
-  const [user, setUser] = useState<User | null>(() => {
-    try {
-      const stored = localStorage.getItem("hoop_user")
-      return stored ? JSON.parse(stored) : null
-    } catch (error) {
-      // Se der erro a ler o JSON, limpo o localStorage para evitar cenas estranhas
-      console.error("Erro ao ler user do localStorage", error)
-      localStorage.removeItem("hoop_user")
-      return null
+  useEffect(() => {
+    const leitura = lerJsonStorage("hoop_user", validarUserGuardado, null)
+    // Sincronização única com o armazenamento externo após a hidratação.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setUser(leitura.value)
+    if (!leitura.ok) {
+      addToast("Não foi possível ler a sessão guardada neste dispositivo. A sessão fica apenas enquanto a página estiver aberta.", "error")
     }
-  })
+    // Leitura única na montagem.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
-  // Função de login, guarda o user no estado e no localStorage
-  // Aqui não há autenticação real, é só simulação para o projeto
-  const login = (user: User) => {
-    setUser(user)
-    localStorage.setItem("hoop_user", JSON.stringify(user))
+  // Sincroniza a sessão entre separadores: terminar sessão num termina nos outros.
+  useEffect(() => {
+    const aoMudarStorage = (evento: StorageEvent) => {
+      if (evento.key !== "hoop_user") return
+      if (evento.newValue === null) {
+        setUser(null)
+        return
+      }
+      try {
+        setUser(validarUserGuardado(JSON.parse(evento.newValue) as unknown))
+      } catch {
+        setUser(null)
+      }
+    }
+    window.addEventListener("storage", aoMudarStorage)
+    return () => window.removeEventListener("storage", aoMudarStorage)
+  }, [])
+
+  const login = (novoUser: User): boolean => {
+    setUser(novoUser)
+    const guardado = escreverStorage("hoop_user", JSON.stringify(novoUser))
+    if (!guardado) {
+      addToast("A sessão está ativa apenas nesta página: não foi possível guardá-la neste dispositivo.", "error")
+    }
+    return guardado
   }
 
-  // Função de logout, limpa tudo e volta ao estado inicial
-  const logout = () => {
+  const logout = (): boolean => {
     setUser(null)
-    localStorage.removeItem("hoop_user")
+    const removido = removerStorage("hoop_user")
+    if (!removido) {
+      addToast("A sessão terminou nesta página, mas o dispositivo não permitiu limpar os dados guardados. Poderá voltar a aparecer ao recarregar.", "error")
+    }
+    return removido
   }
 
-  // O provider expõe o user, as funções e um booleano simples para saber se está autenticado
   return (
     <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>
       {children}

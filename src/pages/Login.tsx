@@ -1,15 +1,16 @@
 import { useContext } from "react"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
 import "../styles/Checkout.css"
 import { FcGoogle } from "react-icons/fc"
-import { FaApple } from "react-icons/fa"
+import { FaApple } from "react-icons/fa6"
 import { MdEmail } from "react-icons/md"
-import { FaMicrosoft } from "react-icons/fa"
+import { FaMicrosoft } from "react-icons/fa6"
 
 function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
 
   // Puxo o contexto da autenticação para fazer login
   const auth = useContext(AuthContext)
@@ -32,14 +33,17 @@ function Login() {
       provider,
     }
 
-    // Atualiza o contexto com o user
-    login(fakeUser)
+    // Atualiza o contexto e confirma sucesso apenas se a sessão ficou guardada.
+    const guardado = login(fakeUser)
+    if (guardado) addToast(`Bem-vindo de volta, ${fakeUser.nome}!`, "success")
 
-    // Mostra mensagem de boas-vindas
-    addToast(`Bem-vindo de volta, ${fakeUser.nome}!`, "success")
-
-    // Volta para a página anterior (ex: perfil, home)
-    navigate(-1)
+    // Volta para a página anterior; numa entrada direta em /login não há
+    // histórico da app, por isso segue para a conta.
+    if (location.key === "default") {
+      navigate("/perfil", { replace: true })
+    } else {
+      navigate(-1)
+    }
   }
 
   // Se o utilizador quiser criar conta em vez de login rápido
@@ -50,36 +54,38 @@ function Login() {
   return (
     <div className="checkout-page" style={{ maxWidth: "500px", margin: "4rem auto" }}>
       <div className="checkout-card">
-        <h1 className="checkout-titulo">Iniciar Sessão</h1>
+        <h1 className="checkout-titulo">Iniciar Sessão de Demonstração</h1>
+        <p>Este projeto não autentica contas reais. Os botões criam uma sessão fictícia e tentam guardá-la neste navegador. Se o armazenamento estiver bloqueado, a sessão mantém-se apenas enquanto a página estiver aberta.</p>
 
         {/* Botões de login rápido com diferentes providers */}
         <div className="checkout-login-options">
 
-          <button className="checkout-login-btn" onClick={() => handleLogin("google")}>
-            <FcGoogle size={22} /> Continuar com Google
+          <button type="button" className="checkout-login-btn" onClick={() => handleLogin("google")}>
+            <FcGoogle size={22}  aria-hidden="true" /> Continuar com Google
           </button>
 
-          <button className="checkout-login-btn" onClick={() => handleLogin("apple")}>
-            <FaApple size={22} /> Continuar com Apple
+          <button type="button" className="checkout-login-btn" onClick={() => handleLogin("apple")}>
+            <FaApple size={22}  aria-hidden="true" /> Continuar com Apple
           </button>
 
-          <button className="checkout-login-btn" onClick={() => handleLogin("outlook")}>
-            <FaMicrosoft size={22} /> Continuar com Outlook
+          <button type="button" className="checkout-login-btn" onClick={() => handleLogin("outlook")}>
+            <FaMicrosoft size={22}  aria-hidden="true" /> Continuar com Outlook
           </button>
 
-          <button className="checkout-login-btn" onClick={() => handleLogin("email")}>
+          <button type="button" className="checkout-login-btn" onClick={() => handleLogin("email")}>
             <MdEmail size={22} /> Continuar com Email
           </button>
 
           {/* Link para registo */}
           <p className="checkout-signup-link">
             Não tens conta?{" "}
-            <span
+            <button
+              type="button"
               onClick={handleSignup}
-              style={{ cursor: "pointer", color: "#f2b01e" }}
+              className="checkout-signup-link-button"
             >
               Regista-te aqui
-            </span>
+            </button>
           </p>
         </div>
       </div>
