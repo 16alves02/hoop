@@ -26,7 +26,7 @@ export function getOrderHistoryStorageKey(email: string): string {
 
 export function isValidCheckoutCity(value: string): boolean {
   const cidade = value.trim()
-  return cidade.length >= 2 && /^[\p{L}\p{M}][\p{L}\p{M}\s.'’\\-0-9]*$/u.test(cidade)
+  return cidade.length >= 2 && /^[\p{L}\p{M}][\p{L}\p{M}\s.'’0-9-]*$/u.test(cidade)
 }
 
 export function isCheckoutDelivery(value: unknown): value is CheckoutDelivery {
