@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useState, useEffect, useContext, useRef, createContext, type ReactNode } from "react"
-import type { Produto } from "../data/produtos"
+import { produtos, type Produto } from "../data/produtos"
 import { ToastContext } from "./ToastContext"
 import { lerJsonStorage, escreverStorage } from "./storage"
 import {
@@ -34,7 +34,7 @@ export const CarrinhoProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useContext(ToastContext)
   const avisoStorageRef = useRef(false)
   const [itens, setItens] = useState<ItemCarrinho[]>(() => {
-    const resultado = lerJsonStorage("carrinho", validarCarrinhoGuardado, [])
+    const resultado = lerJsonStorage("carrinho", value => validarCarrinhoGuardado(value, produtos), [])
     return resultado.ok ? resultado.value : []
   })
 
