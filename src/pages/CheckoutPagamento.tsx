@@ -146,7 +146,12 @@ function CheckoutPagamento() {
   }
 
   const concluirCompra = () => {
-    registarEncomenda()
+    const historicoGuardado = registarEncomenda()
+    if (!historicoGuardado) {
+      addToast("O carrinho foi mantido. Permite o armazenamento local no navegador e tenta concluir a simulação novamente.", "error")
+      return
+    }
+
     limparCarrinho()
     navigate("/checkout/sucesso", { state: { totalPago: total, entrega } })
   }
