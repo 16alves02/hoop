@@ -474,9 +474,9 @@ function Produtos() {
 
           {/* Header da grelha */}
           <div className="produtos-header">
-            <p className="produtos-count">
+            <p className="produtos-count" aria-live="polite" aria-atomic="true">
               {produtosFiltrados.length} produto
-              {produtosFiltrados.length !== 1 ? "s" : ""}
+              {produtosFiltrados.length !== 1 ? "s" : ""} — Página {paginaAtual} de {Math.max(totalPaginas, 1)}
             </p>
 
             <select
