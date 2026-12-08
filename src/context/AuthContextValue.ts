@@ -15,7 +15,7 @@ interface AuthContextType {
   user: User | null
 
   // Função para fazer login, recebe um user e guarda-o no contexto
-  login: (user: User) => void
+  login: (user: User) => boolean
 
   // Função para fazer logout, limpa o estado e o localStorage
   logout: () => boolean
