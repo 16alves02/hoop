@@ -66,6 +66,12 @@
   justify-content: space-between;
 }
 
+.carrinho-item-nome {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
 .carrinho-item-nome h2 {
   font-size: 1.6rem;
   font-weight: 900;
@@ -97,8 +103,8 @@
 .carrinho-quantidade button {
   background: var(--bg-3);
   color: var(--text-1);
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: none;
   font-size: 1.2rem;
@@ -124,6 +130,12 @@
 }
 
 .carrinho-remover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0.25rem 0.75rem;
   margin-top: 1rem;
   color: var(--text-3);
   cursor: pointer;
@@ -170,7 +182,11 @@
 }
 
 .carrinho-continuar {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 0.75rem;
   text-align: center;
   margin-top: 1.5rem;
   color: var(--text-3);
@@ -307,6 +323,12 @@
 }
 
 .toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
   background: none;
   border: none;
   color: #fff;

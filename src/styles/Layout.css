@@ -156,6 +156,11 @@ select {
 }
 
 .header-search-desktop button {
+  min-width: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   position: absolute;
   left: 1rem;
   top: 50%;
@@ -218,6 +223,7 @@ select {
 
 .header-search-mobile input {
   width: 100%;
+  min-height: 48px;
   padding: 0.6rem 1rem 0.6rem 2.5rem;
   border-radius: 20px;
   background: var(--bg-3);
@@ -235,6 +241,10 @@ select {
 
 .header-mobile-toggle {
   display: none;
+  min-width: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
   font-size: 1.7rem;
   color: var(--text-1);
   transition: var(--transition);
@@ -246,13 +256,6 @@ select {
 
 .header-categories {
   background: var(--bg-3);
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.header-categories.open {
-  max-height: 300px;
 }
 
 .categories-list {
@@ -359,12 +362,25 @@ select {
 }
 
 @media (max-width: 768px) {
+  .header-categories {
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.45s;
+  }
+
+  .header-categories.open {
+    max-height: 300px;
+    visibility: visible;
+    transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+  }
+
   .header-container {
     padding: 0 1rem;
   }
 
   .header-mobile-toggle {
-    display: block;
+    display: inline-flex;
   }
 
   .categories-list {

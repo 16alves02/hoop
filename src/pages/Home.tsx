@@ -92,7 +92,11 @@ function Home() {
             )}
             <div className="home-hero-overlay">
               <div className="home-container">
-                <h1 className="home-titulo">{slide.titulo}</h1>
+                {index === heroIndex ? (
+                  <h1 className="home-titulo">{slide.titulo}</h1>
+                ) : (
+                  <div className="home-titulo" aria-hidden="true">{slide.titulo}</div>
+                )}
                 <p className="home-subtitulo">{slide.subtitulo}</p>
                 <Link to={slide.link} className="home-btn">
                   {slide.cta}
