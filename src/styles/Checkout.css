@@ -242,8 +242,9 @@
 .card-brand {
   position: absolute;
   right: 16px;
-  top: 50%;
+  top: 4rem;
   transform: translateY(-50%);
+  pointer-events: none;
   padding: 6px 14px;
   border-radius: 8px;
   font-size: 0.8rem;
