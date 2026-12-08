@@ -29,11 +29,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return resultado.ok ? resultado.value : null
   })
 
-  const login = (novoUser: User) => {
+  const login = (novoUser: User): boolean => {
     setUser(novoUser)
-    if (!escreverStorage("hoop_user", JSON.stringify(novoUser))) {
+    const guardado = escreverStorage("hoop_user", JSON.stringify(novoUser))
+    if (!guardado) {
       addToast("A sessão está ativa apenas nesta página: não foi possível guardá-la neste dispositivo.", "error")
     }
+    return guardado
   }
 
   const logout = (): boolean => {
