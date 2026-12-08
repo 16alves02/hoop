@@ -1,4 +1,4 @@
-# Preserve the React Router entry points while allowing Cloudflare Pages
+# Preserve the React Router entry points while allowing Netlify
 # to serve the root 404.html with an actual HTTP 404 for unknown paths.
 # Exact routes
 /produtos /index.html 200
