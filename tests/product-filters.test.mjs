@@ -5,6 +5,7 @@ import {
   getAvailableProductTypes,
   isNewProduct,
   isPromotionalProduct,
+  matchesPriceRange,
   matchesProductType,
 } from "../src/context/productFilters.ts"
 
@@ -56,4 +57,21 @@ test("mantém os filtros alinhados com os 66 produtos reais do catálogo", () =>
     lifestyle: 24,
     acessorio: 15,
   })
+})
+
+
+test("price ranges have exclusive lower bounds and no boundary duplicates", () => {
+  assert.equal(matchesPriceRange(0, "0-50"), true)
+  assert.equal(matchesPriceRange(50, "0-50"), true)
+  assert.equal(matchesPriceRange(50, "50-100"), false)
+  assert.equal(matchesPriceRange(50.01, "50-100"), true)
+  assert.equal(matchesPriceRange(100, "50-100"), true)
+  assert.equal(matchesPriceRange(100, "100-200"), false)
+  assert.equal(matchesPriceRange(100.01, "100-200"), true)
+  assert.equal(matchesPriceRange(200, "100-200"), true)
+  assert.equal(matchesPriceRange(200, "200+"), false)
+  assert.equal(matchesPriceRange(200.01, "200+"), true)
+  assert.equal(matchesPriceRange(-1, "0-50"), false)
+  assert.equal(matchesPriceRange(Number.NaN, "0-50"), false)
+  assert.equal(matchesPriceRange(10, "unknown"), false)
 })
