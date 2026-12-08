@@ -25,7 +25,7 @@ test("normaliza favoritos guardados com base no catálogo e descarta IDs inváli
     { ...produto, id: 9999 },
     null,
     { id: "x" },
-  ])
+  ], [produto])
 
   assert.deepEqual(result.map(item => item.id), [produto.id])
   assert.notEqual(result[0].nome, "Nome adulterado")
