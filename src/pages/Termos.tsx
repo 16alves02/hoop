@@ -40,9 +40,11 @@ function Termos() {
       <section className="termos-section">
         <h2>4. Carrinho de Compras</h2>
         <p>
-          O carrinho de compras funciona através do <strong>localStorage</strong>, sendo
-          armazenado apenas no dispositivo do utilizador. Nenhum dado é enviado ou
-          processado em servidores externos.
+          O carrinho pode ser guardado no <strong>localStorage</strong> do navegador, no dispositivo
+          do utilizador. A persistência depende das permissões e definições do navegador; se
+          o armazenamento estiver indisponível, os dados mantêm-se apenas enquanto a página
+          estiver aberta. O carrinho não é sincronizado entre dispositivos nem enviado para
+          um backend próprio da HOOP.
         </p>
       </section>
 
