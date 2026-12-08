@@ -28,7 +28,7 @@ function Contacto() {
     }
 
     // Simulação de envio da mensagem
-    addToast("Mensagem enviada com sucesso! Obrigado.", "success")
+    addToast("Demonstração: a mensagem não foi enviada.", "info")
 
     // Mostro a mensagem de sucesso
     setEnviado(true)
@@ -47,15 +47,21 @@ function Contacto() {
       {/* Mensagem de sucesso depois do envio */}
       {enviado && (
         <p className="contacto-sucesso">
-          Mensagem enviada! Vamos responder em breve
+          Demonstração: a mensagem não foi enviada nem será recebida pela equipa.
         </p>
       )}
+
+      <p className="contacto-nota" role="note">
+        Projeto académico: este formulário é apenas demonstrativo. Não envia nem guarda mensagens.
+      </p>
 
       {/* Formulário de contacto */}
       <form onSubmit={handleSubmit} className="contacto-form">
 
         <div className="contacto-form-group">
+          <label htmlFor="contacto-nome">Nome</label>
           <input
+            id="contacto-nome"
             type="text"
             name="nome"
             aria-label="Nome"
@@ -69,7 +75,9 @@ function Contacto() {
         </div>
 
         <div className="contacto-form-group">
+          <label htmlFor="contacto-email">Email</label>
           <input
+            id="contacto-email"
             type="email"
             name="email"
             aria-label="Email"
@@ -83,7 +91,9 @@ function Contacto() {
         </div>
 
         <div className="contacto-form-group">
+          <label htmlFor="contacto-mensagem">Mensagem</label>
           <textarea
+            id="contacto-mensagem"
             name="mensagem"
             aria-label="Mensagem"
             placeholder="Mensagem"
@@ -97,7 +107,7 @@ function Contacto() {
 
         <div className="contacto-form-submit">
           <button type="submit" className="contacto-btn">
-            Enviar Mensagem
+            Pré-visualizar mensagem
           </button>
         </div>
 
