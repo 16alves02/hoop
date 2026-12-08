@@ -36,9 +36,9 @@ function Signup() {
     <div className="signup-page">
       <h1>Registo de Demonstração</h1>
       <p role="note">
-        Este formulário não cria uma conta real. O nome e o email são guardados
-        localmente para simular uma sessão. A HOOP não pede nem guarda palavras-passe;
-        não introduzas credenciais reais.
+        Este formulário não cria uma conta real. O navegador tenta guardar o nome e o email
+        para simular uma sessão; se o armazenamento estiver bloqueado, a sessão mantém-se
+        apenas enquanto esta página estiver aberta. A HOOP não pede palavras-passe.
       </p>
 
       <form onSubmit={handleSubmit} className="signup-form-content">
