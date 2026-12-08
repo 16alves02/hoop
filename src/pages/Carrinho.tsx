@@ -49,9 +49,9 @@ function Carrinho() {
               {item.tamanho && <p className="carrinho-item-tamanho">Tamanho: {item.tamanho}</p>}
               <p className="carrinho-item-preco-unidade">€{item.preco.toFixed(2)}</p>
               <div className="carrinho-quantidade">
-                <button onClick={() => handleAlterarQuantidade(item.id, item.quantidade - 1, item.tamanho)} disabled={item.quantidade === 1} aria-label={`Diminuir quantidade de ${item.nome}`}>−</button>
+                <button type="button" onClick={() => handleAlterarQuantidade(item.id, item.quantidade - 1, item.tamanho)} disabled={item.quantidade === 1} aria-label={`Diminuir quantidade de ${item.nome}`}>−</button>
                 <span>{item.quantidade}</span>
-                <button onClick={() => handleAlterarQuantidade(item.id, item.quantidade + 1, item.tamanho)} aria-label={`Aumentar quantidade de ${item.nome}`}>+</button>
+                <button type="button" onClick={() => handleAlterarQuantidade(item.id, item.quantidade + 1, item.tamanho)} aria-label={`Aumentar quantidade de ${item.nome}`}>+</button>
               </div>
               <p className="carrinho-item-subtotal">Subtotal: €{(item.preco * item.quantidade).toFixed(2)}</p>
               <button type="button" className="carrinho-remover" aria-label={`Remover ${item.nome} do carrinho`} onClick={() => handleRemover(item.id, item.tamanho)}>Remover</button>
@@ -61,7 +61,7 @@ function Carrinho() {
       </div>
       <div className="carrinho-resumo">
         <div className="carrinho-total"><h2>Total: €{total.toFixed(2)}</h2></div>
-        <button className="carrinho-finalizar" onClick={() => navigate("/checkout/login")}>Finalizar Compra</button>
+        <button type="button" className="carrinho-finalizar" onClick={() => navigate("/checkout/login")}>Finalizar Compra</button>
         <Link to="/produtos" className="carrinho-continuar">← Continuar a comprar</Link>
       </div>
     </div>
