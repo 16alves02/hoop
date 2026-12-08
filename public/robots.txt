@@ -6,6 +6,7 @@ Disallow: /favoritos
 Disallow: /perfil
 Disallow: /login
 Disallow: /signup
+Disallow: /checkout
 Disallow: /checkout/
 Disallow: /pesquisa/
 
