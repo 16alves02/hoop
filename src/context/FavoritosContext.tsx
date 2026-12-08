@@ -28,12 +28,18 @@ export const FavoritosContext = createContext<FavoritosContextType>({
 export const FavoritosProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useContext(ToastContext)
   const avisoStorageRef = useRef(false)
+  const primeiraPersistenciaRef = useRef(true)
   const [favoritos, setFavoritos] = useState<Produto[]>(() => {
     const resultado = lerJsonStorage("hoop_favoritos", value => validarFavoritosGuardados(value, produtos), [])
     return resultado.ok ? resultado.value : []
   })
 
   useEffect(() => {
+    if (primeiraPersistenciaRef.current) {
+      primeiraPersistenciaRef.current = false
+      return
+    }
+
     const guardado = escreverStorage("hoop_favoritos", JSON.stringify(favoritos))
     if (!guardado && !avisoStorageRef.current) {
       avisoStorageRef.current = true
