@@ -1,6 +1,6 @@
 import { Link, Outlet, useNavigate } from "react-router-dom"
 import { useContext, useEffect, useRef, useState } from "react"
-import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping, FaInstagram, FaFacebookF, FaXTwitter } from "react-icons/fa6"
+import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping } from "react-icons/fa6"
 import OptimizedImage from "./components/OptimizedImage"
 import { AuthContext } from "./context/AuthContextValue"
 import { ToastContext } from "./context/ToastContext"
@@ -251,20 +251,10 @@ function Layout() {
               </ul>
             </nav>
 
-            {/* Redes sociais */}
+            {/* Redes sociais: não apresentar destinos genéricos como perfis oficiais. */}
             <section className="footer-social" aria-labelledby="footer-social-title">
-              <h2 id="footer-social-title">Siga-nos</h2>
-              <div className="footer-socials">
-                <a href="https://instagram.com" aria-label="Instagram da HOOP" target="_blank" rel="noopener noreferrer">
-                  <FaInstagram aria-hidden="true" />
-                </a>
-                <a href="https://facebook.com" aria-label="Facebook da HOOP" target="_blank" rel="noopener noreferrer">
-                  <FaFacebookF aria-hidden="true" />
-                </a>
-                <a href="https://x.com" aria-label="X da HOOP" target="_blank" rel="noopener noreferrer">
-                  <FaXTwitter aria-hidden="true" />
-                </a>
-              </div>
+              <h2 id="footer-social-title">Redes sociais</h2>
+              <p>Os canais oficiais da HOOP serão anunciados em breve.</p>
             </section>
           </div>
 
