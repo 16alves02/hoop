@@ -226,6 +226,7 @@ function ProdutoDetalhes() {
         {/* Formulário nova review */}
         <div className="reviews-nova">
           <h3>Deixa a tua avaliação</h3>
+          <p role="note">As avaliações são apenas demonstrativas e ficam em memória nesta página; desaparecem quando saíres do produto ou atualizares o site.</p>
 
           <form onSubmit={submeterReview}>
             {/* Estrelas clicáveis */}
