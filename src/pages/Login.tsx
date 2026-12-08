@@ -50,36 +50,38 @@ function Login() {
   return (
     <div className="checkout-page" style={{ maxWidth: "500px", margin: "4rem auto" }}>
       <div className="checkout-card">
-        <h1 className="checkout-titulo">Iniciar Sessão</h1>
+        <h1 className="checkout-titulo">Iniciar Sessão de Demonstração</h1>
+        <p role="note">Este projeto não autentica contas reais. Os botões criam um utilizador fictício guardado localmente; não introduzas credenciais reais.</p>
 
         {/* Botões de login rápido com diferentes providers */}
         <div className="checkout-login-options">
 
-          <button className="checkout-login-btn" onClick={() => handleLogin("google")}>
+          <button type="button" className="checkout-login-btn" onClick={() => handleLogin("google")}>
             <FcGoogle size={22} /> Continuar com Google
           </button>
 
-          <button className="checkout-login-btn" onClick={() => handleLogin("apple")}>
+          <button type="button" className="checkout-login-btn" onClick={() => handleLogin("apple")}>
             <FaApple size={22} /> Continuar com Apple
           </button>
 
-          <button className="checkout-login-btn" onClick={() => handleLogin("outlook")}>
+          <button type="button" className="checkout-login-btn" onClick={() => handleLogin("outlook")}>
             <FaMicrosoft size={22} /> Continuar com Outlook
           </button>
 
-          <button className="checkout-login-btn" onClick={() => handleLogin("email")}>
+          <button type="button" className="checkout-login-btn" onClick={() => handleLogin("email")}>
             <MdEmail size={22} /> Continuar com Email
           </button>
 
           {/* Link para registo */}
           <p className="checkout-signup-link">
             Não tens conta?{" "}
-            <span
+            <button
+              type="button"
               onClick={handleSignup}
-              style={{ cursor: "pointer", color: "#f2b01e" }}
+              className="checkout-signup-link-button"
             >
               Regista-te aqui
-            </span>
+            </button>
           </p>
         </div>
       </div>
