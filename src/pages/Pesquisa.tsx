@@ -3,6 +3,7 @@ import { produtos } from "../data/produtos"
 import ProdutoCard from "../components/ProdutoCard"
 import { searchProducts } from "../context/productFilters"
 import { getPaginationItems } from "../context/pagination"
+import "../styles/Produtos.css"
 import "../styles/Pesquisa.css"
 
 const ITENS_POR_PAGINA = 20
@@ -33,24 +34,39 @@ function Pesquisa() {
 
   return (
     <div className="pesquisa-page">
-      {/* Título com o termo pesquisado */}
-      <h1 className="pesquisa-title">
-        Resultados para:{" "}
-        <span className="pesquisa-term">"{termo}"</span>
-      </h1>
+      <header className="pesquisa-cabecalho">
+        <p className="pesquisa-eyebrow">Pesquisa HOOP</p>
+        {/* Título com o termo pesquisado */}
+        <h1 className="pesquisa-title">
+          Resultados para:{" "}
+          <span className="pesquisa-term">"{termo}"</span>
+        </h1>
 
-      {/* Contador de resultados */}
-      <p className="pesquisa-count" aria-live="polite" aria-atomic="true">
-        {resultados.length !== 1 ? "Encontrados" : "Encontrado"} {resultados.length}{" "}
-        {resultados.length !== 1 ? "produtos" : "produto"}
-        {totalPaginas > 1 ? ` - Página ${paginaAtual} de ${totalPaginas}` : ""}
-      </p>
+        {/* Contador de resultados */}
+        <p className="pesquisa-count" aria-live="polite" aria-atomic="true">
+          {resultados.length !== 1 ? "Encontrados" : "Encontrado"} {resultados.length}{" "}
+          {resultados.length !== 1 ? "produtos" : "produto"}
+          {totalPaginas > 1 ? ` - Página ${paginaAtual} de ${totalPaginas}` : ""}
+        </p>
+
+        {resultados.length > 0 && (
+          <p className="pesquisa-explorar">
+            <Link to="/produtos" className="pesquisa-ver-colecao">
+              Explorar o catálogo completo <span className="produto-add-seta" aria-hidden="true">→</span>
+            </Link>
+          </p>
+        )}
+      </header>
 
       {/* Caso não haja resultados */}
       {resultados.length === 0 ? (
         <div className="pesquisa-empty">
+          <p className="pesquisa-eyebrow">Sem resultados</p>
           <p className="pesquisa-empty-text">
             Nenhum produto encontrado
+          </p>
+          <p className="pesquisa-empty-ajuda">
+            Verifica a ortografia ou usa termos mais gerais, como a marca, a equipa ou o tipo de produto.
           </p>
           <p className="pesquisa-suggestions">
             Experimenta uma destas pesquisas:

@@ -31,6 +31,8 @@ function ProdutoCard({ produto, prioridade = false }: ProdutoCardProps) {
   const isFavorito = estaNosFavoritos(produto.id)
 
   const desconto = descontoPercentagem(produto.preco, produto.precoOriginal)
+  const poupanca = desconto && produto.precoOriginal ? produto.precoOriginal - produto.preco : null
+  const segundaImagem = produto.imagens[1]
   const avaliacoes = produto.reviews ?? []
   const mediaAvaliacoes = avaliacoes.length
     ? avaliacoes.reduce((acc, r) => acc + Math.min(5, Math.max(1, r.estrelas)), 0) / avaliacoes.length
@@ -82,6 +84,15 @@ function ProdutoCard({ produto, prioridade = false }: ProdutoCardProps) {
           loading={prioridade ? "eager" : "lazy"}
           fetchPriority={prioridade ? "high" : "auto"}
         />
+        {/* Segunda vista em hover/foco, apenas quando o produto tem outra imagem */}
+        {segundaImagem && (
+          <ImageLoader
+            src={segundaImagem}
+            alt=""
+            className="produto-card-imagem produto-card-imagem-alt"
+            loading="lazy"
+          />
+        )}
       </Link>
 
       {/* Botão do favorito, fica por cima da imagem */}
@@ -119,12 +130,17 @@ function ProdutoCard({ produto, prioridade = false }: ProdutoCardProps) {
         )}
 
         {/* Preço (com preço original riscado em promoção) */}
-        <p className="produto-card-preco">
-          {formatPreco(produto.preco)}
-          {desconto && produto.precoOriginal && (
-            <s className="produto-card-preco-original">{formatPreco(produto.precoOriginal)}</s>
+        <div className="produto-card-preco-bloco">
+          <p className={`produto-card-preco${desconto ? " produto-card-preco-promo" : ""}`}>
+            {formatPreco(produto.preco)}
+            {desconto && produto.precoOriginal && (
+              <s className="produto-card-preco-original">{formatPreco(produto.precoOriginal)}</s>
+            )}
+          </p>
+          {poupanca !== null && poupanca > 0 && (
+            <p className="produto-card-poupanca">Poupas {formatPreco(poupanca)}</p>
           )}
-        </p>
+        </div>
 
         {/* Se o produto tiver tamanhos, mando o utilizador para a página do produto
             Se não tiver tamanhos (ex: acessórios), adiciono logo ao carrinho */}

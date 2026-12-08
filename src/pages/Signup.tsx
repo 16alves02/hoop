@@ -38,14 +38,34 @@ function Signup() {
 
   return (
     <div className="signup-page">
+      <div className="auth-split">
+        <aside className="auth-marca" aria-hidden="true">
+          <svg className="auth-campo" viewBox="0 0 320 420" focusable="false">
+            <rect x="8" y="8" width="304" height="404" rx="16" fill="none" stroke="currentColor" strokeWidth="2" />
+            <line x1="8" y1="210" x2="312" y2="210" stroke="currentColor" strokeWidth="2" />
+            <circle cx="160" cy="210" r="52" fill="none" stroke="currentColor" strokeWidth="2" />
+            <rect x="105" y="8" width="110" height="120" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M105 128 A55 55 0 0 0 215 128" fill="none" stroke="currentColor" strokeWidth="2" />
+            <circle cx="160" cy="72" r="16" fill="none" stroke="currentColor" strokeWidth="2" />
+            <rect x="105" y="292" width="110" height="120" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M105 292 A55 55 0 0 1 215 292" fill="none" stroke="currentColor" strokeWidth="2" />
+            <circle cx="160" cy="348" r="16" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+          <p className="auth-marca-nome">HOOP</p>
+          <p className="auth-marca-frase">Junta-te ao jogo com uma sessão de demonstração.</p>
+        </aside>
+
+        <div className="auth-painel">
+      <p className="signup-eyebrow">HOOP - Nova conta</p>
       <h1>Registo de Demonstração</h1>
-      <p>
+      <p className="signup-nota-demo">
         Este formulário não cria uma conta real. O navegador tenta guardar o nome e o email
         para simular uma sessão; se o armazenamento estiver bloqueado, a sessão mantém-se
         apenas enquanto esta página estiver aberta. A HOOP não pede palavras-passe.
       </p>
 
       <form onSubmit={handleSubmit} className="signup-form-content" noValidate>
+        <div className="signup-campo">
         <label htmlFor="signup-nome">Nome *</label>
         <input
           ref={nomeRef}
@@ -62,7 +82,9 @@ function Signup() {
           aria-describedby={erros.nome ? "erro-signup-nome" : undefined}
         />
         {erros.nome && <p id="erro-signup-nome" className="signup-erro" role="alert">{erros.nome}</p>}
+        </div>
 
+        <div className="signup-campo">
         <label htmlFor="signup-email">Email *</label>
         <input
           ref={emailRef}
@@ -79,11 +101,15 @@ function Signup() {
           aria-describedby={erros.email ? "erro-signup-email" : undefined}
         />
         {erros.email && <p id="erro-signup-email" className="signup-erro" role="alert">{erros.email}</p>}
+        </div>
 
         <button type="submit" className="signup-btn">
           Criar sessão de demonstração
+          <span className="signup-cta-seta" aria-hidden="true">→</span>
         </button>
       </form>
+        </div>
+      </div>
     </div>
   )
 }

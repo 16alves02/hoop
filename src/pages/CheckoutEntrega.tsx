@@ -199,20 +199,23 @@ function CheckoutEntrega() {
 
       {/* Barra de progresso do checkout */}
       <ol className="checkout-progress" aria-label="Etapa 2 de 4: dados de entrega">
-        <li className="checkout-step ativo"><span className="sr-only">Sessão</span><FaUser aria-hidden="true" /></li>
-        <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Entrega</span><FaHouse aria-hidden="true" /></li>
-        <li className="checkout-step"><span className="sr-only">Pagamento</span><FaCreditCard aria-hidden="true" /></li>
-        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCircleCheck aria-hidden="true" /></li>
+        <li className="checkout-step ativo"><span className="checkout-step-num" aria-hidden="true">1</span><FaUser aria-hidden="true" /><span className="checkout-step-rotulo">Sessão</span></li>
+        <li className="checkout-step ativo" aria-current="step"><span className="checkout-step-num" aria-hidden="true">2</span><FaHouse aria-hidden="true" /><span className="checkout-step-rotulo">Entrega</span></li>
+        <li className="checkout-step"><span className="checkout-step-num" aria-hidden="true">3</span><FaCreditCard aria-hidden="true" /><span className="checkout-step-rotulo">Pagamento</span></li>
+        <li className="checkout-step"><span className="checkout-step-num" aria-hidden="true">4</span><FaCircleCheck aria-hidden="true" /><span className="checkout-step-rotulo">Conclusão</span></li>
       </ol>
 
       <div className="checkout-entrega-container">
 
-        {/* Coluna esquerda – formulário de entrega */}
+        {/* Coluna esquerda - formulário de entrega */}
         <div className="checkout-form-left">
+          <p className="checkout-eyebrow">Etapa 2 de 4 - Entrega</p>
           <h1>Dados de Entrega</h1>
-          <p>Projeto académico: estes dados são usados apenas nesta simulação e não são enviados para um serviço de entrega. Um rascunho fica guardado apenas na sessão deste separador até concluíres ou fechares o separador.</p>
+          <p className="checkout-nota-demo">Projeto académico: estes dados são usados apenas nesta simulação e não são enviados para um serviço de entrega. Um rascunho fica guardado apenas na sessão deste separador até concluíres ou fechares o separador.</p>
 
           <form className="checkout-form-content" onSubmit={handleSubmit} noValidate>
+
+            <h2 className="checkout-form-seccao">A tua sessão</h2>
 
             {/* Identidade da sessão demonstrativa (só leitura) */}
             <div className="checkout-form-group">
@@ -251,6 +254,8 @@ function CheckoutEntrega() {
               )}
             </div>
 
+            <h2 className="checkout-form-seccao">Morada de entrega</h2>
+
             {/* Morada */}
             <div className="checkout-form-group">
               <label htmlFor="morada">Morada completa *</label>
@@ -272,6 +277,7 @@ function CheckoutEntrega() {
               )}
             </div>
 
+            <div className="checkout-form-linha">
             {/* Cidade */}
             <div className="checkout-form-group">
               <label htmlFor="cidade">Cidade *</label>
@@ -323,6 +329,7 @@ function CheckoutEntrega() {
                 <span id="erro-codigo-postal" className="error-message" role="alert">{errors.codigoPostal}</span>
               )}
             </div>
+            </div>
 
             {/* Telefone */}
             <div className="checkout-form-group">
@@ -367,13 +374,15 @@ function CheckoutEntrega() {
 
               <button type="submit" className="checkout-btn">
                 Continuar para Pagamento
+                <span className="checkout-cta-seta" aria-hidden="true">→</span>
               </button>
             </div>
           </form>
         </div>
 
-        {/* Coluna direita – resumo da encomenda */}
+        {/* Coluna direita - resumo da encomenda */}
         <div className="checkout-resumo">
+          <p className="checkout-eyebrow">HOOP - Resumo</p>
           <h2>Resumo da Encomenda ({itens.reduce((acc, item) => acc + item.quantidade, 0)} itens)</h2>
 
           <div className="resumo-itens">
@@ -383,7 +392,8 @@ function CheckoutEntrega() {
                   <OptimizedImage src={item.imagens[0] ?? ""} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" sizes="80px" />
                   <div>
                     <p className="resumo-nome">{item.nome}</p>
-                    <p className="resumo-quantidade">Qty: {item.quantidade}</p>
+                    {item.tamanho && <p className="resumo-tamanho"><span className="resumo-tamanho-chip">Tamanho: {item.tamanho}</span></p>}
+                    <p className="resumo-quantidade">Quantidade: {item.quantidade}</p>
                   </div>
                 </div>
                 <p className="resumo-preco">
@@ -393,10 +403,20 @@ function CheckoutEntrega() {
             ))}
           </div>
 
+          <div className="resumo-linha">
+            <span>Subtotal</span>
+            <span className="resumo-linha-valor">{formatPreco(total)}</span>
+          </div>
+          <div className="resumo-linha">
+            <span>Portes</span>
+            <span className="resumo-linha-valor">Sem portes nesta simulação</span>
+          </div>
+
           <div className="resumo-total">
             <span>Total</span>
             <strong>{formatPreco(total)}</strong>
           </div>
+          <p className="resumo-nota">Simulação académica: não existe envio real nem cobrança de portes.</p>
         </div>
       </div>
     </div>

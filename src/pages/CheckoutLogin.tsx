@@ -46,14 +46,33 @@ function CheckoutLogin() {
 
       {/* Barra de progresso do checkout */}
       <ol className="checkout-progress" aria-label="Etapa 1 de 4: iniciar sessão">
-        <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Sessão</span><FaUser aria-hidden="true" /></li>
-        <li className="checkout-step"><span className="sr-only">Entrega</span><FaHouse aria-hidden="true" /></li>
-        <li className="checkout-step"><span className="sr-only">Pagamento</span><FaCreditCard aria-hidden="true" /></li>
-        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCircleCheck aria-hidden="true" /></li>
+        <li className="checkout-step ativo" aria-current="step"><span className="checkout-step-num" aria-hidden="true">1</span><FaUser aria-hidden="true" /><span className="checkout-step-rotulo">Sessão</span></li>
+        <li className="checkout-step"><span className="checkout-step-num" aria-hidden="true">2</span><FaHouse aria-hidden="true" /><span className="checkout-step-rotulo">Entrega</span></li>
+        <li className="checkout-step"><span className="checkout-step-num" aria-hidden="true">3</span><FaCreditCard aria-hidden="true" /><span className="checkout-step-rotulo">Pagamento</span></li>
+        <li className="checkout-step"><span className="checkout-step-num" aria-hidden="true">4</span><FaCircleCheck aria-hidden="true" /><span className="checkout-step-rotulo">Conclusão</span></li>
       </ol>
 
+      <div className="auth-split">
+        <aside className="auth-marca" aria-hidden="true">
+          <svg className="auth-campo" viewBox="0 0 320 420" focusable="false">
+            <rect x="8" y="8" width="304" height="404" rx="16" fill="none" stroke="currentColor" strokeWidth="2" />
+            <line x1="8" y1="210" x2="312" y2="210" stroke="currentColor" strokeWidth="2" />
+            <circle cx="160" cy="210" r="52" fill="none" stroke="currentColor" strokeWidth="2" />
+            <rect x="105" y="8" width="110" height="120" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M105 128 A55 55 0 0 0 215 128" fill="none" stroke="currentColor" strokeWidth="2" />
+            <circle cx="160" cy="72" r="16" fill="none" stroke="currentColor" strokeWidth="2" />
+            <rect x="105" y="292" width="110" height="120" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M105 292 A55 55 0 0 1 215 292" fill="none" stroke="currentColor" strokeWidth="2" />
+            <circle cx="160" cy="348" r="16" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+          <p className="auth-marca-nome">HOOP</p>
+          <p className="auth-marca-frase">Entra em campo para concluir a tua simulação.</p>
+        </aside>
+
+        <div className="auth-painel">
+      <p className="checkout-eyebrow">Etapa 1 de 4 - Sessão</p>
       <h1 className="checkout-titulo">Inicia Sessão ou Regista-te</h1>
-      <p>Projeto académico: estas opções criam apenas uma sessão fictícia. Não existe autenticação com Google, Apple, Outlook ou email.</p>
+      <p className="checkout-nota-demo">Projeto académico: estas opções criam apenas uma sessão fictícia. Não existe autenticação com Google, Apple, Outlook ou email.</p>
 
       <div className="checkout-login-content">
 
@@ -81,6 +100,8 @@ function CheckoutLogin() {
         <p className="checkout-signup-link">
           Não tens conta? <button type="button" className="checkout-signup-link-button" onClick={handleSignup}>Regista-te aqui</button>
         </p>
+      </div>
+        </div>
       </div>
     </div>
   )

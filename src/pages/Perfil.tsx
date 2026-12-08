@@ -1,5 +1,5 @@
 import { useContext, useMemo } from "react"
-import { Navigate, useNavigate } from "react-router-dom"
+import { Link, Navigate, useNavigate } from "react-router-dom"
 import { AuthContext } from "../context/AuthContextValue"
 import { ToastContext } from "../context/ToastContext"
 import { CarrinhoContext } from "../context/CarrinhoContext"
@@ -56,76 +56,88 @@ function Perfil() {
   // A app só cria registos "simulada"; não há estados de envio reais.
 
   return (
-    <div className="checkout-page" style={{ maxWidth: "900px", margin: "0 auto" }}>
-      <h1 className="checkout-titulo">A Minha Conta - demonstração</h1>
+    <div className="checkout-page perfil-page">
+      <header className="perfil-cabecalho">
+        <p className="checkout-eyebrow">HOOP - Conta</p>
+        <h1 className="checkout-titulo">A Minha Conta - demonstração</h1>
+      </header>
 
       {/* INFORMAÇÕES DO UTILIZADOR */}
-      <div className="checkout-card">
-        <h2>Informações Pessoais</h2>
-
-        <div style={{ margin: "1.5rem 0", lineHeight: "1.8" }}>
-          <p><strong>Nome:</strong> {user.nome}</p>
-          <p><strong>Email:</strong> {user.email}</p>
-          <p>
-            <strong>Método de sessão simulada:</strong>{" "}
-            {user.provider.charAt(0).toUpperCase() + user.provider.slice(1)}
-          </p>
+      <div className="checkout-card perfil-cartao">
+        <div className="perfil-identidade">
+          <span className="perfil-avatar" aria-hidden="true">{user.nome.charAt(0).toUpperCase()}</span>
+          <div>
+            <h2>Informações Pessoais</h2>
+            <p className="perfil-sessao-nota">Sessão de demonstração ativa neste navegador.</p>
+          </div>
         </div>
+
+        <dl className="perfil-dados">
+          <div className="perfil-dado">
+            <dt>Nome:</dt>
+            <dd>{user.nome}</dd>
+          </div>
+          <div className="perfil-dado">
+            <dt>Email:</dt>
+            <dd>{user.email}</dd>
+          </div>
+          <div className="perfil-dado">
+            <dt>Método de sessão simulada:</dt>
+            <dd>{user.provider.charAt(0).toUpperCase() + user.provider.slice(1)}</dd>
+          </div>
+        </dl>
 
         <button
           type="button"
           onClick={handleLogout}
-          className="checkout-btn"
-          style={{ background: "#e53935" }}
+          className="checkout-btn perfil-terminar"
         >
           Terminar Sessão
         </button>
       </div>
 
       {/* HISTÓRICO DE ENCOMENDAS */}
-      <div className="checkout-card" style={{ marginTop: "2rem" }}>
+      <div className="checkout-card perfil-cartao perfil-historico">
+        <p className="checkout-eyebrow">HOOP - Simulações</p>
         <h2>Histórico de Encomendas</h2>
 
         {historico === null ? (
-          <p role="status" style={{ textAlign: "center", padding: "2rem", color: "#aaa" }}>
+          <p role="status" className="perfil-vazio">
             Não foi possível aceder ao histórico neste dispositivo.
           </p>
         ) : historico.length === 0 ? (
-          <p style={{ textAlign: "center", padding: "2rem", color: "#aaa" }}>
-            Ainda não tens encomendas<br />
-            Quando concluíres uma simulação, aparecerá aqui
-          </p>
+          <div className="perfil-vazio">
+            <p>
+              Ainda não tens encomendas<br />
+              Quando concluíres uma simulação, aparecerá aqui
+            </p>
+            <Link to="/produtos" className="perfil-vazio-btn">
+              Explorar produtos
+              <span className="checkout-cta-seta" aria-hidden="true">→</span>
+            </Link>
+          </div>
         ) : (
           <div className="encomendas-lista">
             {historico.map(enc => (
               <div key={enc.id} className="encomenda-item">
 
                 {/* ID + data */}
-                <div>
+                <div className="encomenda-identidade">
                   <strong>Encomenda #{enc.id}</strong>
-                  <p style={{ color: "#888", fontSize: "0.9rem" }}>{enc.data}</p>
+                  <p className="encomenda-data">{enc.data}</p>
                 </div>
 
                 {/* Quantidade + total */}
-                <div style={{ textAlign: "right" }}>
+                <div className="encomenda-valores">
                   <p>
                     {enc.itens} item{enc.itens !== 1 ? "s" : ""}
                   </p>
-                  <p style={{ fontWeight: "bold" }}>{formatPreco(enc.total)}</p>
+                  <p className="encomenda-total">{formatPreco(enc.total)}</p>
                 </div>
 
                 {/* Estado da encomenda */}
-                <div style={{ textAlign: "center" }}>
-                  <span
-                    style={{
-                      background: "#666",
-                      color: "white",
-                      padding: "0.4rem 0.8rem",
-                      borderRadius: "20px",
-                      fontSize: "0.85rem",
-                      textTransform: "capitalize"
-                    }}
-                  >
+                <div className="encomenda-estado">
+                  <span className="encomenda-estado-chip">
                     {enc.status}
                   </span>
                 </div>
@@ -143,7 +155,7 @@ function Perfil() {
             ))}
           </div>
         )}
-        <p style={{ color: "#888", fontSize: "0.85rem", marginTop: "1rem" }}>
+        <p className="perfil-historico-nota">
           São guardadas as {MAX_HISTORICO_ENCOMENDAS} simulações mais recentes desta sessão demonstrativa.
         </p>
       </div>

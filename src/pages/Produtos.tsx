@@ -178,6 +178,63 @@ function Produtos() {
     </h3>
   )
 
+  /* CHIPS DE FILTROS ATIVOS (apenas apresentação; reutiliza os helpers de URL) */
+
+  type ChipFiltro = { chave: string; rotulo: string; remover: () => void }
+
+  const chipsAtivos: ChipFiltro[] = []
+  if (filtros.tipo !== "todos") {
+    chipsAtivos.push({
+      chave: "tipo",
+      rotulo: nomesTipos[filtros.tipo] ?? filtros.tipo,
+      remover: () => atualizarFiltro("tipo", "todos"),
+    })
+  }
+  filtros.generos.forEach(g => {
+    chipsAtivos.push({
+      chave: `genero-${g}`,
+      rotulo: g.charAt(0).toUpperCase() + g.slice(1),
+      remover: () => toggleMultiFiltro("generos", g),
+    })
+  })
+  filtros.tamanhos.forEach(t => {
+    chipsAtivos.push({
+      chave: `tamanho-${t}`,
+      rotulo: `Tamanho ${t}`,
+      remover: () => toggleMultiFiltro("tamanhos", t),
+    })
+  })
+  if (filtros.preco) {
+    const intervalo = INTERVALOS_PRECO.find(i => i.value === filtros.preco)
+    chipsAtivos.push({
+      chave: "preco",
+      rotulo: intervalo?.label ?? filtros.preco,
+      remover: () => atualizarFiltro("preco", null),
+    })
+  }
+  if (filtros.marca !== "todos") {
+    chipsAtivos.push({ chave: "marca", rotulo: filtros.marca, remover: () => atualizarFiltro("marca", "todos") })
+  }
+  if (filtros.jogador !== "todos") {
+    chipsAtivos.push({ chave: "jogador", rotulo: filtros.jogador, remover: () => atualizarFiltro("jogador", "todos") })
+  }
+  if (filtros.equipa !== "todos") {
+    chipsAtivos.push({ chave: "equipa", rotulo: filtros.equipa, remover: () => atualizarFiltro("equipa", "todos") })
+  }
+  filtros.cores.forEach(cor => {
+    chipsAtivos.push({
+      chave: `cor-${cor}`,
+      rotulo: `Cor: ${cor}`,
+      remover: () => toggleMultiFiltro("cores", cor),
+    })
+  })
+  if (filtros.novidade) {
+    chipsAtivos.push({ chave: "novidade", rotulo: "Novidades", remover: () => aplicarFiltros({ ...filtros, novidade: false }) })
+  }
+  if (filtros.promocao) {
+    chipsAtivos.push({ chave: "promocao", rotulo: "Em promoção", remover: () => aplicarFiltros({ ...filtros, promocao: false }) })
+  }
+
   const radioTodos = (nome: string, chave: "tipo" | "marca" | "equipa" | "jogador", atual: string, rotulo: string) => (
     <label className="filtro-checkbox">
       <input
@@ -194,7 +251,16 @@ function Produtos() {
 
   return (
     <div className="produtos-page">
-      <h1 className="produtos-titulo">Coleção Completa</h1>
+      <header className="produtos-cabecalho">
+        <p className="produtos-eyebrow">Catálogo HOOP</p>
+        <h1 className="produtos-titulo">Coleção Completa</h1>
+        <p className="produtos-lead">
+          Camisolas, sapatilhas e equipamento de basquetebol. Filtra por tipo, tamanho, cor e preço para encontrares o teu próximo par.
+        </p>
+        <p className="produtos-cabecalho-conta" aria-hidden="true">
+          {produtosFiltrados.length} {produtosFiltrados.length === 1 ? "produto" : "produtos"} na coleção
+        </p>
+      </header>
 
       <a href="#resultados" className="skip-link">Saltar para os resultados</a>
 
@@ -207,7 +273,11 @@ function Produtos() {
         aria-controls="filtros-sidebar"
         onClick={() => setMobileFiltrosOpen(!mobileFiltrosOpen)}
       >
-        Filtros {mobileFiltrosOpen ? "-" : "+"}
+        Filtros
+        {chipsAtivos.length > 0 && (
+          <span className="mobile-filtros-conta" aria-label={`${chipsAtivos.length} filtros ativos`}>{chipsAtivos.length}</span>
+        )}
+        <span aria-hidden="true">{mobileFiltrosOpen ? "-" : "+"}</span>
       </button>
 
       <div className={`produtos-filtros-container ${mobileFiltrosOpen ? "open" : ""}`}>
@@ -215,10 +285,15 @@ function Produtos() {
 
           {/* Header dos filtros */}
           <div className="filtros-header">
-            <h2 className="filtros-titulo">Filtros</h2>
+            <h2 className="filtros-titulo">
+              Filtros
+              {chipsAtivos.length > 0 && (
+                <span className="filtros-conta" aria-hidden="true">{chipsAtivos.length}</span>
+              )}
+            </h2>
             {temFiltrosAtivos(filtros) && (
               <button type="button" className="filtros-reset" onClick={resetFiltros}>
-                Limpar Tudo
+                Limpar tudo
               </button>
             )}
           </div>
@@ -461,6 +536,30 @@ function Produtos() {
         {/* LISTA DE PRODUTOS + ORDENAÇÃO */}
         <div className="produtos-grid-container">
 
+          {/* Resumo dos filtros ativos */}
+          {chipsAtivos.length > 0 && (
+            <div className="filtros-ativos">
+              <span className="filtros-ativos-rotulo" id="filtros-ativos-rotulo">Filtros ativos</span>
+              <ul className="filtros-ativos-lista" aria-labelledby="filtros-ativos-rotulo">
+                {chipsAtivos.map(chip => (
+                  <li key={chip.chave}>
+                    <button
+                      type="button"
+                      className="filtro-chip"
+                      onClick={chip.remover}
+                      aria-label={`Remover filtro: ${chip.rotulo}`}
+                    >
+                      {chip.rotulo} <span className="filtro-chip-x" aria-hidden="true">×</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className="filtros-ativos-limpar" onClick={resetFiltros}>
+                Limpar tudo
+              </button>
+            </div>
+          )}
+
           {/* Header da grelha */}
           <div className="produtos-header">
             <div>
@@ -491,10 +590,17 @@ function Produtos() {
           {/* Caso não haja produtos */}
           {produtosPaginados.length === 0 ? (
             <div className="produtos-vazio">
-              <p>Nenhum produto encontrado com os filtros selecionados.</p>
-              <button type="button" className="filtros-reset" onClick={resetFiltros}>
-                Limpar filtros
-              </button>
+              <p className="produtos-vazio-eyebrow">Sem resultados</p>
+              <h3 className="produtos-vazio-titulo">Nada por aqui - por agora</h3>
+              <p>Nenhum produto encontrado com os filtros selecionados. Remove um filtro ou limpa tudo para veres a coleção completa.</p>
+              <div className="produtos-vazio-acoes">
+                <button type="button" className="filtros-reset" onClick={resetFiltros}>
+                  Limpar filtros
+                </button>
+                <Link to="/" className="produtos-vazio-inicio">
+                  Voltar ao início <span className="produto-add-seta" aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
           ) : (
             <>

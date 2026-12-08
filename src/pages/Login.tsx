@@ -52,10 +52,28 @@ function Login() {
   }
 
   return (
-    <div className="checkout-page" style={{ maxWidth: "500px", margin: "4rem auto" }}>
-      <div className="checkout-card">
+    <div className="checkout-page auth-page">
+      <div className="auth-split">
+        <aside className="auth-marca" aria-hidden="true">
+          <svg className="auth-campo" viewBox="0 0 320 420" focusable="false">
+            <rect x="8" y="8" width="304" height="404" rx="16" fill="none" stroke="currentColor" strokeWidth="2" />
+            <line x1="8" y1="210" x2="312" y2="210" stroke="currentColor" strokeWidth="2" />
+            <circle cx="160" cy="210" r="52" fill="none" stroke="currentColor" strokeWidth="2" />
+            <rect x="105" y="8" width="110" height="120" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M105 128 A55 55 0 0 0 215 128" fill="none" stroke="currentColor" strokeWidth="2" />
+            <circle cx="160" cy="72" r="16" fill="none" stroke="currentColor" strokeWidth="2" />
+            <rect x="105" y="292" width="110" height="120" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M105 292 A55 55 0 0 1 215 292" fill="none" stroke="currentColor" strokeWidth="2" />
+            <circle cx="160" cy="348" r="16" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+          <p className="auth-marca-nome">HOOP</p>
+          <p className="auth-marca-frase">Entra em campo. A tua conta de demonstração espera por ti.</p>
+        </aside>
+
+        <div className="auth-painel">
+        <p className="checkout-eyebrow">HOOP - Conta</p>
         <h1 className="checkout-titulo">Iniciar Sessão de Demonstração</h1>
-        <p>Este projeto não autentica contas reais. Os botões criam uma sessão fictícia e tentam guardá-la neste navegador. Se o armazenamento estiver bloqueado, a sessão mantém-se apenas enquanto a página estiver aberta.</p>
+        <p className="checkout-nota-demo">Este projeto não autentica contas reais. Os botões criam uma sessão fictícia e tentam guardá-la neste navegador. Se o armazenamento estiver bloqueado, a sessão mantém-se apenas enquanto a página estiver aberta.</p>
 
         {/* Botões de login rápido com diferentes providers */}
         <div className="checkout-login-options">
@@ -87,6 +105,7 @@ function Login() {
               Regista-te aqui
             </button>
           </p>
+        </div>
         </div>
       </div>
     </div>

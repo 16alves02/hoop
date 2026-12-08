@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import "../styles/Home.css"
 import { produtos } from "../data/produtos"
 import ProdutoCard from "../components/ProdutoCard"
@@ -37,6 +37,7 @@ const categoriasCampanha = [
     titulo: "Camisolas",
     texto: "Lendas da NBA e clássicos vintage",
     link: "/produtos?tipo=camisola",
+    tipo: "camisola",
     imagem: "/img/hero-camisolas.png",
     classe: "campanha-camisolas",
   },
@@ -44,6 +45,7 @@ const categoriasCampanha = [
     titulo: "Sapatilhas",
     texto: "Performance dentro e fora do campo",
     link: "/produtos?tipo=sapatilhas",
+    tipo: "sapatilhas",
     imagem: "/img/hero-sapatilhas.png",
     classe: "campanha-sapatilhas",
   },
@@ -51,6 +53,7 @@ const categoriasCampanha = [
     titulo: "Equipamento",
     texto: "Seleção Portugal e treino diário",
     link: "/produtos?tipo=equipamento",
+    tipo: "equipamento",
     imagem: "/img/hero-geral.png",
     classe: "campanha-equipamento",
   },
@@ -63,6 +66,7 @@ function Home() {
   const [heroHovered, setHeroHovered] = useState(false)
   const [heroFocused, setHeroFocused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
+  const pageRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -81,14 +85,77 @@ function Home() {
     return () => clearInterval(interval)
   }, [heroIndex, reducedMotion, heroPaused, heroHovered, heroFocused])
 
+  // Reveal ao fazer scroll: so ativa com JS e IntersectionObserver, e o
+  // estado inicial fica atras da classe has-reveal para nunca esconder
+  // conteudo sem JS ou com movimento reduzido.
+  useEffect(() => {
+    const pagina = pageRef.current
+    if (!pagina || reducedMotion || typeof IntersectionObserver === "undefined") return
+
+    pagina.classList.add("has-reveal")
+    const observer = new IntersectionObserver(
+      entradas => {
+        entradas.forEach(entrada => {
+          if (entrada.isIntersecting) {
+            entrada.target.classList.add("is-visible")
+            observer.unobserve(entrada.target)
+          }
+        })
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+    )
+
+    pagina.querySelectorAll(".reveal").forEach(elemento => observer.observe(elemento))
+    return () => {
+      observer.disconnect()
+      pagina.classList.remove("has-reveal")
+    }
+  }, [reducedMotion])
+
   // Produtos em destaque - escolho os mais caros para dar um ar premium
   const destaqueProdutos = useMemo(
     () => [...produtos].sort((a, b) => b.preco - a.preco || a.id - b.id).slice(0, 6),
     [],
   )
 
+  // Numeros reais do catalogo, calculados a partir dos dados da loja.
+  const catalogo = useMemo(() => {
+    const contagemMarcas = new Map<string, number>()
+    produtos.forEach(produto => {
+      if (produto.marca) contagemMarcas.set(produto.marca, (contagemMarcas.get(produto.marca) ?? 0) + 1)
+    })
+    const marcas = [...contagemMarcas.entries()]
+      .map(([nome, total]) => ({ nome, total }))
+      .sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, "pt-PT"))
+
+    return {
+      totalProdutos: produtos.length,
+      totalMarcas: marcas.length,
+      totalCategorias: new Set(produtos.map(produto => produto.categoria)).size,
+      totalNovidades: produtos.filter(produto => produto.novidade).length,
+      totalPromocoes: produtos.filter(produto => produto.promocao).length,
+      marcas,
+      contarTipo: (tipo: string) => produtos.filter(produto => produto.tipo === tipo).length,
+    }
+  }, [])
+
+  // Imagem editorial reutiliza fotografia real de um produto do catalogo.
+  const produtoEditorial = useMemo(
+    () => produtos.find(produto => produto.tipo === "sapatilhas" && produto.imagens.length > 0),
+    [],
+  )
+
+  const marqueeItens = [
+    "Loja demonstrativa académica",
+    "Cartões de teste apenas",
+    `Catálogo com ${catalogo.totalProdutos} produtos`,
+    `${catalogo.totalMarcas} marcas no catálogo`,
+    `${catalogo.totalPromocoes} produtos em promoção`,
+    `${catalogo.totalNovidades} novidades`,
+  ]
+
   return (
-    <div className="home-page">
+    <div className="home-page" ref={pageRef}>
 
       {/* HERO SLIDER */}
       <section
@@ -113,6 +180,8 @@ function Home() {
           <path d="M360 150 A 220 220 0 0 1 360 450" fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="3" />
           <path d="M840 150 A 220 220 0 0 0 840 450" fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="3" />
         </svg>
+
+        <span className="home-hero-giant" aria-hidden="true">HOOP</span>
 
         <h1 className="sr-only">HOOP Store - basquetebol, camisolas NBA e sapatilhas</h1>
 
@@ -156,7 +225,7 @@ function Home() {
               </picture>
             )}
             <div className="home-hero-overlay">
-              <div className="home-container">
+              <div className="home-container home-hero-content">
                 <p className="home-hero-kicker" aria-hidden="true">HOOP Store</p>
                 <h2 className="home-titulo">{slide.titulo}</h2>
                 <p className="home-subtitulo">{slide.subtitulo}</p>
@@ -167,6 +236,20 @@ function Home() {
             </div>
           </div>
         ))}
+
+        {/* Meta do slide atual, apenas visual */}
+        <div className="home-hero-meta" aria-hidden="true">
+          <span className="home-hero-meta-index">
+            {String(heroIndex + 1).padStart(2, "0")} / {String(heroSlides.length).padStart(2, "0")}
+          </span>
+          <span className="home-hero-meta-track">
+            <span
+              className="home-hero-meta-fill"
+              style={{ width: `${((heroIndex + 1) / heroSlides.length) * 100}%` }}
+            />
+          </span>
+          <span className="home-hero-meta-label">{heroSlides[heroIndex]?.titulo}</span>
+        </div>
 
         {/* Pontinhos do slider */}
         <div className="hero-dots">
@@ -193,12 +276,34 @@ function Home() {
         </div>
       </section>
 
+      {/* Faixa de informacao honesta sobre a loja demonstrativa */}
+      <section className="home-marquee" aria-label="Informação sobre a loja">
+        <div className="home-marquee-viewport">
+          <div className="home-marquee-track">
+            <ul className="home-marquee-list">
+              {marqueeItens.map(item => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <ul className="home-marquee-list" aria-hidden="true">
+              {marqueeItens.map(item => (
+                <li key={`copia-${item}`}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* CATEGORIAS COMO CAMPANHA */}
-      <section className="home-categorias" aria-labelledby="categorias-titulo">
+      <section className="home-categorias reveal" aria-labelledby="categorias-titulo">
         <div className="home-container">
-          <h2 id="categorias-titulo" className="destaques-titulo">Compra por categoria</h2>
+          <div className="section-head">
+            <p className="eyebrow">Categorias</p>
+            <h2 id="categorias-titulo" className="section-title">Compra por categoria</h2>
+            <div className="section-rule" aria-hidden="true" />
+          </div>
           <div className="categorias-grid">
-            {categoriasCampanha.map(categoria => (
+            {categoriasCampanha.map((categoria, index) => (
               <Link key={categoria.titulo} to={categoria.link} className={`categoria-bloco ${categoria.classe}`}>
                 <img
                   src={optimizeHeroImage(categoria.imagem, 800, 70)}
@@ -209,9 +314,15 @@ function Home() {
                   decoding="async"
                   className="categoria-bloco-img"
                 />
+                <span className="categoria-bloco-numero" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
                 <span className="categoria-bloco-texto">
                   <span className="categoria-bloco-titulo">{categoria.titulo}</span>
                   <span className="categoria-bloco-desc">{categoria.texto}</span>
+                  <span className="categoria-bloco-meta">
+                    {catalogo.contarTipo(categoria.tipo)} produtos no catálogo
+                  </span>
                   <span className="categoria-bloco-cta">
                     Explorar <span className="home-btn-seta" aria-hidden="true">→</span>
                   </span>
@@ -222,10 +333,80 @@ function Home() {
         </div>
       </section>
 
+      {/* EDITORIAL */}
+      <section className="home-editorial reveal" aria-labelledby="editorial-titulo">
+        <div className="home-container home-editorial-grid">
+          <div className="home-editorial-media">
+            <img
+              src={optimizeHeroImage(produtoEditorial?.imagens[0] ?? "/img/hero-sapatilhas.png", 900, 72)}
+              alt={produtoEditorial?.nome ?? "Sapatilhas de basquetebol HOOP"}
+              width={900}
+              height={900}
+              loading="lazy"
+              decoding="async"
+              className="home-editorial-img"
+              onError={event => {
+                if (event.currentTarget.dataset.originalFallback) return
+                event.currentTarget.dataset.originalFallback = "true"
+                event.currentTarget.src = produtoEditorial?.imagens[0] ?? "/img/hero-sapatilhas.png"
+              }}
+            />
+            <svg className="home-editorial-court" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+              <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="3" />
+              <line x1="200" y1="0" x2="200" y2="400" stroke="rgba(255,255,255,0.12)" strokeWidth="3" />
+              <circle cx="200" cy="200" r="10" fill="rgba(255,107,53,0.85)" />
+            </svg>
+            <span className="home-editorial-badge" aria-hidden="true">HOOP</span>
+          </div>
+
+          <div className="home-editorial-texto">
+            <p className="eyebrow">A loja</p>
+            <h2 id="editorial-titulo" className="section-title">Feito para o jogo</h2>
+            <div className="section-rule" aria-hidden="true" />
+            <p className="section-lead">
+              A HOOP junta camisolas de lendas, sapatilhas de performance e
+              equipamento de treino num só catálogo, pensado para jogadores,
+              colecionadores e adeptos que vivem o basquetebol todos os dias.
+            </p>
+
+            <dl className="home-stats">
+              <div className="home-stat">
+                <dt>Produtos</dt>
+                <dd>{catalogo.totalProdutos}</dd>
+              </div>
+              <div className="home-stat">
+                <dt>Marcas</dt>
+                <dd>{catalogo.totalMarcas}</dd>
+              </div>
+              <div className="home-stat">
+                <dt>Categorias</dt>
+                <dd>{catalogo.totalCategorias}</dd>
+              </div>
+              <div className="home-stat">
+                <dt>Novidades</dt>
+                <dd>{catalogo.totalNovidades}</dd>
+              </div>
+            </dl>
+
+            <Link to="/produtos" className="home-btn secondary">
+              Ver o catálogo <span className="home-btn-seta" aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* PRODUTOS EM DESTAQUE */}
-      <section className="home-destaques">
+      <section className="home-destaques reveal" aria-labelledby="destaques-titulo">
         <div className="home-container">
-          <h2 className="destaques-titulo">Produtos em Destaque</h2>
+          <div className="section-head section-head--center">
+            <p className="eyebrow">Seleção HOOP</p>
+            <h2 id="destaques-titulo" className="section-title">Produtos em Destaque</h2>
+            <div className="section-rule" aria-hidden="true" />
+            <p className="section-lead">
+              As peças de maior valor do catálogo, das camisolas icónicas às
+              sapatilhas que definem o jogo.
+            </p>
+          </div>
 
           <div className="destaques-grid">
             {destaqueProdutos.map(produto => (
@@ -242,13 +423,40 @@ function Home() {
       </section>
 
       {/* BANNER PROMOCIONAL */}
-      <section className="home-promo">
+      <section className="home-promo reveal" aria-labelledby="promo-titulo">
         <div className="home-container">
-          <h2>Coleção Exclusiva 2026</h2>
-          <p>Camisolas vintage, edições limitadas e o melhor do basquetebol</p>
-          <Link to="/produtos" className="home-btn">
+          <p className="home-promo-eyebrow">Promoções</p>
+          <h2 id="promo-titulo">Coleção Exclusiva 2026</h2>
+          <p>
+            Camisolas vintage, edições limitadas e o melhor do basquetebol.
+            {catalogo.totalPromocoes > 0
+              ? ` Neste momento, ${catalogo.totalPromocoes} produtos têm preço reduzido no catálogo.`
+              : ""}
+          </p>
+          <Link to="/produtos" className="home-btn home-btn-promo">
             Comprar Agora <span className="home-btn-seta" aria-hidden="true">→</span>
           </Link>
+        </div>
+      </section>
+
+      {/* MARCAS DO CATALOGO */}
+      <section className="home-marcas reveal" aria-labelledby="marcas-titulo">
+        <div className="home-container">
+          <div className="section-head section-head--center">
+            <p className="eyebrow">Marcas</p>
+            <h2 id="marcas-titulo" className="section-title">Presentes no catálogo</h2>
+            <div className="section-rule" aria-hidden="true" />
+          </div>
+          <ul className="home-marcas-lista">
+            {catalogo.marcas.map(marca => (
+              <li key={marca.nome} className="home-marca">
+                <span className="home-marca-nome">{marca.nome}</span>
+                <span className="home-marca-total">
+                  {marca.total} {marca.total === 1 ? "produto" : "produtos"}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>

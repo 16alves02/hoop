@@ -230,44 +230,45 @@ function CheckoutPagamento() {
 
       {/* Barra de progresso */}
       <ol className="checkout-progress" aria-label="Etapa 3 de 4: pagamento">
-        <li className="checkout-step ativo"><span className="sr-only">Sessão</span><FaUser aria-hidden="true" /></li>
-        <li className="checkout-step ativo"><span className="sr-only">Entrega</span><FaHouse aria-hidden="true" /></li>
-        <li className="checkout-step ativo" aria-current="step"><span className="sr-only">Pagamento</span><FaCreditCard aria-hidden="true" /></li>
-        <li className="checkout-step"><span className="sr-only">Conclusão</span><FaCircleCheck aria-hidden="true" /></li>
+        <li className="checkout-step ativo"><span className="checkout-step-num" aria-hidden="true">1</span><FaUser aria-hidden="true" /><span className="checkout-step-rotulo">Sessão</span></li>
+        <li className="checkout-step ativo"><span className="checkout-step-num" aria-hidden="true">2</span><FaHouse aria-hidden="true" /><span className="checkout-step-rotulo">Entrega</span></li>
+        <li className="checkout-step ativo" aria-current="step"><span className="checkout-step-num" aria-hidden="true">3</span><FaCreditCard aria-hidden="true" /><span className="checkout-step-rotulo">Pagamento</span></li>
+        <li className="checkout-step"><span className="checkout-step-num" aria-hidden="true">4</span><FaCircleCheck aria-hidden="true" /><span className="checkout-step-rotulo">Conclusão</span></li>
       </ol>
 
       <div className="checkout-entrega-container">
 
         {/* Coluna esquerda */}
         <div className="checkout-form-left">
+          <p className="checkout-eyebrow">Etapa 3 de 4 - Pagamento</p>
           <h1>Método de Pagamento - demonstração</h1>
-          <p>Projeto académico: nenhum pagamento é processado. Não introduzas dados reais - no cartão usa apenas números de teste públicos, como 4111 1111 1111 1111.</p>
+          <p className="checkout-nota-demo">Projeto académico: nenhum pagamento é processado. Não introduzas dados reais - no cartão usa apenas números de teste públicos, como 4111 1111 1111 1111.</p>
 
           {/* Botões dos métodos */}
           <form onSubmit={handleFinalizar} noValidate>
           <div className="checkout-pagamento-metodos" role="group" aria-label="Método de pagamento">
             <button type="button" onClick={() => setMetodo("cartao")} className={metodo === "cartao" ? "ativo" : ""} aria-pressed={metodo === "cartao"}>
-              <FaCreditCard size={22} aria-hidden="true" /> Cartão
+              <span className="metodo-radio" aria-hidden="true"></span><FaCreditCard size={22} aria-hidden="true" /><span className="metodo-nome">Cartão</span>
             </button>
 
             <button type="button" onClick={() => setMetodo("mbway")} className={metodo === "mbway" ? "ativo" : ""} aria-pressed={metodo === "mbway"}>
-              <FaMobileScreenButton size={22} aria-hidden="true" /> MB Way
+              <span className="metodo-radio" aria-hidden="true"></span><FaMobileScreenButton size={22} aria-hidden="true" /><span className="metodo-nome">MB Way</span>
             </button>
 
             <button type="button" onClick={() => setMetodo("multibanco")} className={metodo === "multibanco" ? "ativo" : ""} aria-pressed={metodo === "multibanco"}>
-              <MdAtm size={22} aria-hidden="true" /> Multibanco
+              <span className="metodo-radio" aria-hidden="true"></span><MdAtm size={22} aria-hidden="true" /><span className="metodo-nome">Multibanco</span>
             </button>
 
             <button type="button" onClick={() => setMetodo("paypal")} className={metodo === "paypal" ? "ativo" : ""} aria-pressed={metodo === "paypal"}>
-              <FaPaypal size={22} aria-hidden="true" /> PayPal
+              <span className="metodo-radio" aria-hidden="true"></span><FaPaypal size={22} aria-hidden="true" /><span className="metodo-nome">PayPal</span>
             </button>
 
             <button type="button" onClick={() => setMetodo("apple")} className={metodo === "apple" ? "ativo" : ""} aria-pressed={metodo === "apple"}>
-              <FaApplePay size={26} aria-hidden="true" /> Apple Pay
+              <span className="metodo-radio" aria-hidden="true"></span><FaApplePay size={26} aria-hidden="true" /><span className="metodo-nome">Apple Pay</span>
             </button>
 
             <button type="button" onClick={() => setMetodo("google")} className={metodo === "google" ? "ativo" : ""} aria-pressed={metodo === "google"}>
-              <FaGooglePay size={26} aria-hidden="true" /> Google Pay
+              <span className="metodo-radio" aria-hidden="true"></span><FaGooglePay size={26} aria-hidden="true" /><span className="metodo-nome">Google Pay</span>
             </button>
           </div>
 
@@ -276,6 +277,18 @@ function CheckoutPagamento() {
           {/* Formulário cartão */}
           {metodo === "cartao" && (
             <div className="checkout-form-group card-form">
+
+              <div className="cartao-previsualizacao" aria-hidden="true">
+                <div className="cartao-previsualizacao-topo">
+                  <span className="cartao-previsualizacao-marca">HOOP</span>
+                  <span className="cartao-teste-chip">Cartão de teste</span>
+                </div>
+                <p className="cartao-previsualizacao-numero">{formatCardNumber(cardNumber) || "•••• •••• •••• ••••"}</p>
+                <div className="cartao-previsualizacao-rodape">
+                  <span>{cardBrand ? cardBrand.toUpperCase() : "DEMONSTRAÇÃO"}</span>
+                  <span>{formatExpiry(expiry) || "MM/AA"}</span>
+                </div>
+              </div>
 
               <div className="card-input-wrapper">
                 <label htmlFor="numero-cartao">Número do cartão (demonstração)</label>
@@ -343,7 +356,8 @@ function CheckoutPagamento() {
 
           {/* MBWay */}
           {metodo === "mbway" && (
-            <div className="checkout-form-group">
+            <div className="checkout-form-group mbway-painel">
+              <p className="mbway-nota">Simulação MB WAY: nenhum pedido de pagamento é enviado para o telemóvel.</p>
               <label htmlFor="telemovel-mbway">Telemóvel para MB Way (demonstração)</label>
               <input
                 id="telemovel-mbway"
@@ -362,7 +376,7 @@ function CheckoutPagamento() {
           )}
 
           {metodo === "multibanco" && (
-            <p>O Multibanco é apenas uma opção ilustrativa. Esta demonstração não emite referências nem recebe pagamentos.</p>
+            <p className="multibanco-nota">O Multibanco é apenas uma opção ilustrativa. Esta demonstração não emite referências nem recebe pagamentos.</p>
           )}
 
           {/* Métodos externos */}
@@ -379,8 +393,11 @@ function CheckoutPagamento() {
             </button>
             <button type="submit" className="checkout-btn large" disabled={aSubmeter}>
               {aSubmeter ? "A concluir…" : "Concluir simulação"}
+              {!aSubmeter && <span className="checkout-cta-seta" aria-hidden="true">→</span>}
             </button>
           </div>
+
+          <p className="checkout-nota-confianca">Simulação académica: nenhum pagamento é processado, nenhum dado de pagamento sai deste navegador e cartões reais não são aceites.</p>
 
           </form>
 
@@ -389,6 +406,7 @@ function CheckoutPagamento() {
 
         {/* Coluna direita - resumo */}
         <div className="checkout-resumo">
+          <p className="checkout-eyebrow">HOOP - Resumo</p>
           <h2>Resumo da Encomenda ({itens.reduce((acc, item) => acc + item.quantidade, 0)} itens)</h2>
 
           <div className="resumo-itens">
@@ -398,6 +416,7 @@ function CheckoutPagamento() {
                   <OptimizedImage src={item.imagens[0] ?? ""} alt={item.nome} width={80} height={80} loading="lazy" decoding="async" className="resumo-img" sizes="80px" />
                   <div>
                     <p className="resumo-nome">{item.nome}</p>
+                    {item.tamanho && <p className="resumo-tamanho"><span className="resumo-tamanho-chip">Tamanho: {item.tamanho}</span></p>}
                     <p className="resumo-quantidade">Quantidade: {item.quantidade}</p>
                   </div>
                 </div>
@@ -408,10 +427,20 @@ function CheckoutPagamento() {
             ))}
           </div>
 
+          <div className="resumo-linha">
+            <span>Subtotal</span>
+            <span className="resumo-linha-valor">{formatPreco(total)}</span>
+          </div>
+          <div className="resumo-linha">
+            <span>Portes</span>
+            <span className="resumo-linha-valor">Sem portes nesta simulação</span>
+          </div>
+
           <div className="resumo-total">
             <span>Total da simulação</span>
             <strong>{formatPreco(total)}</strong>
           </div>
+          <p className="resumo-nota">Simulação académica: não existe envio real nem cobrança de portes.</p>
         </div>
       </div>
     </div>
