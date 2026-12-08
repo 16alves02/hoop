@@ -1,5 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import catalogue from "../src/data/produtos.json" with { type: "json" }
 import {
   getAvailableProductTypes,
   isNewProduct,
@@ -32,4 +33,27 @@ test("novidades e promoções usam exclusivamente as flags do catálogo", () => 
   assert.deepEqual(products.filter(isPromotionalProduct).map(product => product.id), [2, 5])
   assert.equal(isNewProduct({ novidade: false }), false)
   assert.equal(isPromotionalProduct({ promocao: false }), false)
+})
+
+
+test("mantém os filtros alinhados com os 66 produtos reais do catálogo", () => {
+  assert.equal(catalogue.length, 66)
+  assert.deepEqual(getAvailableProductTypes(catalogue), [
+    "todos", "camisola", "sapatilhas", "equipamento", "lifestyle", "acessorio",
+  ])
+  assert.equal(catalogue.filter(isNewProduct).length, 12)
+  assert.equal(catalogue.filter(isPromotionalProduct).length, 3)
+
+  const counts = Object.fromEntries(
+    getAvailableProductTypes(catalogue)
+      .filter(type => type !== "todos")
+      .map(type => [type, catalogue.filter(product => matchesProductType(product, type)).length]),
+  )
+  assert.deepEqual(counts, {
+    camisola: 8,
+    sapatilhas: 11,
+    equipamento: 8,
+    lifestyle: 24,
+    acessorio: 15,
+  })
 })
