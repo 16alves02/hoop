@@ -308,6 +308,7 @@
 }
 
 .produto-add-btn {
+  min-height: 48px;
   margin-top: auto;
   padding: 0.9rem 1.2rem;
   background: var(--primary);

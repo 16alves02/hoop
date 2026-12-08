@@ -156,6 +156,11 @@ select {
 }
 
 .header-search-desktop button {
+  min-width: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   position: absolute;
   left: 1rem;
   top: 50%;
@@ -236,6 +241,10 @@ select {
 
 .header-mobile-toggle {
   display: none;
+  min-width: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
   font-size: 1.7rem;
   color: var(--text-1);
   transition: var(--transition);
@@ -371,7 +380,7 @@ select {
   }
 
   .header-mobile-toggle {
-    display: block;
+    display: inline-flex;
   }
 
   .categories-list {

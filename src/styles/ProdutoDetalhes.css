@@ -85,6 +85,7 @@
 }
 
 .favorito-btn-detalhes {
+  min-height: 48px;
   background: none;
   border: 2px solid var(--primary);
   color: var(--primary);
@@ -139,6 +140,7 @@
 }
 
 .produto-add-btn-detalhes {
+  min-height: 48px;
   background: var(--primary);
   color: #111;
   border: none;

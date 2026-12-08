@@ -78,7 +78,10 @@
 }
 
 .home-btn {
-  display: inline-block;
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
   background-color: var(--primary);
   color: #111;
   padding: 1rem 2.5rem;
