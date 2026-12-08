@@ -1,55 +1,46 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { useContext } from "react"
+import { useState, useContext } from "react"
+import { useLocation, useNavigate } from "react-router-dom"
 import { AuthContext } from "../context/AuthContextValue"
 import "../styles/SignUp.css"
 
 function Signup() {
   const navigate = useNavigate()
-
-  // Contexto de autenticação - onde guardo o user depois de "registar"
+  const location = useLocation()
   const auth = useContext(AuthContext)
+  const [form, setForm] = useState({ nome: "", email: "" })
 
-  // Estado simples do formulário (password é só decorativa, não é usada)
-  const [form, setForm] = useState({ nome: "", email: "", password: "" })
-
-  // Atualiza o estado sempre que o utilizador escreve num input
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
-
-  // Submissão do formulário
-  // Aqui não existe backend, por isso o "registo" é só simulado
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (!auth) return
 
-    if (auth) {
-      // Simulo o registo criando um user no contexto
-      auth.login({
-        nome: form.nome,
-        email: form.email,
-        provider: "email" // Indico que o login foi via email
-      })
+    auth.login({
+      nome: form.nome.trim(),
+      email: form.email.trim(),
+      provider: "email",
+    })
 
-      // Depois de "registar", mando o user para a home
-      navigate("/")
-    }
+    const returnTo = (location.state as { returnTo?: string } | null)?.returnTo
+    navigate(returnTo === "/checkout/entrega" ? returnTo : "/", { replace: true })
   }
 
   return (
     <div className="signup-page">
-      <h1>Registo</h1>
+      <h1>Registo de Demonstração</h1>
+      <p role="note">
+        Este formulário não cria uma conta real. O nome e o email são guardados
+        localmente para simular uma sessão. A HOOP não pede nem guarda palavras-passe;
+        não introduzas credenciais reais.
+      </p>
 
-      {/* Formulário simples de registo */}
       <form onSubmit={handleSubmit} className="signup-form-content">
-
         <input
           name="nome"
+          type="text"
           aria-label="Nome"
           autoComplete="name"
           placeholder="Nome"
           value={form.nome}
-          onChange={handleChange}
+          onChange={e => setForm(prev => ({ ...prev, nome: e.target.value }))}
           required
         />
 
@@ -60,23 +51,12 @@ function Signup() {
           autoComplete="email"
           placeholder="Email"
           value={form.email}
-          onChange={handleChange}
-          required
-        />
-
-        <input
-          name="password"
-          type="password"
-          aria-label="Password"
-          autoComplete="new-password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
+          onChange={e => setForm(prev => ({ ...prev, email: e.target.value }))}
           required
         />
 
         <button type="submit" className="signup-btn">
-          Registar e Continuar
+          Criar sessão de demonstração
         </button>
       </form>
     </div>
