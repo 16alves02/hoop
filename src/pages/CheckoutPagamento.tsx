@@ -238,8 +238,9 @@ function CheckoutPagamento() {
             <div className="checkout-form-group card-form">
 
               <div className="card-input-wrapper">
+                <label htmlFor="numero-cartao">Número do cartão (demonstração)</label>
                 <input
-                  aria-label="Número do cartão de demonstração"
+                  id="numero-cartao"
                   placeholder="Número do Cartão"
                   value={formatCardNumber(cardNumber)}
                   onChange={(e) => setCardNumber(e.target.value)}
@@ -261,8 +262,9 @@ function CheckoutPagamento() {
               <div className="card-row">
 
                 <div className="card-input-wrapper">
+                  <label htmlFor="validade-cartao">Validade (MM/AA)</label>
                   <input
-                    aria-label="Validade do cartão, mês e ano"
+                    id="validade-cartao"
                     placeholder="MM/AA"
                     value={formatExpiry(expiry)}
                     onChange={(e) => setExpiry(e.target.value)}
@@ -275,8 +277,9 @@ function CheckoutPagamento() {
                 </div>
 
                 <div className="card-input-wrapper">
+                  <label htmlFor="cvv-cartao">Código de segurança (CVV)</label>
                   <input
-                    aria-label="Código de segurança do cartão de demonstração"
+                    id="cvv-cartao"
                     placeholder="CVV"
                     value={cvv}
                     onChange={(e) => setCvv(e.target.value.replace(/\D/g, ""))}
@@ -295,8 +298,9 @@ function CheckoutPagamento() {
           {/* MBWay */}
           {metodo === "mbway" && (
             <div className="checkout-form-group">
+              <label htmlFor="telemovel-mbway">Telemóvel para MB Way (demonstração)</label>
               <input
-                aria-label="Telemóvel para MB Way"
+                id="telemovel-mbway"
                 placeholder="Telemóvel (9xxxxxxxx)"
                 value={formatTelemovel(telemovel)}
                 onChange={(e) => setTelemovel(e.target.value)}
