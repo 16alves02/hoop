@@ -2,6 +2,7 @@ import { useContext } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { CarrinhoContext } from "../context/CarrinhoContext"
 import { ToastContext } from "../context/ToastContext"
+import OptimizedImage from "../components/OptimizedImage"
 import "../styles/Carrinho.css"
 
 function Carrinho() {
@@ -40,7 +41,7 @@ function Carrinho() {
         {itens.map(item => (
           <div key={`${item.id}-${item.tamanho ?? "sem-tamanho"}`} className="carrinho-item">
             <Link to={`/produto/${item.id}`} className="carrinho-item-img-link">
-              <img src={item.imagens[0]} alt={item.nome} width={120} height={120} loading="lazy" decoding="async" className="carrinho-item-img" />
+              <OptimizedImage src={item.imagens[0]} alt={item.nome} width={120} height={120} loading="lazy" decoding="async" className="carrinho-item-img" sizes="120px" />
             </Link>
             <div className="carrinho-item-info">
               <Link to={`/produto/${item.id}`} className="carrinho-item-nome"><h2>{item.nome}</h2></Link>
