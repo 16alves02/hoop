@@ -32,6 +32,15 @@
   gap: 1.5rem;
 }
 
+.signup-form-content label {
+  display: block;
+  width: 100%;
+  margin-bottom: -1rem;
+  color: var(--text-1);
+  font-weight: 600;
+  text-align: left;
+}
+
 .signup-form-content input {
   width: 100%;
   padding: 1rem;
