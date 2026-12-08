@@ -61,7 +61,9 @@ export function validarCarrinhoGuardado(value: unknown, produtosDisponiveis: rea
     if (!produto) continue
 
     const tamanho = guardado.tamanho
-    if (tamanho !== undefined && (typeof tamanho !== "string" || !produto.tamanhos?.includes(tamanho))) continue
+    const produtoExigeTamanho = Array.isArray(produto.tamanhos) && produto.tamanhos.length > 0
+    if (produtoExigeTamanho && (typeof tamanho !== "string" || !produto.tamanhos!.includes(tamanho))) continue
+    if (!produtoExigeTamanho && tamanho !== undefined) continue
 
     const existente = itensValidados.find(item => item.id === produto.id && item.tamanho === tamanho)
     if (existente) {
