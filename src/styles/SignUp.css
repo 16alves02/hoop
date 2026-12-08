@@ -45,7 +45,7 @@
   width: 100%;
   padding: 1rem;
   background: var(--bg-3);
-  border: 2px solid var(--bg-3);
+  border: 2px solid #7a7a7a;
   border-radius: var(--radius-sm);
   color: var(--text-1);
   font-size: 1.1rem;
@@ -90,4 +90,15 @@
   .signup-page h1 {
     font-size: 2.2rem;
   }
+}
+
+.signup-form-content input.error {
+  border-color: #ff6b6b;
+}
+
+.signup-erro {
+  color: #ff6b6b;
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+  text-align: left;
 }

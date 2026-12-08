@@ -29,3 +29,52 @@ button, a { -webkit-tap-highlight-color: transparent; }
   outline: 3px solid var(--primary);
   outline-offset: 3px;
 }
+
+/* Utilitários globais de acessibilidade e leitura */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html { scroll-padding-top: 11rem; }
+
+@media (max-width: 1024px) {
+  html { scroll-padding-top: 8rem; }
+}
+
+::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+
+/* Evita o zoom automático do iOS ao focar campos */
+input, select, textarea {
+  font-size: 1rem;
+}
+
+h1, h2, h3, p, a {
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .produto-card:hover,
+  .produto-card:hover .produto-card-imagem,
+  .produto-add-btn:hover,
+  .produto-add-btn-detalhes:hover,
+  .home-btn:hover,
+  .destaque-card:hover,
+  .categoria-bloco:hover .categoria-bloco-img,
+  .checkout-form-left:hover,
+  .checkout-resumo:hover,
+  .filtro-cor-btn.ativo,
+  .produto-card-favorito:hover {
+    transform: none;
+  }
+}
