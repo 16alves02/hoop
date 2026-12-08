@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate } from "react-router-dom"
-import { useContext, useEffect, useState } from "react"
+import { useContext, useEffect, useRef, useState } from "react"
 import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping, FaInstagram, FaFacebookF, FaXTwitter } from "react-icons/fa6"
 import OptimizedImage from "./components/OptimizedImage"
 import { AuthContext } from "./context/AuthContextValue"
@@ -25,9 +25,23 @@ function Layout() {
 
   // Estado do menu mobile e do breakpoint para remover links inativos da navegação.
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const mobileMenuToggleRef = useRef<HTMLButtonElement>(null)
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches
   )
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      setMobileMenuOpen(false)
+      mobileMenuToggleRef.current?.focus()
+    }
+
+    document.addEventListener("keydown", handleEscape)
+    return () => document.removeEventListener("keydown", handleEscape)
+  }, [mobileMenuOpen])
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 768px)")
@@ -151,6 +165,7 @@ function Layout() {
               {/* Botão hamburger (abre menu mobile) */}
               <button
                 type="button"
+                ref={mobileMenuToggleRef}
                 className="header-mobile-toggle"
                 onClick={toggleMobileMenu}
                 aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
