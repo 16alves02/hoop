@@ -6,14 +6,19 @@ import { lerJsonStorage, escreverStorage, removerStorage } from "./storage"
 // Este provider gere uma sessão demonstrativa; não existe autenticação real.
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useContext(ToastContext)
-  const [leituraInicial] = useState(() => lerJsonStorage("hoop_user", validarUserGuardado, null))
-  const [user, setUser] = useState<User | null>(leituraInicial.ok ? leituraInicial.value : null)
+  const [user, setUser] = useState<User | null>(null)
 
   useEffect(() => {
-    if (!leituraInicial.ok) {
+    const leitura = lerJsonStorage("hoop_user", validarUserGuardado, null)
+    // Sincronização única com o armazenamento externo após a hidratação.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setUser(leitura.value)
+    if (!leitura.ok) {
       addToast("Não foi possível ler a sessão guardada neste dispositivo. A sessão fica apenas enquanto a página estiver aberta.", "error")
     }
-  }, [leituraInicial.ok, addToast])
+    // Leitura única na montagem.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Sincroniza a sessão entre separadores: terminar sessão num termina nos outros.
   useEffect(() => {

@@ -32,16 +32,22 @@ export const FavoritosProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useContext(ToastContext)
   const avisoStorageRef = useRef(false)
   const valorPersistidoRef = useRef<string | null>(null)
-  const [leituraInicial] = useState(() => lerJsonStorage("hoop_favoritos", value => validarFavoritosGuardados(value, produtos), []))
-  const [favoritos, setFavoritos] = useState<Produto[]>(leituraInicial.ok ? leituraInicial.value : [])
+  const [favoritos, setFavoritos] = useState<Produto[]>([])
 
   // Se a leitura inicial falhou, avisa já em vez de falhar em silêncio.
   useEffect(() => {
-    if (!leituraInicial.ok && !avisoStorageRef.current) {
+    const leitura = lerJsonStorage("hoop_favoritos", value => validarFavoritosGuardados(value, produtos), [])
+    valorPersistidoRef.current = serializarFavoritos(leitura.value ?? [])
+    // Sincronização única com o armazenamento externo após a hidratação.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFavoritos(leitura.value ?? [])
+    if (!leitura.ok && !avisoStorageRef.current) {
       avisoStorageRef.current = true
       addToast("Não foi possível ler os favoritos guardados neste dispositivo. As alterações mantêm-se apenas enquanto a página estiver aberta.", "error")
     }
-  }, [leituraInicial.ok, addToast])
+    // Leitura única na montagem.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const serializado = serializarFavoritos(favoritos)

@@ -1,31 +1,7 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import "../styles/NotFound.css";
 
 function NotFound() {
-  useEffect(() => {
-    const previousTitle = document.title;
-    const existingRobots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    const robotsMeta = existingRobots ?? document.createElement("meta");
-    const previousRobots = robotsMeta.content;
-
-    if (!existingRobots) {
-      robotsMeta.name = "robots";
-      document.head.appendChild(robotsMeta);
-    }
-
-    document.title = "Página não encontrada | HOOP";
-    robotsMeta.content = "noindex, follow";
-
-    return () => {
-      document.title = previousTitle;
-      if (existingRobots) {
-        robotsMeta.content = previousRobots;
-      } else {
-        robotsMeta.remove();
-      }
-    };
-  }, []);
 
   return (
     <section className="not-found-page" aria-labelledby="not-found-title">

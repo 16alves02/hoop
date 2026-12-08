@@ -1,5 +1,7 @@
 import { Link, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom"
-import { Suspense, useContext, useEffect, useRef, useState } from "react"
+import { metaParaRota } from "./seo/routes"
+import { useSeo } from "./seo/useSeo"
+import { Suspense, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping } from "react-icons/fa6"
 import OptimizedImage from "./components/OptimizedImage"
 import { AuthContext } from "./context/AuthContextValue"
@@ -8,27 +10,6 @@ import { CarrinhoContext } from "./context/CarrinhoContext"
 import { FavoritosContext } from "./context/FavoritosContext"
 import "./styles/Layout.css"
 
-const TITULOS_ROTAS: Record<string, string> = {
-  "/": "HOOP Store | Basquetebol, Camisolas NBA e Sapatilhas",
-  "/produtos": "Coleção Completa | HOOP Store",
-  "/carrinho": "Carrinho | HOOP Store",
-  "/favoritos": "Favoritos | HOOP Store",
-  "/contacto": "Contacto | HOOP Store",
-  "/sobre": "Sobre | HOOP Store",
-  "/legal": "Informação Legal | HOOP Store",
-  "/guia-de-compra": "Guia de Compra | HOOP Store",
-  "/guia-de-tamanhos": "Guia de Tamanhos | HOOP Store",
-  "/faq": "Ajuda / FAQ | HOOP Store",
-  "/privacidade": "Política de Privacidade | HOOP Store",
-  "/termos": "Termos e Condições | HOOP Store",
-  "/perfil": "A Minha Conta | HOOP Store",
-  "/login": "Iniciar Sessão | HOOP Store",
-  "/signup": "Criar Conta | HOOP Store",
-  "/checkout/login": "Checkout - Sessão | HOOP Store",
-  "/checkout/entrega": "Checkout - Entrega | HOOP Store",
-  "/checkout/pagamento": "Checkout - Pagamento | HOOP Store",
-  "/checkout/sucesso": "Simulação Concluída | HOOP Store",
-}
 
 function Layout() {
   const navigate = useNavigate()
@@ -36,18 +17,12 @@ function Layout() {
   const navigationType = useNavigationType()
   const mainRef = useRef<HTMLElement>(null)
   const primeiraNavegacaoRef = useRef(true)
+  const meta = useMemo(() => metaParaRota(location.pathname), [location.pathname])
+  useSeo(meta)
 
   // Título por rota, scroll para o topo e foco no conteúdo em navegações
   // novas (PUSH/REPLACE). Em Back/Forward (POP) mantém a posição do browser.
   useEffect(() => {
-    const { pathname } = location
-    if (pathname.startsWith("/pesquisa/")) {
-      const termo = decodeURIComponent(pathname.slice("/pesquisa/".length))
-      document.title = `Pesquisa: ${termo} | HOOP Store`
-    } else if (!pathname.startsWith("/produto/")) {
-      document.title = TITULOS_ROTAS[pathname] ?? "Página não encontrada | HOOP Store"
-    }
-
     if (primeiraNavegacaoRef.current) {
       primeiraNavegacaoRef.current = false
       return
@@ -73,9 +48,7 @@ function Layout() {
   // Estado do menu mobile e do breakpoint para remover links inativos da navegação.
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const mobileMenuToggleRef = useRef<HTMLButtonElement>(null)
-  const [isMobileViewport, setIsMobileViewport] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches
-  )
+  const [isMobileViewport, setIsMobileViewport] = useState(false)
 
   useEffect(() => {
     if (!mobileMenuOpen) return

@@ -1,25 +1,13 @@
-# Preserve the React Router entry points while allowing Netlify
-# to serve the root 404.html with an actual HTTP 404 for unknown paths.
-# Exact routes
-/produtos /index.html 200
-/carrinho /index.html 200
-/favoritos /index.html 200
-/contacto /index.html 200
-/sobre /index.html 200
-/legal /index.html 200
-/guia-de-compra /index.html 200
-/guia-de-tamanhos /index.html 200
-/faq /index.html 200
-/privacidade /index.html 200
-/termos /index.html 200
-/perfil /index.html 200
-/login /index.html 200
-/signup /index.html 200
-/checkout /index.html 200
-/checkout/login /index.html 200
-/checkout/entrega /index.html 200
-/checkout/pagamento /index.html 200
-/checkout/sucesso /index.html 200
-# Parameterised routes
-/produto/* /index.html 200
-/pesquisa/* /index.html 200
+# Rotas públicas são ficheiros estáticos gerados pelo prerender
+# (dist/index.html, dist/produtos.html, dist/produto/<id>.html, ...),
+# servidos diretamente pelo Netlify. Só as rotas privadas/dinâmicas
+# passam pelo shell SPA (noindex). Caminhos desconhecidos e ids de
+# produto inválidos caem no 404.html real com HTTP 404.
+/carrinho /spa-shell.html 200
+/favoritos /spa-shell.html 200
+/perfil /spa-shell.html 200
+/login /spa-shell.html 200
+/signup /spa-shell.html 200
+/checkout /spa-shell.html 200
+/checkout/* /spa-shell.html 200
+/pesquisa/* /spa-shell.html 200

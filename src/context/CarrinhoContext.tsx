@@ -35,21 +35,28 @@ export const CarrinhoProvider = ({ children }: { children: ReactNode }) => {
   const { addToast } = useContext(ToastContext)
   const avisoStorageRef = useRef(false)
   const valorPersistidoRef = useRef<string | null>(null)
-  const [leituraInicial] = useState(() => lerJsonStorage("carrinho", value => validarCarrinhoGuardado(value, produtos), []))
-  const [itens, setItens] = useState<ItemCarrinho[]>(leituraInicial.ok ? leituraInicial.value : [])
+  // Começa vazio para a hidratação coincidir com o HTML pré-renderizado;
+  // o armazenamento local é lido uma vez no primeiro efeito.
+  const [itens, setItens] = useState<ItemCarrinho[]>([])
   const itensRef = useRef(itens)
 
   useEffect(() => {
     itensRef.current = itens
   }, [itens])
 
-  // Se a leitura inicial falhou, avisa já em vez de falhar em silêncio.
   useEffect(() => {
-    if (!leituraInicial.ok && !avisoStorageRef.current) {
+    const leitura = lerJsonStorage("carrinho", value => validarCarrinhoGuardado(value, produtos), [])
+    valorPersistidoRef.current = serializarCarrinho(leitura.value ?? [])
+    // Sincronização única com o armazenamento externo após a hidratação.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setItens(leitura.value ?? [])
+    if (!leitura.ok && !avisoStorageRef.current) {
       avisoStorageRef.current = true
       addToast("Não foi possível ler o carrinho guardado neste dispositivo. As alterações mantêm-se apenas enquanto a página estiver aberta.", "error")
     }
-  }, [leituraInicial.ok, addToast])
+    // Leitura única na montagem.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const serializado = serializarCarrinho(itens)

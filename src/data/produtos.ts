@@ -1,4 +1,4 @@
-import produtosData from "./produtos.json"
+import produtosData from "./produtos.json" with { type: "json" }
 
 // Interface principal dos produtos da loja
 // Aqui defino tudo o que um produto pode ter, mas deixo várias props opcionais

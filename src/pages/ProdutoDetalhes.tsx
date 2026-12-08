@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from "react-router-dom"
-import { useContext, useEffect, useRef, useState } from "react"
+import { useContext, useRef, useState } from "react"
 import { produtos } from "../data/produtos"
 import type { Produto } from "../data/produtos"
 import { CarrinhoContext } from "../context/CarrinhoContext"
@@ -26,17 +26,6 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
   const produto: Produto | undefined = idCanonico
     ? produtos.find(p => p.id === Number(idCanonico))
     : undefined
-
-  useEffect(() => {
-    if (!produto) return
-
-    const previousTitle = document.title
-    document.title = `${produto.nome} | HOOP Store`
-
-    return () => {
-      document.title = previousTitle
-    }
-  }, [produto])
 
   // Contextos principais: carrinho, favoritos, auth e toasts
   const { adicionarProduto } = useContext(CarrinhoContext)
