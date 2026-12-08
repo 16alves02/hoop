@@ -8,16 +8,25 @@ function Signup() {
   const location = useLocation()
   const auth = useContext(AuthContext)
   const [form, setForm] = useState({ nome: "", email: "" })
+  const [formError, setFormError] = useState("")
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!auth) return
 
-    auth.login({
-      nome: form.nome.trim(),
-      email: form.email.trim(),
-      provider: "email",
-    })
+    const nome = form.nome.trim()
+    const email = form.email.trim()
+    if (!nome) {
+      setFormError("Introduz um nome válido.")
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFormError("Introduz um endereço de email válido.")
+      return
+    }
+    setFormError("")
+
+    auth.login({ nome, email, provider: "email" })
 
     const returnTo = (location.state as { returnTo?: string } | null)?.returnTo
     navigate(returnTo === "/checkout/entrega" ? returnTo : "/", { replace: true })
@@ -33,6 +42,7 @@ function Signup() {
       </p>
 
       <form onSubmit={handleSubmit} className="signup-form-content">
+        {formError && <p className="error-message" role="alert">{formError}</p>}
         <input
           name="nome"
           type="text"
@@ -40,7 +50,7 @@ function Signup() {
           autoComplete="name"
           placeholder="Nome"
           value={form.nome}
-          onChange={e => setForm(prev => ({ ...prev, nome: e.target.value }))}
+          onChange={e => { setForm(prev => ({ ...prev, nome: e.target.value })); setFormError("") }}
           required
         />
 
@@ -51,7 +61,7 @@ function Signup() {
           autoComplete="email"
           placeholder="Email"
           value={form.email}
-          onChange={e => setForm(prev => ({ ...prev, email: e.target.value }))}
+          onChange={e => { setForm(prev => ({ ...prev, email: e.target.value })); setFormError("") }}
           required
         />
 
