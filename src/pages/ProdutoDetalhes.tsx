@@ -114,9 +114,9 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
     }
 
     const novaReview: Review = {
-      nome: nomeReviewer || "Anónimo",
+      nome: nomeReviewer.trim() || "Anónimo",
       estrelas: novaEstrelas,
-      comentario: novoComentario,
+      comentario: novoComentario.trim(),
       data: new Date().toLocaleDateString("pt-PT"),
     }
 
@@ -238,7 +238,7 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
 
           <form onSubmit={submeterReview}>
             {/* Estrelas clicáveis */}
-            <div className="reviews-estrelas-input">
+            <div className="reviews-estrelas-input" role="group" aria-label="Classificação da avaliação">
               {[1, 2, 3, 4, 5].map(s => (
                 <button
                   key={s}
@@ -286,7 +286,7 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
                   <span className="review-data">{r.data}</span>
                 </div>
 
-                <div className="review-estrelas">
+                <div className="review-estrelas" role="img" aria-label={`Avaliação: ${r.estrelas} de 5 estrelas`}>
                   {"★".repeat(r.estrelas)}{"☆".repeat(5 - r.estrelas)}
                 </div>
 
