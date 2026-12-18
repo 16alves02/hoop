@@ -2,7 +2,7 @@ import { Link, Outlet, useLocation, useNavigate, useNavigationType } from "react
 import { metaParaRota } from "./seo/routes"
 import { useSeo } from "./seo/useSeo"
 import { Suspense, useContext, useEffect, useMemo, useRef, useState } from "react"
-import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping } from "react-icons/fa6"
+import { FaMagnifyingGlass, FaRegHeart, FaRegUser, FaBagShopping, FaXmark } from "react-icons/fa6"
 import OptimizedImage from "./components/OptimizedImage"
 import { AuthContext } from "./context/AuthContextValue"
 import { ToastContext } from "./context/ToastContext"
@@ -47,6 +47,9 @@ function Layout() {
 
   // Estado do menu mobile e do breakpoint para remover links inativos da navegação.
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchToggleRef = useRef<HTMLButtonElement>(null)
   const mobileMenuToggleRef = useRef<HTMLButtonElement>(null)
   const [isMobileViewport, setIsMobileViewport] = useState(false)
 
@@ -62,6 +65,18 @@ function Layout() {
     document.addEventListener("keydown", handleEscape)
     return () => document.removeEventListener("keydown", handleEscape)
   }, [mobileMenuOpen])
+
+  useEffect(() => {
+    if (!searchOpen) return
+    searchInputRef.current?.focus()
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      setSearchOpen(false)
+      searchToggleRef.current?.focus()
+    }
+    document.addEventListener("keydown", handleEscape)
+    return () => document.removeEventListener("keydown", handleEscape)
+  }, [searchOpen])
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 768px)")
@@ -82,6 +97,7 @@ function Layout() {
     const termo = termoInput.value.trim()
 
     if (termo !== "") {
+      setSearchOpen(false)
       navigate(`/pesquisa/${encodeURIComponent(termo)}`)
       termoInput.value = "" // Limpa o campo depois da pesquisa
     } else {
@@ -136,19 +152,18 @@ function Layout() {
             {/* Ícones do lado direito */}
             <div className="header-icons">
 
-              {/* Pesquisa mobile (aparece só em ecrãs pequenos) */}
-              <form className="header-search-mobile" role="search" onSubmit={handleSearch}>
-                <label className="sr-only" htmlFor="pesquisa-mobile">Pesquisar produtos</label>
-                <input
-                  id="pesquisa-mobile"
-                  type="search"
-                  name="termo"
-                  placeholder="Pesquisar..."
-                />
-                <button type="submit" aria-label="Pesquisar">
-                  <FaMagnifyingGlass aria-hidden="true" />
-                </button>
-              </form>
+              {/* Pesquisa mobile: icone que abre barra completa por baixo */}
+              <button
+                type="button"
+                ref={searchToggleRef}
+                className="header-icon header-search-toggle"
+                onClick={() => setSearchOpen(prev => !prev)}
+                aria-label={searchOpen ? "Fechar pesquisa" : "Abrir pesquisa"}
+                aria-expanded={searchOpen}
+                aria-controls="pesquisa-mobile-barra"
+              >
+                {searchOpen ? <FaXmark aria-hidden="true" /> : <FaMagnifyingGlass aria-hidden="true" />}
+              </button>
 
               {/* Favoritos */}
               <Link to="/favoritos" className="header-icon" aria-label={`Favoritos${quantidadeFavoritos > 0 ? `, ${quantidadeFavoritos} produtos` : ""}`}>
@@ -172,7 +187,7 @@ function Layout() {
                 <button
                   type="button"
                   onClick={handlePerfilClick}
-                  className="header-icon"
+                  className="header-icon header-account"
                   aria-label="Iniciar sessão"
                 >
                   <FaRegUser aria-hidden="true" />
@@ -202,6 +217,33 @@ function Layout() {
             </div>
           </div>
         </div>
+
+        {searchOpen && (
+          <div className="header-search-row" id="pesquisa-mobile-barra">
+            <form className="header-container header-search-row-form" role="search" onSubmit={handleSearch}>
+              <label className="sr-only" htmlFor="pesquisa-mobile">Pesquisar produtos</label>
+              <FaMagnifyingGlass className="header-search-row-icon" aria-hidden="true" />
+              <input
+                ref={searchInputRef}
+                id="pesquisa-mobile"
+                type="search"
+                name="termo"
+                placeholder="Pesquisar jogador, equipa, produto..."
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+              <button type="submit" className="header-search-row-submit">Pesquisar</button>
+              <button
+                type="button"
+                className="header-search-row-close"
+                aria-label="Fechar pesquisa"
+                onClick={() => { setSearchOpen(false); searchToggleRef.current?.focus() }}
+              >
+                <FaXmark aria-hidden="true" />
+              </button>
+            </form>
+          </div>
+        )}
 
         {/*  MENU DE CATEGORIAS  */}
         <nav id="primary-navigation" aria-label="Navegação principal" className={`header-categories ${mobileMenuOpen ? "open" : ""}`} inert={isMobileViewport && !mobileMenuOpen} aria-hidden={isMobileViewport && !mobileMenuOpen ? true : undefined}>
