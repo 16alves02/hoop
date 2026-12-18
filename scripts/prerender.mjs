@@ -105,7 +105,7 @@ for (const meta of rotas) {
 }
 
 const shell = limparHead(template)
-  .replace("</head>", `    <title>HOOP Store</title>\n    <meta name="robots" content="noindex, follow">\n  </head>`)
+  .replace("</head>", `    <title>HOOP</title>\n    <meta name="robots" content="noindex, follow">\n  </head>`)
 await writeFile(join(dist, "spa-shell.html"), shell)
 await writeFile(join(dist, "sitemap.xml"), buildSitemapXml())
 await writeFile(join(dist, "robots.txt"), buildRobotsTxt())

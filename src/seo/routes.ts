@@ -80,7 +80,7 @@ export function metaProduto(produto: Produto): RouteMeta {
   const imagemPrincipal = produto.imagens[0] ?? ""
   return {
     path: `/produto/${produto.id}`,
-    title: `${produto.nome} | ${SITE_NOME}`,
+    title: `${produto.nome.length > 44 ? `${produto.nome.slice(0, 43).trimEnd()}...` : produto.nome} - HOOP`,
     description,
     indexable: true,
     ogType: "product",
@@ -131,7 +131,7 @@ const preloadHero = [
 export const ROTAS_INDEXAVEIS: RouteMeta[] = [
   {
     path: "/",
-    title: `${SITE_NOME} - Basquetebol, camisolas NBA e sapatilhas`,
+    title: "HOOP - Sapatilhas e camisolas de basquetebol",
     description: "HOOP Store: camisolas NBA, sapatilhas e equipamento de basquetebol. Explora a coleção, os destaques e as novidades da loja de demonstração.",
     indexable: true,
     ogType: "website",
@@ -141,7 +141,7 @@ export const ROTAS_INDEXAVEIS: RouteMeta[] = [
   },
   {
     path: "/produtos",
-    title: `Produtos | ${SITE_NOME}`,
+    title: "Coleção - HOOP",
     description: "Catálogo completo da HOOP Store: camisolas, sapatilhas, equipamento, lifestyle e acessórios de basquetebol com filtros por marca, equipa, jogador, tamanho e cor.",
     indexable: true,
     ogType: "website",
@@ -150,7 +150,7 @@ export const ROTAS_INDEXAVEIS: RouteMeta[] = [
   },
   {
     path: "/sobre",
-    title: `Sobre | ${SITE_NOME}`,
+    title: "Sobre - HOOP",
     description: "Conhece a HOOP: um projeto académico dedicado ao basquetebol, ao desenvolvimento web e ao design de e-commerce.",
     indexable: true,
     ogType: "website",
@@ -159,7 +159,7 @@ export const ROTAS_INDEXAVEIS: RouteMeta[] = [
   },
   {
     path: "/contacto",
-    title: `Contacto | ${SITE_NOME}`,
+    title: "Contacto - HOOP",
     description: "Fala com a HOOP Store através do formulário de contacto ou dos canais indicados nesta página.",
     indexable: true,
     ogType: "website",
@@ -168,7 +168,7 @@ export const ROTAS_INDEXAVEIS: RouteMeta[] = [
   },
   {
     path: "/faq",
-    title: `Perguntas Frequentes | ${SITE_NOME}`,
+    title: "FAQ - HOOP",
     description: "Respostas às perguntas mais comuns sobre a HOOP Store: catálogo, simulação de compras, carrinho e conta.",
     indexable: true,
     ogType: "website",
@@ -177,7 +177,7 @@ export const ROTAS_INDEXAVEIS: RouteMeta[] = [
   },
   {
     path: "/guia-de-compra",
-    title: `Guia de Compra | ${SITE_NOME}`,
+    title: "Guia de compra - HOOP",
     description: "Como funciona a simulação de compra na HOOP Store, do carrinho à confirmação da encomenda.",
     indexable: true,
     ogType: "website",
@@ -186,7 +186,7 @@ export const ROTAS_INDEXAVEIS: RouteMeta[] = [
   },
   {
     path: "/guia-de-tamanhos",
-    title: `Guia de Tamanhos | ${SITE_NOME}`,
+    title: "Guia de tamanhos - HOOP",
     description: "Tabelas de tamanhos de sapatilhas, roupa e camisolas NBA para homem, mulher e criança na HOOP Store.",
     indexable: true,
     ogType: "website",
@@ -195,7 +195,7 @@ export const ROTAS_INDEXAVEIS: RouteMeta[] = [
   },
   {
     path: "/privacidade",
-    title: `Privacidade | ${SITE_NOME}`,
+    title: "Privacidade - HOOP",
     description: "Como a HOOP Store trata os dados guardados no navegador: carrinho, favoritos, sessão simulada e rascunho de entrega.",
     indexable: true,
     ogType: "website",
@@ -204,7 +204,7 @@ export const ROTAS_INDEXAVEIS: RouteMeta[] = [
   },
   {
     path: "/termos",
-    title: `Termos | ${SITE_NOME}`,
+    title: "Termos - HOOP",
     description: "Termos de utilização da HOOP Store, projeto académico de demonstração de e-commerce de basquetebol.",
     indexable: true,
     ogType: "website",
@@ -213,7 +213,7 @@ export const ROTAS_INDEXAVEIS: RouteMeta[] = [
   },
   {
     path: "/legal",
-    title: `Informação Legal | ${SITE_NOME}`,
+    title: "Legal - HOOP",
     description: "Informação legal sobre a HOOP Store e a natureza académica e demonstrativa do projeto.",
     indexable: true,
     ogType: "website",
@@ -248,7 +248,7 @@ export function metaParaRota(pathname: string): RouteMeta {
     const termo = decodeURIComponent(pathname.slice("/pesquisa/".length))
     return {
       path: pathname,
-      title: `Pesquisa: ${termo} | ${SITE_NOME}`,
+      title: `Pesquisa: ${termo.slice(0, 30)} - HOOP`,
       description: `Resultados da pesquisa por ${termo} na HOOP Store.`,
       indexable: false,
       ogType: "website",
@@ -261,7 +261,7 @@ export function metaParaRota(pathname: string): RouteMeta {
   if (tituloPrivado) {
     return {
       path: pathname,
-      title: `${tituloPrivado} | ${SITE_NOME}`,
+      title: `${tituloPrivado} - HOOP`,
       description: `${tituloPrivado} na HOOP Store.`,
       indexable: false,
       ogType: "website",
@@ -272,7 +272,7 @@ export function metaParaRota(pathname: string): RouteMeta {
 
   return {
     path: pathname,
-    title: `Página não encontrada | ${SITE_NOME}`,
+    title: "Página não encontrada - HOOP",
     description: "A página que procuras não existe na HOOP Store.",
     indexable: false,
     ogType: "website",

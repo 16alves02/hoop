@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import { useState, useEffect, useMemo, useRef } from "react"
 import "../styles/Home.css"
+import "../styles/Produtos.css"
 import { produtos } from "../data/produtos"
 import ProdutoCard from "../components/ProdutoCard"
 import { optimizedImageUrl } from "../utils/imageCdn"

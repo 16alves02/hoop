@@ -14,8 +14,8 @@
 /* Hero com profundidade: imagem, gradiente, linhas do campo e tipo gigante */
 .home-hero {
   position: relative;
-  height: 90vh;
-  min-height: 620px;
+  height: min(86vh, 800px);
+  min-height: 560px;
   overflow: hidden;
   background: var(--bg-1);
 }
@@ -47,7 +47,8 @@
 
 .home-hero-image {
   object-fit: cover;
-  object-position: center;
+  object-position: 72% center;
+  filter: brightness(0.72) saturate(0.88);
   transform: scale(1.04);
 }
 
@@ -63,7 +64,7 @@
   width: 100%;
   height: 100%;
   background:
-    linear-gradient(90deg, rgba(10, 8, 6, 0.88) 0%, rgba(10, 8, 6, 0.55) 46%, rgba(10, 8, 6, 0.12) 78%),
+    linear-gradient(90deg, rgba(10, 8, 6, 0.94) 0%, rgba(10, 8, 6, 0.78) 42%, rgba(10, 8, 6, 0.25) 78%),
     linear-gradient(to top, rgba(18, 16, 14, 0.92) 0%, rgba(18, 16, 14, 0) 42%);
   display: flex;
   align-items: center;
@@ -88,18 +89,21 @@
   line-height: 0.8;
   letter-spacing: 0.02em;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.13);
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.06);
   pointer-events: none;
   user-select: none;
 }
 
 .home-titulo {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 8.5vw, 7.2rem);
+  font-size: clamp(2.5rem, 6vw, 5.4rem);
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.01em;
-  max-width: 11ch;
+  max-width: 13ch;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
   margin-bottom: 1rem;
   text-shadow: 0 6px 18px rgba(0,0,0,0.75), 0 2px 4px rgba(0,0,0,0.8);
   line-height: 0.98;
@@ -637,8 +641,8 @@
 
 .destaques-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: 2.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
   max-width: 1400px;
   margin: 0 auto;
   text-align: left;
@@ -849,7 +853,7 @@
   }
 
   .destaques-grid {
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

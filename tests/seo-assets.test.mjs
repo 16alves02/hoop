@@ -39,7 +39,7 @@ test("rotas privadas e de pesquisa são noindex; produtos têm canonical própri
   const produto = metaProduto(catalogue[0])
   assert.equal(produto.indexable, true)
   assert.equal(canonicalDe(produto), `https://hoop-16alves02.netlify.app/produto/${catalogue[0].id}`)
-  assert.match(produto.title, /HOOP Store$/)
+  assert.match(produto.title, /- HOOP$/)
   assert.ok(produto.description.length <= 158)
 })
 
