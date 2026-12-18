@@ -84,6 +84,13 @@ Because HOOP is an academic demo, product JSON-LD deliberately omits `offers` an
 - **Hosting headers** (`public/_headers`): a restrictive Content-Security-Policy (own resources plus the Spotify embed on the About page), `nosniff`, referrer and permissions policies, and cache rules (immutable hashed assets, 7-day images).
 - **Dependencies:** the CI workflow reports all advisories and fails on high or critical production advisories.
 
+## Decisions worth noting
+
+- **Prerendered public routes:** product and institutional pages ship as static HTML with real metadata, so search engines and social previews see content instead of an empty shell, while private routes stay behind a noindex SPA shell.
+- **No fake commerce signals:** product structured data deliberately omits prices and ratings, because nothing is for sale and illustrative reviews must not look like real ones to search engines.
+- **Minimal local storage:** cart and favourites persist only ids, quantities and sizes, rebuilt against the catalogue on load, so stale prices can never survive a catalogue update.
+- **Test cards only:** the simulated checkout rejects real card numbers by design. A demo should be impossible to misuse, not just labelled as a demo.
+
 ## Technology stack
 
 | Technology | Purpose |
