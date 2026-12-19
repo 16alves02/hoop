@@ -294,6 +294,7 @@ function CheckoutPagamento() {
                 <label htmlFor="numero-cartao">Número do cartão (demonstração)</label>
                 <input
                   id="numero-cartao"
+                  type="text"
                   placeholder="4111 1111 1111 1111"
                   value={formatCardNumber(cardNumber)}
                   onChange={(e) => setCardNumber(e.target.value)}
@@ -320,6 +321,7 @@ function CheckoutPagamento() {
                   <label htmlFor="validade-cartao">Validade (MM/AA)</label>
                   <input
                     id="validade-cartao"
+                    type="text"
                     placeholder="MM/AA"
                     value={formatExpiry(expiry)}
                     onChange={(e) => setExpiry(e.target.value)}
@@ -337,6 +339,7 @@ function CheckoutPagamento() {
                   <label htmlFor="cvv-cartao">Código de segurança (CVV)</label>
                   <input
                     id="cvv-cartao"
+                    type="text"
                     placeholder="CVV"
                     value={cvv}
                     onChange={(e) => setCvv(e.target.value.replace(/\D/g, ""))}
@@ -361,6 +364,7 @@ function CheckoutPagamento() {
               <label htmlFor="telemovel-mbway">Telemóvel para MB Way (demonstração)</label>
               <input
                 id="telemovel-mbway"
+                type="tel"
                 placeholder="Telemóvel (9xxxxxxxx)"
                 value={formatTelemovel(telemovel)}
                 onChange={(e) => setTelemovel(e.target.value)}
@@ -393,7 +397,6 @@ function CheckoutPagamento() {
             </button>
             <button type="submit" className="checkout-btn large" disabled={aSubmeter}>
               {aSubmeter ? "A concluir…" : "Concluir simulação"}
-              {!aSubmeter && <span className="checkout-cta-seta" aria-hidden="true">→</span>}
             </button>
           </div>
 

@@ -149,18 +149,6 @@
 }
 
 .home-hero-slide.active .home-hero-kicker,
-.home-hero-slide.active .home-titulo,
-.home-hero-slide.active .home-subtitulo,
-.home-hero-slide.active .home-btn {
-  animation: heroRise 0.8s var(--ease-out) both;
-}
-
-.home-hero-slide.active .home-titulo { animation-delay: 0.08s; }
-.home-hero-slide.active .home-subtitulo { animation-delay: 0.18s; }
-.home-hero-slide.active .home-btn { animation-delay: 0.28s; }
-
-@keyframes heroRise {
-  from { opacity: 0; transform: translateY(28px); }
   to { opacity: 1; transform: translateY(0); }
 }
 

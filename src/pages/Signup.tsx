@@ -105,7 +105,6 @@ function Signup() {
 
         <button type="submit" className="signup-btn">
           Criar sessão de demonstração
-          <span className="signup-cta-seta" aria-hidden="true">→</span>
         </button>
       </form>
         </div>

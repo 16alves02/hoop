@@ -598,7 +598,7 @@ function Produtos() {
                   Limpar filtros
                 </button>
                 <Link to="/" className="produtos-vazio-inicio">
-                  Voltar ao início <span className="produto-add-seta" aria-hidden="true">→</span>
+                  Voltar ao início
                 </Link>
               </div>
             </div>

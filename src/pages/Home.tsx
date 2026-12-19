@@ -86,32 +86,6 @@ function Home() {
     return () => clearInterval(interval)
   }, [heroIndex, reducedMotion, heroPaused, heroHovered, heroFocused])
 
-  // Reveal ao fazer scroll: so ativa com JS e IntersectionObserver, e o
-  // estado inicial fica atras da classe has-reveal para nunca esconder
-  // conteudo sem JS ou com movimento reduzido.
-  useEffect(() => {
-    const pagina = pageRef.current
-    if (!pagina || reducedMotion || typeof IntersectionObserver === "undefined") return
-
-    pagina.classList.add("has-reveal")
-    const observer = new IntersectionObserver(
-      entradas => {
-        entradas.forEach(entrada => {
-          if (entrada.isIntersecting) {
-            entrada.target.classList.add("is-visible")
-            observer.unobserve(entrada.target)
-          }
-        })
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
-    )
-
-    pagina.querySelectorAll(".reveal").forEach(elemento => observer.observe(elemento))
-    return () => {
-      observer.disconnect()
-      pagina.classList.remove("has-reveal")
-    }
-  }, [reducedMotion])
 
   // Produtos em destaque - escolho os mais caros para dar um ar premium
   const destaqueProdutos = useMemo(
@@ -231,7 +205,7 @@ function Home() {
                 <h2 className="home-titulo">{slide.titulo}</h2>
                 <p className="home-subtitulo">{slide.subtitulo}</p>
                 <Link to={slide.link} className="home-btn">
-                  {slide.cta} <span className="home-btn-seta" aria-hidden="true">→</span>
+                  {slide.cta}
                 </Link>
               </div>
             </div>
@@ -296,7 +270,7 @@ function Home() {
       </section>
 
       {/* CATEGORIAS COMO CAMPANHA */}
-      <section className="home-categorias reveal" aria-labelledby="categorias-titulo">
+      <section className="home-categorias" aria-labelledby="categorias-titulo">
         <div className="home-container">
           <div className="section-head">
             <p className="eyebrow">Categorias</p>
@@ -325,7 +299,7 @@ function Home() {
                     {catalogo.contarTipo(categoria.tipo)} produtos no catálogo
                   </span>
                   <span className="categoria-bloco-cta">
-                    Explorar <span className="home-btn-seta" aria-hidden="true">→</span>
+                    Explorar
                   </span>
                 </span>
               </Link>
@@ -335,7 +309,7 @@ function Home() {
       </section>
 
       {/* EDITORIAL */}
-      <section className="home-editorial reveal" aria-labelledby="editorial-titulo">
+      <section className="home-editorial" aria-labelledby="editorial-titulo">
         <div className="home-container home-editorial-grid">
           <div className="home-editorial-media">
             <img
@@ -390,14 +364,14 @@ function Home() {
             </dl>
 
             <Link to="/produtos" className="home-btn secondary">
-              Ver o catálogo <span className="home-btn-seta" aria-hidden="true">→</span>
+              Ver o catálogo
             </Link>
           </div>
         </div>
       </section>
 
       {/* PRODUTOS EM DESTAQUE */}
-      <section className="home-destaques reveal" aria-labelledby="destaques-titulo">
+      <section className="home-destaques" aria-labelledby="destaques-titulo">
         <div className="home-container">
           <div className="section-head section-head--center">
             <p className="eyebrow">Seleção HOOP</p>
@@ -417,14 +391,14 @@ function Home() {
 
           <div className="destaques-cta">
             <Link to="/produtos" className="home-btn secondary">
-              Ver Todos os Produtos <span className="home-btn-seta" aria-hidden="true">→</span>
+              Ver Todos os Produtos
             </Link>
           </div>
         </div>
       </section>
 
       {/* BANNER PROMOCIONAL */}
-      <section className="home-promo reveal" aria-labelledby="promo-titulo">
+      <section className="home-promo" aria-labelledby="promo-titulo">
         <div className="home-container">
           <p className="home-promo-eyebrow">Promoções</p>
           <h2 id="promo-titulo">Coleção Exclusiva 2026</h2>
@@ -435,13 +409,13 @@ function Home() {
               : ""}
           </p>
           <Link to="/produtos" className="home-btn home-btn-promo">
-            Comprar Agora <span className="home-btn-seta" aria-hidden="true">→</span>
+            Comprar Agora
           </Link>
         </div>
       </section>
 
       {/* MARCAS DO CATALOGO */}
-      <section className="home-marcas reveal" aria-labelledby="marcas-titulo">
+      <section className="home-marcas" aria-labelledby="marcas-titulo">
         <div className="home-container">
           <div className="section-head section-head--center">
             <p className="eyebrow">Marcas</p>

@@ -8,11 +8,8 @@
     radial-gradient(760px 380px at 85% -100px, rgba(255, 107, 53, 0.06), transparent 65%),
     linear-gradient(180deg, #171310 0, var(--bg-1) 360px);
   color: var(--text-1);
-  animation: checkout-fade-in 0.45s ease-out;
 }
 
-@keyframes checkout-fade-in {
-  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 

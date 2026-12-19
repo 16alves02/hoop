@@ -51,7 +51,6 @@ function Carrinho() {
           <p>Explora a coleção e adiciona os teus produtos favoritos</p>
           <Link to="/produtos" className="carrinho-vazio-btn">
             Ver Produtos
-            <span className="carrinho-cta-seta" aria-hidden="true">→</span>
           </Link>
         </div>
       </div>
@@ -107,7 +106,6 @@ function Carrinho() {
         <p className="carrinho-resumo-nota">Demonstração académica: não há portes, pagamentos nem envios reais. O total corresponde apenas aos produtos do carrinho.</p>
         <button type="button" className="carrinho-finalizar" onClick={handleFinalizarCompra}>
           Finalizar Compra
-          <span className="carrinho-cta-seta" aria-hidden="true">→</span>
         </button>
         <Link to="/produtos" className="carrinho-continuar">← Continuar a comprar</Link>
       </aside>

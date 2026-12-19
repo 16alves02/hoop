@@ -305,7 +305,7 @@ function Layout() {
                 na página de contacto.
               </p>
               <Link to="/contacto" className="footer-newsletter-cta">
-                Ir para Contacto <span className="footer-newsletter-arrow" aria-hidden="true">→</span>
+                Ir para Contacto
               </Link>
             </section>
           </div>

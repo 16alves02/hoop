@@ -47,17 +47,17 @@ function ProdutoCard({ produto, prioridade = false }: ProdutoCardProps) {
 
     if (isFavorito) {
       removerFavorito(produto.id)
-      addToast("Removido dos favoritos", "info")
+      addToast(`${produto.nome} removido dos favoritos.`, "info")
     } else {
       adicionarFavorito(produto)
-      addToast("Adicionado aos favoritos", "success")
+      addToast(`${produto.nome} guardado nos favoritos. Ve-o em Favoritos.`, "success")
     }
   }
 
   // Adição rápida (produtos sem tamanhos); com tamanhos, a escolha faz-se no detalhe
   const handleAdicionarCarrinho = () => {
     if (adicionarProduto(produto)) {
-      addToast("Produto adicionado ao carrinho!", "success")
+      addToast(`${produto.nome} adicionado ao carrinho.`, "success")
     } else {
       addToast("Limite de 99 unidades deste produto atingido.", "error")
     }
@@ -146,11 +146,11 @@ function ProdutoCard({ produto, prioridade = false }: ProdutoCardProps) {
             Se não tiver tamanhos (ex: acessórios), adiciono logo ao carrinho */}
         {hasTamanhos ? (
           <Link to={`/produto/${produto.id}`} className="produto-add-btn" aria-label={`Comprar ${produto.nome}`}>
-            Comprar <span className="produto-add-seta" aria-hidden="true">→</span>
+            Comprar
           </Link>
         ) : (
          <button type="button" className="produto-add-btn" onClick={handleAdicionarCarrinho} aria-label={`Comprar ${produto.nome}`}>
-            Comprar <span className="produto-add-seta" aria-hidden="true">→</span>
+            Comprar
          </button>
 
         )}

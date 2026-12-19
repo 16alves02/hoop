@@ -113,7 +113,6 @@ function Perfil() {
             </p>
             <Link to="/produtos" className="perfil-vazio-btn">
               Explorar produtos
-              <span className="checkout-cta-seta" aria-hidden="true">→</span>
             </Link>
           </div>
         ) : (

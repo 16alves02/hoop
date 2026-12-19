@@ -137,26 +137,7 @@ h1, h2, h3, p, a {
   margin-inline: auto;
 }
 
-/* Reveal ao fazer scroll: o estado inicial so existe com a classe
-   has-reveal adicionada por JS, por isso sem JS o conteudo fica visivel. */
-.has-reveal .reveal {
-  opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
-}
-
-.has-reveal .reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .has-reveal .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
+/* Sem fade-in ao rolar: conteudo visivel de imediato. */
 
 @media (prefers-reduced-motion: reduce) {
   .produto-card:hover,

@@ -73,7 +73,7 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
         <h1>Produto não encontrado</h1>
         <p>O produto que procuras não existe ou já não está disponível no catálogo.</p>
         <Link to="/produtos" className="produto-add-btn-detalhes">
-          Ver a coleção completa <span aria-hidden="true">→</span>
+          Ver a coleção completa
         </Link>
       </div>
     )
@@ -308,7 +308,7 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
             {/* Botão adicionar ao carrinho + favoritos */}
             <div className="produto-acoes">
               <button type="button" onClick={handleAdicionar} className="produto-add-btn-detalhes">
-                Adicionar ao Carrinho <span className="produto-add-seta" aria-hidden="true">→</span>
+                Adicionar ao Carrinho
               </button>
               <button type="button" onClick={toggleFavorito} className="favorito-btn-detalhes" aria-pressed={isFavorito}>
                 {isFavorito ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
@@ -365,7 +365,7 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
           <strong>{formatPreco(produto.preco)}</strong>
         </div>
         <button type="button" onClick={handleAdicionar} className="produto-add-btn-detalhes produto-cta-barra-btn">
-          Adicionar <span className="produto-add-seta" aria-hidden="true">→</span>
+          Adicionar
         </button>
       </div>
 
@@ -468,7 +468,7 @@ function ProdutoDetalhesContent({ id }: { id: string | undefined }) {
               <h2 id="relacionados-titulo">Também podes gostar</h2>
             </div>
             <Link to="/produtos" className="produto-relacionados-link">
-              Ver coleção completa <span className="produto-add-seta" aria-hidden="true">→</span>
+              Ver coleção completa
             </Link>
           </div>
           <div className="produtos-grid card-grid">

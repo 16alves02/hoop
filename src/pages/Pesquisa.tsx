@@ -52,7 +52,7 @@ function Pesquisa() {
         {resultados.length > 0 && (
           <p className="pesquisa-explorar">
             <Link to="/produtos" className="pesquisa-ver-colecao">
-              Explorar o catálogo completo <span className="produto-add-seta" aria-hidden="true">→</span>
+              Explorar o catálogo completo
             </Link>
           </p>
         )}
@@ -80,7 +80,7 @@ function Pesquisa() {
           </div>
           <p>
             <Link to="/produtos" className="pesquisa-ver-colecao">
-              Ver a coleção completa <span aria-hidden="true">→</span>
+              Ver a coleção completa
             </Link>
           </p>
         </div>

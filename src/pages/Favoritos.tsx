@@ -26,7 +26,6 @@ function Favoritos() {
           {/* Link para voltar aos produtos */}
           <Link to="/produtos" className="carrinho-vazio-btn">
             Ver Produtos
-            <span className="carrinho-cta-seta" aria-hidden="true">→</span>
           </Link>
         </div>
       </div>

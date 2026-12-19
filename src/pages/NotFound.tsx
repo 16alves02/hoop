@@ -26,11 +26,9 @@ function NotFound() {
         <div className="not-found-actions">
           <Link className="not-found-button not-found-button-primary" to="/">
             Voltar à loja
-            <span className="not-found-cta-seta" aria-hidden="true">→</span>
           </Link>
           <Link className="not-found-button" to="/produtos">
             Explorar produtos
-            <span className="not-found-cta-seta not-found-cta-seta-clara" aria-hidden="true">→</span>
           </Link>
         </div>
       </div>

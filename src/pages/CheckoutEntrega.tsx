@@ -374,7 +374,6 @@ function CheckoutEntrega() {
 
               <button type="submit" className="checkout-btn">
                 Continuar para Pagamento
-                <span className="checkout-cta-seta" aria-hidden="true">→</span>
               </button>
             </div>
           </form>

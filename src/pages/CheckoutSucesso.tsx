@@ -77,7 +77,6 @@ function CheckoutSucesso() {
             onClick={() => navigate("/perfil")}
           >
             Ver na Minha Conta
-            <span className="checkout-cta-seta" aria-hidden="true">→</span>
           </button>
         </div>
       </div>
