@@ -201,7 +201,6 @@ function Home() {
             )}
             <div className="home-hero-overlay">
               <div className="home-container home-hero-content">
-                <p className="home-hero-kicker" aria-hidden="true">HOOP Store</p>
                 <h2 className="home-titulo">{slide.titulo}</h2>
                 <p className="home-subtitulo">{slide.subtitulo}</p>
                 <Link to={slide.link} className="home-btn">
@@ -273,7 +272,6 @@ function Home() {
       <section className="home-categorias" aria-labelledby="categorias-titulo">
         <div className="home-container">
           <div className="section-head">
-            <p className="eyebrow">Categorias</p>
             <h2 id="categorias-titulo" className="section-title">Compra por categoria</h2>
             <div className="section-rule" aria-hidden="true" />
           </div>
@@ -335,7 +333,6 @@ function Home() {
           </div>
 
           <div className="home-editorial-texto">
-            <p className="eyebrow">A loja</p>
             <h2 id="editorial-titulo" className="section-title">Feito para o jogo</h2>
             <div className="section-rule" aria-hidden="true" />
             <p className="section-lead">
@@ -374,7 +371,6 @@ function Home() {
       <section className="home-destaques" aria-labelledby="destaques-titulo">
         <div className="home-container">
           <div className="section-head section-head--center">
-            <p className="eyebrow">Seleção HOOP</p>
             <h2 id="destaques-titulo" className="section-title">Produtos em Destaque</h2>
             <div className="section-rule" aria-hidden="true" />
             <p className="section-lead">
@@ -400,7 +396,6 @@ function Home() {
       {/* BANNER PROMOCIONAL */}
       <section className="home-promo" aria-labelledby="promo-titulo">
         <div className="home-container">
-          <p className="home-promo-eyebrow">Promoções</p>
           <h2 id="promo-titulo">Coleção Exclusiva 2026</h2>
           <p>
             Camisolas vintage, edições limitadas e o melhor do basquetebol.
@@ -418,7 +413,6 @@ function Home() {
       <section className="home-marcas" aria-labelledby="marcas-titulo">
         <div className="home-container">
           <div className="section-head section-head--center">
-            <p className="eyebrow">Marcas</p>
             <h2 id="marcas-titulo" className="section-title">Presentes no catálogo</h2>
             <div className="section-rule" aria-hidden="true" />
           </div>

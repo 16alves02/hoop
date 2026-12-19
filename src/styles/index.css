@@ -68,27 +68,7 @@ h1, h2, h3, p, a {
   color: var(--accent-ink);
 }
 
-/* Padrao de seccao partilhado: eyebrow + titulo display + regra curta */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.eyebrow::before {
-  content: "";
-  width: 2rem;
-  height: 2px;
-  background: linear-gradient(90deg, var(--primary), var(--accent));
-  flex-shrink: 0;
-}
-
+/* Padrao de seccao partilhado: titulo display + regra curta */
 .section-head {
   max-width: 760px;
   margin-bottom: var(--space-12);
@@ -97,14 +77,6 @@ h1, h2, h3, p, a {
 .section-head--center {
   margin-inline: auto;
   text-align: center;
-}
-
-.section-head--center .eyebrow::after {
-  content: "";
-  width: 2rem;
-  height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--primary));
-  flex-shrink: 0;
 }
 
 .section-title {
