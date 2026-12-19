@@ -21,7 +21,7 @@ export default function Toast({ message, type, onClose }: ToastProps) {
   // Erros ficam mais tempo; o timer pausa com hover/foco e nunca remove
   // um toast que contenha o foco atual.
   useEffect(() => {
-    const duracao = type === "error" ? 10000 : 4500
+    const duracao = type === "error" ? 8000 : 3000
 
     const agendar = (ms: number) => {
       window.clearTimeout(timerRef.current)

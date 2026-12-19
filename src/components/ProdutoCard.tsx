@@ -47,17 +47,17 @@ function ProdutoCard({ produto, prioridade = false }: ProdutoCardProps) {
 
     if (isFavorito) {
       removerFavorito(produto.id)
-      addToast(`${produto.nome} removido dos favoritos.`, "info")
+      addToast("Removido dos favoritos", "info", `produto-${produto.id}`)
     } else {
       adicionarFavorito(produto)
-      addToast(`${produto.nome} guardado nos favoritos. Ve-o em Favoritos.`, "success")
+      addToast("Guardado nos favoritos", "success", `produto-${produto.id}`)
     }
   }
 
   // Adição rápida (produtos sem tamanhos); com tamanhos, a escolha faz-se no detalhe
   const handleAdicionarCarrinho = () => {
     if (adicionarProduto(produto)) {
-      addToast(`${produto.nome} adicionado ao carrinho.`, "success")
+      addToast("Adicionado ao carrinho", "success", `produto-${produto.id}`)
     } else {
       addToast("Limite de 99 unidades deste produto atingido.", "error")
     }

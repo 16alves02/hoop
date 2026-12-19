@@ -16,7 +16,7 @@ function Carrinho() {
 
   const handleRemover = (id: number, tamanho?: string) => {
     removerProduto(id, tamanho)
-    addToast("Produto removido do carrinho", "info")
+    addToast("Removido do carrinho", "info", `carrinho-${id}-${tamanho ?? ""}`)
   }
 
   const handleAlterarQuantidade = (id: number, novaQuantidade: number, tamanho?: string) => {
@@ -26,8 +26,7 @@ function Carrinho() {
       return
     }
     alterarQuantidade(id, novaQuantidade, tamanho)
-    const item = itens.find(i => i.id === id && i.tamanho === tamanho)
-    addToast(`Quantidade de ${item?.nome ?? "produto"} atualizada para ${novaQuantidade}.`, "success")
+    addToast(`Quantidade atualizada para ${novaQuantidade}`, "success", `carrinho-${id}-${tamanho ?? ""}`)
   }
 
   // Com sessão ativa, o checkout salta o passo de login e mantém a identidade.

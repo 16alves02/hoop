@@ -3,53 +3,47 @@
 
 .toast-container {
   position: fixed;
-  top: 20px;
-  right: 20px;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.5rem;
   z-index: 9999;
-  max-width: min(92vw, 440px);
+  width: min(92vw, 360px);
+  pointer-events: none;
 }
 
 .toast {
-  padding: 0.9rem 0.9rem 0.9rem 1.1rem;
-  border-radius: var(--radius);
+  pointer-events: auto;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.45rem 0.5rem 0.45rem 0.75rem;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border-strong);
-  border-left: 4px solid var(--primary);
   background: var(--surface-2);
   color: var(--text-1);
+  font-size: 0.9rem;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.35;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.55rem;
   box-shadow: var(--shadow-lg);
-  animation: toastIn 0.35s var(--ease-out);
-}
-
-.toast-success {
-  border-left-color: #22c55e;
-}
-
-.toast-info {
-  border-left-color: #3b82f6;
-}
-
-.toast-error {
-  border-left-color: #ef4444;
+  animation: toastIn 0.25s var(--ease-out);
 }
 
 .toast-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--primary);
   color: var(--primary-ink);
-  font-size: 1rem;
+  font-size: 0.8rem;
   font-weight: 900;
   line-height: 1;
   flex-shrink: 0;
@@ -71,23 +65,36 @@
 }
 
 .toast-message {
-  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Erros trazem explicação necessária: sem corte visual. */
+.toast-error {
+  border-radius: var(--radius);
+}
+.toast-error .toast-message {
+  display: block;
+  overflow: visible;
 }
 
 .toast-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
-  min-height: 48px;
+  min-width: 40px;
+  min-height: 40px;
+  margin: -0.35rem -0.25rem -0.35rem 0;
   padding: 0;
   background: none;
   border: none;
   border-radius: var(--radius-pill);
   color: var(--text-2);
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.25s ease, color 0.25s ease;
@@ -99,8 +106,8 @@
 }
 
 @keyframes toastIn {
-  from { opacity: 0; transform: translateX(18px); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fadeIn {

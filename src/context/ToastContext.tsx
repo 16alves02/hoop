@@ -6,10 +6,11 @@ interface ToastMessage {
   id: number
   message: string
   type: "success" | "info" | "error"
+  chave?: string
 }
 
 interface ToastContextType {
-  addToast: (message: string, type?: "success" | "info" | "error") => void
+  addToast: (message: string, type?: "success" | "info" | "error", chave?: string) => void
 }
 
 export const ToastContext = createContext<ToastContextType>({
@@ -21,9 +22,14 @@ let toastId = 0
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const [toasts, setToasts] = useState<ToastMessage[]>([])
 
-  const addToast = useCallback((message: string, type: "success" | "info" | "error" = "success") => {
+  const addToast = useCallback((message: string, type: "success" | "info" | "error" = "success", chave?: string) => {
     const id = toastId++
-    setToasts(prev => [...prev, { id, message, type }])
+    setToasts(prev => {
+      // Mesma chave (ex.: mesmo produto) substitui o toast anterior em vez
+      // de empilhar, e nunca há mais de dois visíveis ao mesmo tempo.
+      const semAnterior = prev.filter(t => !(chave && t.chave === chave) && !(t.message === message && t.type === type))
+      return [...semAnterior, { id, message, type, chave }].slice(-2)
+    })
   }, [])
 
   const removeToast = (id: number) => {
