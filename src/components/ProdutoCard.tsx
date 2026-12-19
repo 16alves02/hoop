@@ -109,7 +109,7 @@ function ProdutoCard({ produto, prioridade = false }: ProdutoCardProps) {
 
         {/* Avaliação média (apenas quando existem avaliações) */}
         {mediaAvaliacoes !== null && (
-          <p className="produto-card-avaliacao" aria-label={`Avaliação média ${mediaAvaliacoes.toFixed(1)} de 5, em ${avaliacoes.length} ${avaliacoes.length === 1 ? "avaliação" : "avaliações"}`}>
+          <p className="produto-card-avaliacao" role="img" aria-label={`Avaliação média ${mediaAvaliacoes.toFixed(1)} de 5, em ${avaliacoes.length} ${avaliacoes.length === 1 ? "avaliação" : "avaliações"}`}>
             <span aria-hidden="true">★ {mediaAvaliacoes.toFixed(1)}</span>
             <span className="produto-card-avaliacao-conta" aria-hidden="true">({avaliacoes.length})</span>
           </p>
@@ -117,7 +117,7 @@ function ProdutoCard({ produto, prioridade = false }: ProdutoCardProps) {
 
         {/* Cores disponíveis */}
         {produto.cores && produto.cores.length > 0 && (
-          <p className="produto-card-cores" aria-label={`Cores: ${produto.cores.join(", ")}`}>
+          <p className="produto-card-cores" role="img" aria-label={`Cores: ${produto.cores.join(", ")}`}>
             {produto.cores.slice(0, 5).map(cor => (
               <span
                 key={cor}
