@@ -1,10 +1,11 @@
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useState, useEffect, useMemo, useRef } from "react"
 import "../styles/Home.css"
 import "../styles/Produtos.css"
 import { produtos } from "../data/produtos"
 import ProdutoCard from "../components/ProdutoCard"
 import { optimizedImageUrl } from "../utils/imageCdn"
+import { derivarTamanhos } from "../context/productFilters"
 
 // Slides principais do hero; mantidos fora do componente para estabilidade.
 const optimizeHeroImage = (src: string, width: number, quality: number) => optimizedImageUrl(src, width, quality)
@@ -60,7 +61,24 @@ const categoriasCampanha = [
   },
 ]
 
+// Atalhos do hero derivados do catalogo: so tamanhos que existem mesmo.
+const tamanhosCatalogo = derivarTamanhos(produtos)
+const atalhosHero = [
+  ...(tamanhosCatalogo.roupa.includes("M") ? [{ rotulo: "Camisolas M", link: "/produtos?tipo=camisola&tamanho=M" }] : []),
+  ...(tamanhosCatalogo.roupa.includes("L") ? [{ rotulo: "Camisolas L", link: "/produtos?tipo=camisola&tamanho=L" }] : []),
+  ...(tamanhosCatalogo.calcado.includes("42") ? [{ rotulo: "Sapatilhas 42", link: "/produtos?tipo=sapatilhas&tamanho=42" }] : []),
+  ...(tamanhosCatalogo.calcado.includes("43") ? [{ rotulo: "Sapatilhas 43", link: "/produtos?tipo=sapatilhas&tamanho=43" }] : []),
+  { rotulo: "Promoções", link: "/produtos?promocao=sim" },
+  { rotulo: "Novidades", link: "/produtos?novidade=sim" },
+]
+
 function Home() {
+  const navigate = useNavigate()
+  const pesquisarHero = (evento: React.FormEvent<HTMLFormElement>) => {
+    evento.preventDefault()
+    const termo = new FormData(evento.currentTarget).get("termo")?.toString().trim()
+    if (termo) navigate(`/pesquisa/${encodeURIComponent(termo)}`)
+  }
   // Índice do slide atual do hero
   const [heroIndex, setHeroIndex] = useState(0)
   const [heroPaused, setHeroPaused] = useState(false)
@@ -87,9 +105,15 @@ function Home() {
   }, [heroIndex, reducedMotion, heroPaused, heroHovered, heroFocused])
 
 
-  // Produtos em destaque - escolho os mais caros para dar um ar premium
+  // Destaques por procura: promocoes e novidades primeiro, sem prova inventada.
   const destaqueProdutos = useMemo(
-    () => [...produtos].sort((a, b) => b.preco - a.preco || a.id - b.id).slice(0, 6),
+    () => [...produtos]
+      .sort((a, b) =>
+        Number(Boolean(b.promocao)) - Number(Boolean(a.promocao)) ||
+        Number(Boolean(b.novidade)) - Number(Boolean(a.novidade)) ||
+        a.id - b.id,
+      )
+      .slice(0, 6),
     [],
   )
 
@@ -206,6 +230,27 @@ function Home() {
                 <Link to={slide.link} className="home-btn">
                   {slide.cta}
                 </Link>
+                <form className="home-hero-pesquisa" role="search" onSubmit={pesquisarHero}>
+                  <label className="sr-only" htmlFor={`pesquisa-hero-${index}`}>
+                    Pesquisar jogador, equipa ou modelo
+                  </label>
+                  <input
+                    id={`pesquisa-hero-${index}`}
+                    name="termo"
+                    type="search"
+                    placeholder="Procuras um jogador ou modelo?"
+                    autoComplete="off"
+                    enterKeyHint="search"
+                  />
+                  <button type="submit">Pesquisar</button>
+                </form>
+                <nav className="home-hero-atalhos" aria-label="Atalhos por tamanho e categoria">
+                  {atalhosHero.map(atalho => (
+                    <Link key={atalho.rotulo} to={atalho.link} className="home-hero-atalho">
+                      {atalho.rotulo}
+                    </Link>
+                  ))}
+                </nav>
               </div>
             </div>
           </div>
@@ -374,8 +419,8 @@ function Home() {
             <h2 id="destaques-titulo" className="section-title">Produtos em Destaque</h2>
             <div className="section-rule" aria-hidden="true" />
             <p className="section-lead">
-              As peças de maior valor do catálogo, das camisolas icónicas às
-              sapatilhas que definem o jogo.
+              Promoções e novidades primeiro, para encontrares depressa o que
+              está a mexer no catálogo.
             </p>
           </div>
 

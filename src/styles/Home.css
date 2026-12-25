@@ -919,3 +919,69 @@
     transform: none;
   }
 }
+
+/* Pesquisa e atalhos no hero: quem procura tamanho ou modelo nao faz scroll. */
+.home-hero-pesquisa {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 560px;
+  margin-top: 1.25rem;
+}
+.home-hero-pesquisa input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-pill);
+  background: rgba(10, 8, 6, 0.72);
+  color: #ffffff;
+  font: inherit;
+}
+.home-hero-pesquisa input::placeholder { color: rgba(255, 255, 255, 0.78); }
+.home-hero-pesquisa button {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  color: var(--primary-ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.home-hero-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 640px;
+  margin-top: 0.75rem;
+}
+.home-hero-atalho {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--radius-pill);
+  background: rgba(10, 8, 6, 0.62);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.home-hero-atalho:hover,
+.home-hero-atalho:focus-visible {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+@media (max-width: 768px) {
+  .home-subtitulo { margin-bottom: 1.25rem; }
+  .home-hero-atalhos {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+  .home-hero-atalho { white-space: nowrap; }
+}
