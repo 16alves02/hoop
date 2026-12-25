@@ -105,7 +105,7 @@ function Home() {
   }, [heroIndex, reducedMotion, heroPaused, heroHovered, heroFocused])
 
 
-  // Destaques por procura: promocoes e novidades primeiro, sem prova inventada.
+  // Critério de destaque transparente: promoções e novidades antes dos restantes produtos.
   const destaqueProdutos = useMemo(
     () => [...produtos]
       .sort((a, b) =>
@@ -419,8 +419,7 @@ function Home() {
             <h2 id="destaques-titulo" className="section-title">Produtos em Destaque</h2>
             <div className="section-rule" aria-hidden="true" />
             <p className="section-lead">
-              Promoções e novidades primeiro, para encontrares depressa o que
-              está a mexer no catálogo.
+              Vê primeiro as promoções e as novidades disponíveis no catálogo.
             </p>
           </div>
 
