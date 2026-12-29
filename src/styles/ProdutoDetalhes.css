@@ -10,7 +10,7 @@
   max-width: 1400px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 4rem;
   align-items: start;
 }
@@ -305,7 +305,7 @@
 
 @media (max-width: 992px) {
   .produto-detalhes-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 3rem;
   }
 }
@@ -617,11 +617,15 @@
   font-weight: 600;
 }
 
+.produto-breadcrumbs li {
+  min-width: 0;
+}
+
 .produto-breadcrumbs [aria-current="page"] {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  max-width: 46ch;
+  max-width: min(46ch, 100%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
